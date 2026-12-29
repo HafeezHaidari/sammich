@@ -1,0 +1,70 @@
+# Sammich
+
+Open-source, self-hosted nutrition tracker for one user. Claude logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
+
+If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task and report in the format it asks for.
+
+## Read first
+
+- `docs/ARCHITECTURE.md`: components, data model, API and tool contracts. **The contracts are binding.**
+- `docs/DECISIONS.md`: what was decided and why
+- `docs/STATUS.md`: what is done and what is next
+
+If a task contradicts these files, or a contract cannot work, stop and report it. Do not change a contract on your own.
+
+## Stack
+
+Java 25, Spring Boot 4.2, Spring AI 2.1, Maven (wrapper), PostgreSQL 18, Flyway, Testcontainers. Dashboard from milestone 6: Next.js 16 static export, TypeScript, Node 24.
+
+Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the official docs for the version in `pom.xml` instead of relying on memory.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `backend/` | Spring Boot application, package `sammich` |
+| `dashboard/` | Next.js PWA (milestone 6) |
+| `clients/ios-widget/` | Scriptable widget (milestone 5) |
+| `docs/` | architecture, decisions, status, task prompts |
+| `compose.yaml` | production-like stack |
+
+## Commands
+
+Run from `backend/`. Docker must be running, because tests use Testcontainers.
+
+| Command | Purpose |
+|---|---|
+| `./mvnw verify` | build and run all tests |
+| `./mvnw test -Dtest=ClassName` | run one test class |
+| `./mvnw spring-boot:test-run` | run locally with a throwaway database |
+
+From the repository root: `docker compose up --build -d` starts the stack. It needs a `.env` file, see `.env.example`.
+
+## Rules
+
+**Domain**
+- `BigDecimal` for every nutrition value and amount. Never `double` or `float`, also not in tests or JSON mapping.
+- All nutrition math lives in the service layer. REST controllers and MCP tools only map input and output.
+- The backend never calls an LLM.
+- Entries keep their snapshot. A product edit must never change an existing entry.
+- "Today" always means the configured timezone. Inject `java.time.Clock`; never call `now()` without it.
+
+**Database**
+- Every schema change is a new Flyway migration. Never edit a merged migration.
+- Hibernate only validates the schema (`ddl-auto=validate`).
+- Tests run against real PostgreSQL through Testcontainers, never H2.
+
+**Security**
+- No secrets, tokens or real meal data in code, tests, logs, commits or reports. Test data is invented.
+- No default credentials. A missing or blank secret stops the application at startup.
+- Never log request bodies, product names, meal values, tokens or `Authorization` headers.
+- Never publish the PostgreSQL port or the management port.
+- Every new endpoint requires authentication unless the architecture document lists it as an exception.
+
+**Working style**
+- Change only the files your task allows.
+- Do not add dependencies the task does not name. If you need one, report it.
+- Keep code simple. Do not build for features that are not in the task.
+- One branch per task, named in the task. Do not merge, push or rewrite history.
+- Commit messages: imperative, for example `Add product search`.
+- Code, comments and docs are in English.

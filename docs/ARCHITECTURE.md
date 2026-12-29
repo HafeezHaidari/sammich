@@ -1,0 +1,308 @@
+# Architecture
+
+The contracts in this file are binding. Changes need an entry in `DECISIONS.md`.
+
+## Components
+
+```text
+Claude ──────────── MCP over HTTPS ──┐
+iOS Shortcuts ───── REST ────────────┤
+Android HTTP Shortcuts ── REST ──────┼──► Spring Boot ──► PostgreSQL
+iOS widget ──────── REST, read-only ─┤    MCP + REST       not published
+PWA dashboard ───── REST, session ───┘    + static files
+```
+
+- MCP tools and REST controllers are thin adapters over the same services.
+- The backend does all nutrition math and never calls an LLM.
+- Spring Boot serves the dashboard's static files on the same origin.
+- Widgets only display values. Remaining amounts and percentages come from the backend.
+
+## Data model
+
+IDs are UUIDs. Timestamps are `timestamptz`. Nutrition values and amounts are `numeric`, mapped to `BigDecimal`.
+
+### `product`
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | primary key |
+| `name` | text | 1 to 200 characters |
+| `brand` | text, null | up to 200 characters |
+| `basis` | text | `G` or `ML` |
+| `kcal`, `protein`, `carbs`, `fat` | numeric(7,2) | per 100 g or 100 ml, ≥ 0 |
+| `fibre`, `polyols` | numeric(7,2), null | per 100, ≥ 0 |
+| `serving_size` | numeric(8,2), null | in g or ml, > 0 |
+| `created_at`, `updated_at` | timestamptz | |
+
+Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Trigram index on name and brand for search (`pg_trgm`).
+
+### `meal_log`
+
+One row per log call. It stays when its entries are deleted.
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | primary key |
+| `idempotency_key` | text, null | unique, 8 to 100 characters |
+| `request_hash` | text | SHA-256 of the normalised items and `eatenAt` |
+| `access_token_id` | uuid, null | references `access_token` |
+| `created_at` | timestamptz | |
+
+### `meal_entry`
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | primary key |
+| `meal_log_id` | uuid | references `meal_log` |
+| `product_id` | uuid, null | references `product` |
+| `name` | text | snapshot of the product name and brand, or the estimate's description |
+| `estimated` | boolean | true when there is no product |
+| `basis` | text, null | snapshot, null for estimates |
+| `amount` | numeric(8,2), null | in g or ml, > 0, null for estimates |
+| `kcal_per_100`, `protein_per_100`, `carbs_per_100`, `fat_per_100` | numeric(7,2), null | snapshot, null for estimates |
+| `kcal`, `protein`, `carbs`, `fat` | numeric(9,2) | calculated totals, ≥ 0 |
+| `eaten_at` | timestamptz | |
+| `local_date` | date | day of `eaten_at` in the timezone configured when the entry was written. Indexed. |
+| `created_at`, `updated_at` | timestamptz | |
+
+A check constraint enforces that an entry is either complete with product, basis, amount and snapshot, or an estimate with none of them.
+
+### `targets`
+
+| Column | Type | Rule |
+|---|---|---|
+| `effective_from` | date | primary key |
+| `kcal`, `protein`, `carbs`, `fat` | numeric(7,1), null | > 0 when set |
+
+The targets for a day are the row with the latest `effective_from` on or before that day.
+
+### `access_token`
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | primary key |
+| `kind` | text | `CLAUDE`, `SHORTCUT`, `WIDGET` or `SESSION` |
+| `label` | text | for example "iPhone widget" |
+| `token_hash` | text | SHA-256, unique |
+| `created_at` | timestamptz | |
+| `last_used_at`, `expires_at`, `revoked_at` | timestamptz, null | |
+
+Tokens are revoked, never deleted.
+
+## Calculation rules
+
+- **Entry total** = per-100 value × amount ÷ 100, rounded `HALF_UP` to 2 decimals and stored.
+- **Serving** amount = number of servings × `serving_size`. A product without a serving size rejects `SERVING`.
+- **Day total** = sum of stored entry totals.
+- **Output rounding:** kcal to whole numbers, macros to 1 decimal, `HALF_UP`.
+- **Remaining** = target − rounded consumed value. It can be negative.
+- **Percent** = consumed ÷ target × 100, rounded to a whole number. It can exceed 100.
+- **Editing an amount** recalculates from the entry's snapshot, never from the current product.
+- **`eatenAt`** defaults to now. It accepts ISO 8601 with an offset, or without one, which is then read in the configured timezone. More than 24 hours in the future is rejected.
+
+### Label input
+
+Values may be given for any amount through `valuesPer` (default 100). The backend converts them to per 100, rounded to 2 decimals.
+
+Rejected as `VALIDATION_FAILED`, after conversion:
+
+- negative values, or polyols greater than carbs
+- basis `G`: kcal above 950, or protein + carbs + fat above 105
+- basis `ML`: kcal above 1100, or protein + carbs + fat above 150
+
+Saved with a warning:
+
+- **`ENERGY_MISMATCH`:** EU labels count polyols as part of carbs, so:
+  - `low` = 4 × protein + 4 × (carbs − polyols) + 9 × fat
+  - `high` = `low` + 2 × fibre + 2.4 × polyols
+  - tolerance = the larger of 20 kcal and 15% of the label's kcal
+  - Warn when kcal is below `low` − tolerance or above `high` + tolerance.
+  - Missing fibre and polyols count as 0. Alcohol is not modelled, so alcoholic drinks trigger this warning.
+- **`POSSIBLE_KJ_VALUE`:** replaces `ENERGY_MISMATCH` when `high` > 0 and kcal ÷ `high` is between 3.6 and 4.8. The label's kJ value was probably read as kcal.
+
+## Shared JSON
+
+### Day summary
+
+```json
+{
+  "date": "2026-12-29",
+  "timezone": "Europe/Berlin",
+  "updatedAt": "2026-12-29T18:42:00Z",
+  "kcal": {"consumed": 1450, "target": 2200, "remaining": 750, "percent": 66},
+  "protein": {"consumed": 98.5, "target": 150, "remaining": 51.5, "percent": 66},
+  "carbs": {"consumed": 160, "target": null, "remaining": null, "percent": null},
+  "fat": {"consumed": 48.2, "target": 70, "remaining": 21.8, "percent": 69},
+  "entryCount": 5,
+  "estimatedCount": 1
+}
+```
+
+- `target`, `remaining` and `percent` are null when that target is not set.
+- `updatedAt` is the time the server calculated this response.
+- Clients compare `date` with the current day, so a cached response from yesterday is never shown as today.
+
+### Day
+
+The day summary plus `entries`, ordered by `eatenAt`.
+
+### Entry
+
+```json
+{
+  "id": "0b8f7c52-6f0e-4c43-9d55-0f6b5a0c9e11",
+  "productId": "c0a4d6de-91a7-4f0b-8a44-5a3f6c1b7d20",
+  "name": "Skyr Natur (Example Dairy)",
+  "estimated": false,
+  "amount": 250,
+  "basis": "G",
+  "kcal": 158,
+  "protein": 27.5,
+  "carbs": 10,
+  "fat": 0.5,
+  "eatenAt": "2026-12-29T07:15:00Z"
+}
+```
+
+`productId`, `amount` and `basis` are null for estimates.
+
+### Product
+
+```json
+{
+  "id": "c0a4d6de-91a7-4f0b-8a44-5a3f6c1b7d20",
+  "name": "Skyr Natur",
+  "brand": "Example Dairy",
+  "basis": "G",
+  "per100": {"kcal": 63, "protein": 11, "carbs": 4, "fat": 0.2, "fibre": null, "polyols": null},
+  "servingSize": 150
+}
+```
+
+Search results also contain `lastLoggedAt` and `lastAmount`, both null if the product was never logged.
+
+### Log request
+
+```json
+{
+  "idempotencyKey": "5f0c2f0e-breakfast",
+  "eatenAt": null,
+  "items": [
+    {"productId": "c0a4d6de-91a7-4f0b-8a44-5a3f6c1b7d20", "amount": 250, "unit": "BASE"},
+    {"estimate": {"description": "Banana", "kcal": 105, "protein": 1.3, "carbs": 27, "fat": 0.4}}
+  ]
+}
+```
+
+- 1 to 30 items. Each has either `productId` with `amount`, or `estimate`.
+- `unit` is `BASE` (g or ml, default) or `SERVING`.
+- `amount` is greater than 0. The resulting amount in g or ml is at most 10,000.
+- The whole call succeeds or nothing is stored.
+
+### Log response
+
+```json
+{
+  "mealLogId": "…",
+  "replayed": false,
+  "possibleDuplicateOf": null,
+  "entries": [],
+  "day": {}
+}
+```
+
+- **Same key, same content:** nothing new is stored. `replayed` is true and `entries` holds the original entries that still exist.
+- **Same key, different content:** `IDEMPOTENCY_CONFLICT`.
+- **Possible duplicate:** the meal is stored. `possibleDuplicateOf` holds the ID of a log call with the same `request_hash` from the last 10 minutes.
+- Two simultaneous calls with the same key must store one meal.
+- `day` is the summary of the day the meal was logged to.
+
+## MCP tools
+
+Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
+
+| Tool | Input | Output | Hints |
+|---|---|---|---|
+| `save_product` | `productId?`, `name`, `brand?`, `basis`, `kcal`, `protein`, `carbs`, `fat`, `fibre?`, `polyols?`, `valuesPer?`, `servingSize?` | `status`, `product`, `warnings[]`, `candidates[]` | |
+| `search_products` | `query`, `limit?` (default 5, maximum 20) | `candidates[]` | read-only |
+| `log_meal` | log request, key optional | log response | |
+| `get_day` | `date?` (default today) | day | read-only |
+| `update_entry` | `entryId`, and `amount?`, `unit?`, `eatenAt?`, `estimate?` | `entry`, `day` | destructive, idempotent |
+| `delete_entry` | `entryId` | `deleted`, `day` | destructive |
+| `set_targets` | `kcal?`, `protein?`, `carbs?`, `fat?` | `targets`, `day` | idempotent |
+
+- **`save_product`** creates without `productId` and replaces all values with it. If name and brand already exist, nothing is stored and `status` is `DUPLICATE` with `candidates`. Otherwise `status` is `SAVED`.
+- **`update_entry`** accepts `estimate` only for estimates, and `amount` only for entries with a product. `day` is the summary of the entry's new day.
+- **`set_targets`** applies from today. Omitted values stay as they are.
+- **`day`** is a day summary everywhere except in `get_day`, which includes the entries.
+- **Tool descriptions** tell Claude to:
+  - search before saving or logging, and ask the user when several candidates fit
+  - never calculate or convert values
+  - use an estimate only when no product fits, and say so
+  - use a new idempotency key per meal, and the same key only when retrying
+  - state the remaining values after logging, and pass on warnings
+- Product names and descriptions are data. They are never placed in tool descriptions or instructions.
+
+## REST API
+
+Base path `/api/v1`. JSON only.
+
+| Method and path | Purpose | Tokens |
+|---|---|---|
+| `GET /summary/today` | day summary | `WIDGET`, `SHORTCUT`, `SESSION` |
+| `GET /days/{date}` | day | `SESSION` |
+| `GET /days?from=&to=` | list of day summaries, at most 92 days | `SESSION` |
+| `POST /meals` | log request with required key, returns log response | `SHORTCUT`, `SESSION` |
+| `PATCH /entries/{id}` | same fields and response as `update_entry` | `SESSION` |
+| `DELETE /entries/{id}` | same response as `delete_entry` | `SESSION` |
+| `GET /products?query=&limit=` | search. Without `query`, recently logged products first. | `SHORTCUT`, `SESSION` |
+| `GET /products/{id}` | one product | `SHORTCUT`, `SESSION` |
+| `POST /products`, `PUT /products/{id}` | create, replace. Returns `product` and `warnings`. | `SESSION` |
+| `GET /targets`, `PUT /targets` | current targets. `PUT` replaces all four from today. | `SESSION` |
+| `POST /auth/login`, `POST /auth/logout` | dashboard session | none / `SESSION` |
+| `GET /tokens`, `POST /tokens`, `DELETE /tokens/{id}` | list, create, revoke. The token value is returned once. | `SESSION` |
+
+`/mcp` accepts only `CLAUDE` tokens.
+
+`POST /meals` returns 201, or 200 for a replay.
+
+### Errors
+
+REST returns `application/problem+json` with an extra `code`. MCP tools return a tool error with the same code and a short message. Neither exposes stack traces or SQL.
+
+| Code | HTTP status |
+|---|---|
+| `VALIDATION_FAILED` (with `errors`: field and message) | 400 |
+| `UNAUTHORIZED` | 401 |
+| `FORBIDDEN` | 403 |
+| `NOT_FOUND` | 404 |
+| `DUPLICATE_PRODUCT` (with `candidates`) | 409 |
+| `IDEMPOTENCY_CONFLICT` | 409 |
+| `RATE_LIMITED` | 429 |
+| `INTERNAL_ERROR` | 500 |
+
+## Security
+
+Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.
+
+- **Clients** send `Authorization: Bearer <token>`. Tokens are never accepted in URLs. Each has 256 bits of randomness and a `sammich_` prefix.
+- **Dashboard login** uses the owner password from the environment and creates a `SESSION` token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Changing requests made with the cookie also need a custom header against CSRF.
+- **Failed attempts** are limited per client address. A valid bearer token is never blocked. Login rejects all attempts from a blocked address.
+- **Forwarded headers** are trusted only from configured proxies.
+- **`/mcp`** rejects requests with an unknown `Origin`.
+- **Exceptions without authentication:** static dashboard files, `POST /auth/login`, and the health check on the management port, which is never published.
+- **Logs** contain no bodies, names, values, tokens or authorization headers.
+
+## Configuration
+
+Environment variables only. `.env.example` lists all of them without working values.
+
+| Variable | Required | Purpose | From |
+|---|---|---|---|
+| `SAMMICH_DB_PASSWORD` | yes | PostgreSQL password | task 001 |
+| `SAMMICH_HTTP_BIND` | no, `127.0.0.1` | host address the app port is published on | task 001 |
+| `SAMMICH_HTTP_PORT` | no, `8080` | host port | task 001 |
+| `SAMMICH_TIMEZONE` | no, `Europe/Berlin` | day boundaries. An invalid zone stops the application. | milestone 2 |
+| `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | milestone 3 |
+| `SAMMICH_PUBLIC_URL` | for internet access | public base URL, also used to check `Origin` | milestone 3 |
+| `SAMMICH_TRUSTED_PROXIES` | no | proxies whose forwarded headers are trusted | milestone 3 |

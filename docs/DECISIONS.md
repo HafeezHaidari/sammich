@@ -1,0 +1,50 @@
+# Decisions
+
+Newest first within each section. Add a new entry instead of rewriting an old one; mark replaced entries as superseded.
+
+## Open
+
+- **Production host.** Decided at the end of milestone 3, based on measured memory use. Requirements: available 24/7, public HTTPS on port 443, reachable from Anthropic's servers. Until then, assume no provider or device.
+
+## 2026-12-29: Product and process
+
+- **Name: Sammich.** Chosen by the user. There are many small GitHub repositories with this name and no matching app in the German App Store. No trademark search was done.
+- **Licence: AGPL-3.0, added at the start** instead of milestone 8, because public code without a licence is not open source. AGPL keeps modified hosted versions open.
+- **Milestones 5 (Shortcuts, widget) and 6 (dashboard) run in parallel** after milestone 4. The widget opens the dashboard, so neither is finished until the today screen exists.
+- **Platforms:** one responsive PWA for iOS, Android, macOS and Linux, with iOS and Android first. The v1 widget is iOS only. An Android widget is a post-v1 candidate.
+
+## 2026-12-29: Stack
+
+- **Java 25 LTS, Spring Boot 4.2, Spring AI 2.1.** Current stable versions. Spring AI 2.1 requires Boot 4.2.
+- **PostgreSQL 18, not 19.** 19 has only had its first release.
+- **Flyway in the version managed by Spring Boot** (12.x), although 13 exists, to stay on a tested combination.
+- **Maven with wrapper**, single module in `backend/`.
+- **Spring Data JPA with `ddl-auto=validate`.** Most familiar to contributors. Revisit if the memory measurement in milestone 3 makes hosting expensive.
+- **Next.js as a static export served by Spring Boot.** Login is handled by Spring on the same origin, so static export conflicts with neither authentication nor PWA. One less container to run.
+- **Build stages run on the native build platform.** The jar is platform-independent, so only the runtime image differs. This avoids slow emulated Java builds.
+
+## 2026-12-29: MCP and authentication
+
+- **MCP protocol `STATELESS`** (`spring.ai.mcp.server.protocol=STATELESS`).
+  - The default is SSE, which is deprecated.
+  - `MODERN` serves only specification 2026-07-28. Anthropic's docs say some Claude connections still start with the older `initialize` handshake, and Spring AI cannot serve both generations from one server.
+  - Compared with `STREAMABLE`, there are no in-memory sessions to lose on restart, and tools need none.
+  - To be confirmed with a real Claude connection in milestone 3.
+- **Claude authenticates with a static bearer token** in a request header, supported for custom connectors on all plans. An OAuth server for one user would be a lot of security-critical code for little gain. If the user's connector dialog does not offer it, fall back to OAuth.
+- **One opaque token mechanism for all clients.** Token kinds have fixed permissions. No configurable scopes. Only SHA-256 hashes are stored, which is sufficient for 256-bit random tokens.
+- **Rate limiting counts failures only and never blocks a valid token.** All Claude users share Anthropic's outbound addresses, so blocking an address would let a stranger lock the user out. Dashboard login is the exception: it uses a password, so all attempts from a blocked address are rejected.
+- **Localhost only until authentication exists.** Authentication is the first task of milestone 3.
+
+## 2026-12-29: Domain
+
+- **Estimates carry totals supplied by the client.** An entry without a product has no other source for its values. This is the only case where Claude supplies calculated values, and it is always flagged.
+- **Servings and per-serving labels are converted by the backend**, so Claude never does math.
+- **`log_meal` accepts product IDs, never names.** Ambiguity is resolved in `search_products`.
+- **Entries store per-100 values as well as totals.** Editing an amount recalculates from the entry's own snapshot.
+- **Targets have an effective date**, so new targets do not change past days.
+- **`local_date` is stored when logging.** A later timezone change does not move old meals.
+- **UUIDs instead of numeric IDs.** A mistyped UUID fails, while a mistyped number silently hits another product.
+- **Idempotency keys are globally unique and stay after entries are deleted**, so a retry cannot recreate a deleted meal.
+- **Possible duplicates are flagged, not blocked.** An LLM may send a new key on a retry, but eating the same thing twice is legitimate.
+- **Label plausibility follows EU rules** (Regulation 1169/2011, Annexes I and XIV). Carbohydrate includes polyols there, so polyols are subtracted before applying 4 kcal/g. This corrects the formula first proposed. The result is a range, because erythritol counts as a polyol but has 0 kcal/g.
+- **Hard delete for entries.** The response contains the deleted entry, so it can be logged again.
