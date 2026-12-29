@@ -2,7 +2,7 @@
 
 Open-source, self-hosted nutrition tracker for one user. Claude logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
 
-If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task and report in the format it asks for.
+If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task, commit it on its branch and write the report it asks for.
 
 ## Read first
 
@@ -10,7 +10,10 @@ If you were given a task from `docs/tasks/`, you are a worker. Do exactly that t
 - `docs/DECISIONS.md`: what was decided and why
 - `docs/STATUS.md`: what is done and what is next
 
-If a task contradicts these files, or a contract cannot work, stop and report it. Do not change a contract on your own.
+Never ask the user questions. The user only passes tasks on.
+
+- If something is unclear, choose the safest option within your scope and record it under "Deviations" in your report.
+- If a task contradicts these files, or a contract cannot work, do not change the contract. Finish what is not affected, then document the blocker in your report.
 
 ## Stack
 
@@ -25,7 +28,7 @@ Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the off
 | `backend/` | Spring Boot application, package `sammich` |
 | `dashboard/` | Next.js PWA (milestone 6) |
 | `clients/ios-widget/` | Scriptable widget (milestone 5) |
-| `docs/` | architecture, decisions, status, task prompts |
+| `docs/` | architecture, decisions, status, `tasks/` (prompts), `reports/` (worker reports) |
 | `compose.yaml` | production-like stack |
 
 ## Commands
@@ -63,8 +66,10 @@ From the repository root: `docker compose up --build -d` starts the stack. It ne
 
 **Working style**
 - Change only the files your task allows.
-- Do not add dependencies the task does not name. If you need one, report it.
+- Do not add dependencies the task does not name. If one seems necessary, find a way without it or document the blocker.
 - Keep code simple. Do not build for features that are not in the task.
-- One branch per task, named in the task. Do not merge, push or rewrite history.
+- One branch per task, named in the task. Commit all your work there. Do not merge, push or rewrite history.
+- Finish every task with `docs/reports/NNN-name.md` on the same branch: changes, test output, acceptance criteria, deviations, open problems.
+- Never weaken, skip or delete a test to make it pass.
 - Commit messages: imperative, for example `Add product search`.
 - Code, comments and docs are in English.

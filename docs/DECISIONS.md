@@ -6,6 +6,16 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 
 - **Production host.** Decided at the end of milestone 3, based on measured memory use. Requirements: available 24/7, public HTTPS on port 443, reachable from Anthropic's servers. Until then, assume no provider or device.
 
+## 2026-12-29: Autonomous mode
+
+- **The overseer decides, reviews and merges alone.** Requested by the user. The user passes prompts to workers and replies "NNN done". This replaces the earlier rule that merges need the user's approval.
+- **The user is involved only for** spending money (including hosting), creating accounts, entering credentials, making the app reachable from the internet, making the repository public, deleting real data, and tests on the physical iPhone or in the Claude app.
+- **Merges** need passing tests and every acceptance criterion met. They use `--no-ff`, so each task stays visible as one unit. `main` is never rewritten. Each completed milestone gets a tag `milestone-N`.
+- **After two failed fixes for the same problem** the approach changes.
+- **Through milestone 3, the worker uses a branch in the main checkout.** Only one worker runs at a time, so a worktree adds nothing. The overseer changes nothing while a task is running. Parallel workers later get their own worktrees.
+- **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
+- **The repository stays local until CI needs GitHub** (task 003). Creating the repository there is a request to the user, and it starts private.
+
 ## 2026-12-29: Product and process
 
 - **Name: Sammich.** Chosen by the user. There are many small GitHub repositories with this name and no matching app in the German App Store. No trademark search was done.

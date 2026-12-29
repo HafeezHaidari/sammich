@@ -8,7 +8,7 @@ Milestone 1: scaffold, Docker Compose, CI, database schema
 
 | Task | State |
 |---|---|
-| 001 Backend scaffold and Docker Compose | prompt ready |
+| 001 Backend scaffold and Docker Compose | handed over |
 | 002 Database schema | not written |
 | 003 CI and multi-arch image | not written |
 
@@ -37,9 +37,17 @@ Milestone 2: services and REST for products, meals and targets, with tests
 
 Memory use of the full stack: not measured yet (milestone 3)
 
+## Needed from the user
+
+Nothing now. Expected later:
+
+- Task 003: a private GitHub repository for CI
+- Milestone 3: tunnel to the internet, connector setup and a test in the Claude iPhone app
+- Milestone 4: hosting decision, which may cost money
+
 ## Open problems
 
-- The user still has to confirm that the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Needed before milestone 3.
+- Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.
 

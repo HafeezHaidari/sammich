@@ -21,6 +21,7 @@ You may create or change only:
 - `.env.example`
 - `README.md`
 - `.dockerignore` files where needed
+- `docs/reports/001-backend-scaffold.md`
 
 Build the following.
 
@@ -71,7 +72,7 @@ Build the following.
 - No CI workflow, image publishing or dashboard
 - No `SAMMICH_TIMEZONE` or other later variables
 - No Lombok, MapStruct or other extra libraries
-- No changes to `docs/`, `CLAUDE.md`, `LICENSE` or `.gitignore`. If one needs a change, report it.
+- No changes to `CLAUDE.md`, `LICENSE`, `.gitignore` or anything in `docs/` except your report. If one needs a change, note it in the report.
 
 ## 5. Acceptance criteria
 
@@ -88,7 +89,7 @@ Build the following.
 
 ## 6. Branch and commands
 
-Branch `task/001-backend-scaffold`, created from `main`. Commit your work there. Do not merge or push.
+Work in the main checkout on branch `task/001-backend-scaffold`, created from `main`. Commit all your work there, including the report. Do not merge or push.
 
 Before finishing, run:
 
@@ -108,16 +109,16 @@ docker compose ps
 docker compose exec app id
 ```
 
-Clean up with `docker compose down`. Use `docker compose down -v` only on the volume you created for this task. Never print the password from `.env`.
+Generate the password for your local `.env` yourself. Clean up with `docker compose down`. Use `docker compose down -v` only on the volume you created for this task. Never print the password from `.env`.
 
 ## 7. Report
 
-Reply with:
+Write `docs/reports/001-backend-scaffold.md` and commit it on your branch. Do not ask the user questions: choose the safest option within scope and record it, or document the blocker. The report contains:
 
 1. **Changes:** files created, with one line each
 2. **Test output:** the final lines of `./mvnw verify`, and the output of `docker compose ps` and `id`
 3. **Acceptance criteria:** each number with pass or fail and how you checked it
 4. **Deviations:** anything you did differently, and why
-5. **Open questions**
+5. **Open problems**
 
-If something does not work, say so. Do not weaken a test or criterion to make it pass.
+If something does not work, say so. Do not weaken a test or criterion to make it pass. End your reply to the user with one line: `001 done` or `001 blocked: <reason>`.
