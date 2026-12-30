@@ -1,6 +1,6 @@
 # Hosting options
 
-Decision for milestone 4, made by the user. Facts checked on 2026-12-30.
+**Decided on 2026-12-30: option A with Tailscale Funnel.** The rest of this page is the basis of the decision, with facts checked on that day.
 
 **What Sammich needs:** 1 GB of memory at least, 2 GB is comfortable. Highest measured use under heavy load: app 382 MiB, database 207 MiB. Also about 10 GB of disk, 24/7 operation, and an HTTPS address on port 443 that Anthropic's servers can reach.
 

@@ -2,6 +2,8 @@
 
 Task 013. Takes about 15 minutes. It uses a separate stack with its own passwords, so nothing here touches real data. Use invented data only: everybody with the address can send requests, although only the token opens the door.
 
+> **On hold since 2026-12-30:** Cloudflare's temporary addresses do not work at the moment. The test will run on the home device with Tailscale Funnel. Steps 2 to 4 stay the same.
+
 ## 1. Start (Mac)
 
 Docker must be running. In the project folder:

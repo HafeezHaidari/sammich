@@ -4,7 +4,7 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 
 ## Open
 
-- **Production host.** Decided at the end of milestone 3, based on measured memory use. Requirements: available 24/7, public HTTPS on port 443, reachable from Anthropic's servers. Until then, assume no provider or device.
+- **Details of the home device:** system, processor, memory, Docker and Tailscale are not known yet. The deployment task waits for them.
 
 ## 2026-12-29: Autonomous mode
 
@@ -22,6 +22,13 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Hosting
+
+- **A device in the user's home, reachable through Tailscale Funnel.** Decided by the user. It costs nothing per month, needs no open port at the router, and the connection is decrypted only on the device itself.
+- **The user's own domain is not used.** Funnel supports only names below `ts.net`. The address is entered once per client, so its name matters little. If a nicer address is wanted later, only `SAMMICH_PUBLIC_URL`, the proxy settings and the addresses in the clients change.
+- **Funnel is officially a beta.** Clients depend only on an HTTPS address, so another tunnel or proxy can replace it.
+- **The test with Claude runs on the home device, not on the Mac.** On 2026-12-30, Cloudflare handed out temporary addresses without publishing them in DNS, not even for its own test page. On macOS, Funnel needs the command-line variant of Tailscale. The test on the device also covers a part of milestone 4.
+
 ## 2026-12-30: Dashboard
 
 - **It starts before milestones 4 and 5**, because it depends on neither and the hosting decision takes the user's time. The worker uses its own worktree, since the user tests from the main checkout.
@@ -35,7 +42,7 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **Requests run on virtual threads.** With platform threads, 200 slow clients blocked every other request.
 - **Requests wait or are refused when there are too many.** One user needs little parallelism, and a flood from strangers must not stop the app.
 - **The test with Claude gets its own stack, volume and passwords**, so it cannot touch real data and can be removed completely.
-- **The test uses a Cloudflare Quick Tunnel.** It needs no account and no installation, and its address ends with the test. Its lack of support for server-sent events does not matter, because the MCP server answers with plain JSON. It is not meant for permanent use.
+- **The test uses a Cloudflare Quick Tunnel** (superseded, see "Hosting")**.** It needs no account and no installation, and its address ends with the test. Its lack of support for server-sent events does not matter, because the MCP server answers with plain JSON. It is not meant for permanent use.
 
 ## 2026-12-30: Targets
 

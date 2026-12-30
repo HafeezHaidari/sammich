@@ -13,12 +13,13 @@ Milestone 3: authentication, then the MCP server
 | 010 MCP server | merged |
 | 011 Suggest and plan targets | merged |
 | 012 Memory limit and setup for the test with Claude | merged |
-| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | waiting for the user |
-| 014 Dashboard with login and today screen (milestone 6, not blocked) | handed over |
+| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | moved to the home device, needs task 015 |
+| 014 Dashboard with login and today screen (milestone 6, not blocked) | in progress in its own worktree |
+| 015 Deployment on the home device with Tailscale Funnel | needs facts about the device |
 
 ## Next
 
-Milestone 4: deployment and backups, after the hosting decision in `HOSTING.md`
+Milestone 4: deployment on the home device, and backups
 
 ## Milestones
 
@@ -43,8 +44,8 @@ Task 012, 2026-12-30, limits of 512 MB (app) and 256 MB (database), arm64: 215 a
 
 ## Needed from the user
 
-- Task 013: the test with Claude, about 15 minutes
-- The hosting decision, see `HOSTING.md`
+- Facts about the home device: system, processor, memory, Docker, Tailscale
+- Later: a Tailscale account, and task 013, the test with Claude, about 15 minutes
 
 ## Open problems
 
