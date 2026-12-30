@@ -28,7 +28,7 @@ class SetTargetsTool implements McpTool {
 		.optional("carbs", target("Carbohydrate per day in g."))
 		.optional("fat", target("Fat per day in g."))
 		.optional("effectiveFrom", text("First day the targets apply to, in the format 2026-12-29, from today to "
-				+ TargetRules.MAX_DAYS_AHEAD + " days ahead. Omitted for today in the user's timezone.", "date"))
+				+ TargetRules.MAX_DAYS_AHEAD + " days ahead. Omitted for today in the user's timezone."))
 		.tool("set_targets", "Set targets", """
 				Saves daily targets that apply from a day on, today by default. Past days keep their targets, and targets \
 				that start later stay as they are.

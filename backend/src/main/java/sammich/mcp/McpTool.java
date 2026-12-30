@@ -5,7 +5,7 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 import sammich.auth.Credential;
 import sammich.common.JsonFields;
 
-/** A tool for Claude. Every bean of this type is offered at /mcp, see "MCP tools" in docs/ARCHITECTURE.md. */
+/** A tool for AI apps. Every bean of this type is offered at /mcp, see "MCP tools" in docs/ARCHITECTURE.md. */
 public interface McpTool {
 
 	/** Name, texts, hints and input schema. */

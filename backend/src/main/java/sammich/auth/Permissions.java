@@ -28,6 +28,9 @@ final class Permissions {
 
 	private static final RequestMatcher LOGIN = path("/api/v1/auth/login");
 
+	/** Apps call these without a login. The endpoints check them themselves. */
+	private static final RequestMatcher OAUTH = new OrRequestMatcher(path("/oauth/register"), path("/oauth/token"));
+
 	private static final RequestMatcher MCP = path("/mcp/**");
 
 	private static final RequestMatcher PROTECTED = new OrRequestMatcher(path("/api/**"), MCP);
@@ -50,7 +53,9 @@ final class Permissions {
 			rule(POST, "/api/v1/auth/logout", SESSION),
 			rule(GET, "/api/v1/tokens", SESSION),
 			rule(POST, "/api/v1/tokens", SESSION),
-			rule(DELETE, "/api/v1/tokens/{id}", SESSION));
+			rule(DELETE, "/api/v1/tokens/{id}", SESSION),
+			rule(GET, "/api/v1/connections/{id}", SESSION),
+			rule(POST, "/api/v1/connections/{id}", SESSION));
 
 	private Permissions() {
 	}
@@ -58,12 +63,12 @@ final class Permissions {
 	private record Rule(HttpMethod method, RequestMatcher path, Set<TokenKind> kinds) {
 	}
 
-	/** Tells whether the request needs no credential: logging in, and reading static files. */
+	/** Tells whether the request needs no credential: logging in, reading static files, and OAuth. */
 	static boolean isOpen(HttpServletRequest request) {
 		if (PROTECTED.matches(request)) {
 			return isLogin(request);
 		}
-		return method(request).equals(GET);
+		return method(request).equals(GET) || method(request).equals(POST) && OAUTH.matches(request);
 	}
 
 	static boolean isLogin(HttpServletRequest request) {

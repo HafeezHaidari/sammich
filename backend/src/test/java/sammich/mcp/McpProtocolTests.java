@@ -159,13 +159,20 @@ class McpProtocolTests extends McpTests {
 
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', textBlock = """
-			application/json                    | application/json                    | 406
-			application/json                    | text/event-stream                   | 406
-			application/json                    | */*                                 | 406
-			text/plain                          | application/json, text/event-stream | 415
+			application/json                    | application/json                    | 200
+			application/json                    | */*                                 | 200
+			application/json                    | application/*                       | 200
+			application/json                    | text/html, */*;q=0.1                | 200
+			application/json                    | text/event-stream;q=0.9, application/json;q=0.1 | 200
 			application/json; charset=utf-8     | text/event-stream, application/json | 200
+			application/json                    | text/html                           | 406
+			application/json                    | text/event-stream                   | 406
+			application/json                    | */*, application/json;q=0           | 406
+			application/json                    | */*;q=0                             | 406
+			application/json                    | nonsense                            | 406
+			text/plain                          | application/json, text/event-stream | 415
 			""")
-	void needsMediaTypesOfTheProtocol(String contentType, String accept, int status) {
+	void answersWithJsonUnlessItIsExcluded(String contentType, String accept, int status) {
 		HttpResponse<String> response = quick(request("/mcp").header("Authorization", "Bearer " + this.token)
 			.header("Content-Type", contentType)
 			.header("Accept", accept)
@@ -178,6 +185,16 @@ class McpProtocolTests extends McpTests {
 		else {
 			assertProblem(response, status, "REQUEST_NOT_SUPPORTED");
 		}
+	}
+
+	@Test
+	void acceptMayBeMissing() {
+		HttpResponse<String> response = quick(request("/mcp").header("Authorization", "Bearer " + this.token)
+			.header("Content-Type", "application/json")
+			.POST(BodyPublishers.ofString(MEAL)));
+
+		assertThat(response.statusCode()).isEqualTo(200);
+		assertThat(count("meal_log")).isEqualTo(1);
 	}
 
 	@ParameterizedTest

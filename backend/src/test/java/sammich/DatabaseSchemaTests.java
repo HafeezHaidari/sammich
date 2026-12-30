@@ -27,7 +27,7 @@ class DatabaseSchemaTests {
 			.queryForList("SELECT tablename FROM pg_tables WHERE schemaname = 'public'", String.class);
 
 		assertThat(tables).containsExactlyInAnyOrder("access_token", "product", "meal_log", "meal_entry", "targets",
-				"flyway_schema_history");
+				"oauth_app", "oauth_request", "oauth_code", "flyway_schema_history");
 	}
 
 	@Test
@@ -107,6 +107,37 @@ class DatabaseSchemaTests {
 				protein numeric(7,1), null
 				carbs numeric(7,1), null
 				fat numeric(7,1), null
+				""");
+	}
+
+	@Test
+	void oauthColumns() {
+		assertThat(columnsOf("oauth_app")).isEqualTo("""
+				id uuid
+				name text, null
+				secret_hash text, null
+				redirect_uris text[]
+				created_at timestamp with time zone
+				connected_at timestamp with time zone, null
+				""");
+		assertThat(columnsOf("oauth_request")).isEqualTo("""
+				id uuid
+				app_id uuid
+				redirect_uri text
+				state text, null
+				code_challenge text
+				resource text
+				created_at timestamp with time zone
+				expires_at timestamp with time zone
+				""");
+		assertThat(columnsOf("oauth_code")).isEqualTo("""
+				code_hash text
+				app_id uuid
+				redirect_uri text
+				code_challenge text
+				resource text
+				expires_at timestamp with time zone
+				access_token_id uuid, null
 				""");
 	}
 

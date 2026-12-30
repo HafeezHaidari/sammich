@@ -60,10 +60,15 @@ class PermissionTests extends AuthTests {
 			GET    /api/v1/tokens             -         401 401  403 403 403 200
 			POST   /api/v1/tokens             token     401 401  403 403 403 201
 			DELETE /api/v1/tokens/{token}     -         401 401  403 403 403 204
+			GET    /api/v1/connections/{id}   -         401 401  403 403 403 404
+			POST   /api/v1/connections/{id}   allow     401 401  403 403 403 404
 			""";
 
-	/** Mappings that need no credential. The error page answers 404 when it is requested directly. */
-	private static final Set<String> OPEN_MAPPINGS = Set.of("POST /api/v1/auth/login", "GET /error", "HEAD /error");
+	/** Mappings that need no credential: logging in, and OAuth of apps. The error page answers 404 when it is requested directly. */
+	private static final Set<String> OPEN_MAPPINGS = Set.of("POST /api/v1/auth/login", "GET /error", "HEAD /error",
+			"GET /.well-known/oauth-protected-resource", "GET /.well-known/oauth-protected-resource/mcp",
+			"GET /.well-known/oauth-authorization-server", "POST /oauth/register", "GET /oauth/authorize",
+			"POST /oauth/token");
 
 	@Autowired
 	private RequestMappingHandlerMapping requestMappingHandlerMapping;
@@ -99,6 +104,7 @@ class PermissionTests extends AuthTests {
 				VALUES (?::uuid, 'Skyr Natur', 'G', 63, 11, 4, 0.2, now(), now())""", product);
 		insertTargets("2026-12-30", "2200", null, null, null);
 		String target = path.replace("{product}", product)
+			.replace("{id}", UNKNOWN_ID)
 			.replace("{entry}", insertEstimate("2026-12-29", "2026-12-29T12:00:00Z", "1", "1", "1", "1").toString())
 			.replace("{token}",
 					this.tokens.create(new TokenInput(TokenKind.WIDGET, "Other")).accessToken().id().toString());
@@ -114,6 +120,7 @@ class PermissionTests extends AuthTests {
 			case "product" -> PRODUCT.formatted("Example Product");
 			case "targets" -> "{\"kcal\": 2200}";
 			case "token" -> "{\"kind\": \"WIDGET\", \"label\": \"iPhone widget\"}";
+			case "allow" -> "{\"allow\": true}";
 			case "password" -> this.passwordBody();
 			default -> "";
 		};
@@ -289,9 +296,9 @@ class PermissionTests extends AuthTests {
 			assertProblem(send(withJson(bearer("/mcp", credential(kind)), "POST", "{}")), 403, "FORBIDDEN");
 		}
 		assertProblem(send(withJson(session("/mcp", credential(TokenKind.SESSION)), "POST", "{}")), 403, "FORBIDDEN");
-		// Allowed, but the request does not accept the media types of the protocol.
-		assertProblem(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", "{}")), 406,
-				"REQUEST_NOT_SUPPORTED");
+		// Allowed, but the body is not a message.
+		assertProblem(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", "{}")), 400,
+				"VALIDATION_FAILED");
 	}
 
 	@Test

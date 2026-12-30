@@ -9,6 +9,7 @@ import java.util.function.BooleanSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import sammich.common.RateLimitedException;
@@ -33,8 +34,27 @@ class RateLimiter {
 
 	private final Clock clock;
 
+	private final int maxFailures;
+
+	private final Duration window;
+
+	private final String description;
+
+	@Autowired
 	RateLimiter(Clock clock) {
+		this(clock, MAX_FAILURES, WINDOW, "failed attempts");
+	}
+
+	/**
+	 * For another limit with its own counters.
+	 *
+	 * @param description what is counted, for the log
+	 */
+	RateLimiter(Clock clock, int maxFailures, Duration window, String description) {
 		this.clock = clock;
+		this.maxFailures = maxFailures;
+		this.window = window;
+		this.description = description;
 	}
 
 	private record Failures(int count, Instant expiresAt) {
@@ -44,7 +64,7 @@ class RateLimiter {
 		Instant now = this.clock.instant();
 		removeExpired(now);
 		Failures current = this.failures.get(address);
-		if (current != null && current.count() >= MAX_FAILURES) {
+		if (current != null && current.count() >= this.maxFailures) {
 			throw new RateLimitedException(Duration.between(now, current.expiresAt()));
 		}
 	}
@@ -63,12 +83,12 @@ class RateLimiter {
 			if (this.failures.size() >= MAX_ADDRESSES) {
 				this.failures.pollFirstEntry();
 			}
-			current = new Failures(0, this.clock.instant().plus(WINDOW));
+			current = new Failures(0, this.clock.instant().plus(this.window));
 		}
 		Failures updated = new Failures(current.count() + 1, current.expiresAt());
 		this.failures.put(address, updated);
-		if (updated.count() == MAX_FAILURES) {
-			logger.warn("Blocked {} after too many failed attempts", address);
+		if (updated.count() == this.maxFailures) {
+			logger.warn("Blocked {} after too many {}", address, this.description);
 		}
 		return false;
 	}

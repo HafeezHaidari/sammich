@@ -16,6 +16,7 @@ import static sammich.mcp.InputSchema.constant;
 import static sammich.mcp.InputSchema.number;
 import static sammich.mcp.InputSchema.positiveNumber;
 import static sammich.mcp.InputSchema.text;
+import static sammich.mcp.InputSchema.uuid;
 
 @Component
 class LogMealTool implements McpTool {
@@ -25,9 +26,9 @@ class LogMealTool implements McpTool {
 				"Identifies this meal, so that a retry does not store it twice. Each meal gets a new key. Only a retry of the same call reuses it.",
 				8, 100))
 		.optional("eatenAt", eatenAt("When the meal was eaten. Omitted for a meal eaten now."))
-		.required("items", array("What was eaten. Each item has either productId and amount, or estimate.", 1, 30,
+		.required("items", array("What was eaten. Each item has either productId and amount, or estimate.", 30,
 				InputSchema.object()
-					.optional("productId", text("ID of a product from search_products or save_product.", "uuid"))
+					.optional("productId", uuid("ID of a product from search_products or save_product."))
 					.optional("amount", positiveNumber(
 							"Amount eaten, in the given unit. Required with productId, not allowed with estimate. It must result in 0.01 to 10,000 g or ml."))
 					.optional("unit", unit())
@@ -55,8 +56,7 @@ class LogMealTool implements McpTool {
 
 	static Map<String, Object> eatenAt(String description) {
 		return text(description
-				+ " ISO 8601 date and time, for example 2026-12-29T08:15:00. A time without offset is read in the user's timezone. At most 24 hours in the future.",
-				null);
+				+ " ISO 8601 date and time, for example 2026-12-29T08:15:00. A time without offset is read in the user's timezone. At most 24 hours in the future.");
 	}
 
 	static Map<String, Object> unit() {

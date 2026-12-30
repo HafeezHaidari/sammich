@@ -18,9 +18,10 @@ services:
       SAMMICH_OWNER_PASSWORD: ${SAMMICH_OWNER_PASSWORD:?Set SAMMICH_OWNER_PASSWORD in .env, see .env.example}
       # Without a value Compose passes the variable on only if it is set, so the application's default applies.
       SAMMICH_TIMEZONE:
-      # Optional. Not set means no public address and no trusted proxy.
+      # Optional. Not set means no public address, no trusted proxy and no other origin.
       SAMMICH_PUBLIC_URL:
       SAMMICH_TRUSTED_PROXIES:
+      SAMMICH_ALLOWED_ORIGINS:
     ports:
       # Only for this machine: the app speaks HTTP, and whatever is in front of it adds HTTPS.
       # Never publish the management port 8081.
