@@ -32,10 +32,14 @@ class TargetController {
 	@PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	Targets replace(InputStream body) {
 		JsonFields fields = JsonFields.read(this.jsonMapper, body);
-		TargetsInput input = new TargetsInput(fields.number("kcal"), fields.number("protein"),
-				fields.number("carbs"), fields.number("fat"));
+		TargetsInput input = readFields(fields);
 		fields.throwIfInvalid(this.targets.validate(input));
 		return this.targets.replace(input);
+	}
+
+	static TargetsInput readFields(JsonFields fields) {
+		return new TargetsInput(fields.number("kcal"), fields.number("protein"), fields.number("carbs"),
+				fields.number("fat"));
 	}
 
 }

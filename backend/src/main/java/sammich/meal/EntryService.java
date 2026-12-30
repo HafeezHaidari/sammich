@@ -20,7 +20,7 @@ import sammich.meal.EntryQueries.StoredEntry;
 import sammich.product.Product;
 import sammich.product.ProductService;
 
-/** Corrects and deletes logged entries. Used by REST, and by the MCP tools later. */
+/** Corrects and deletes logged entries. Used by REST and the MCP tools. */
 @Service
 public class EntryService {
 

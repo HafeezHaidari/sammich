@@ -16,7 +16,7 @@ import sammich.common.InvalidField;
 import sammich.common.ValidationException;
 import sammich.meal.DayQueries.DayTotals;
 
-/** What was eaten on a day and what is left. Used by REST, and by the MCP tools later. */
+/** What was eaten on a day and what is left. Used by REST and the MCP tools. */
 @Service
 public class DayService {
 

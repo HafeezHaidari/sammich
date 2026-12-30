@@ -1,0 +1,369 @@
+[ {
+  "name" : "delete_entry",
+  "title" : "Delete entry",
+  "description" : "Deletes one logged entry permanently. Other entries of the same meal stay.\n\nThe result contains the deleted entry, so that it can be logged again, and the summary of its day with the values consumed and remaining for the user.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "entryId" : {
+        "type" : "string",
+        "description" : "ID of the entry, from log_meal or get_day.",
+        "format" : "uuid"
+      }
+    },
+    "required" : [ "entryId" ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Delete entry",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : false,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "get_day",
+  "title" : "Get day",
+  "description" : "Returns everything logged on a day, with the ID of each entry, and the totals of the day.\n\nFor kcal, protein, carbs and fat it contains the consumed value, the target, what remains and the percentage reached. A negative remaining value means that the target is exceeded. Values of a target that is not set are null. estimatedCount is the number of entries with estimated values.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "date" : {
+        "type" : "string",
+        "description" : "Day in the format 2026-12-29, from 2000-01-01 to 2099-12-31. Omitted for today in the user's timezone.",
+        "format" : "date"
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Get day",
+    "readOnlyHint" : true,
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "log_meal",
+  "title" : "Log meal",
+  "description" : "Logs a meal with one or more items. Either all items are stored or none.\n\nAn item is a saved product with the amount eaten, in g or ml or in servings. The server calculates its values. Products are identified by ID, which search_products finds; when several candidates fit, the user decides. For food without a fitting product, an item can be an estimate with a description and the total values. Estimates are marked as such, and the user should know that the values are estimated.\n\nThe result contains the logged entries and the summary of the day with the values consumed and remaining for the user. replayed is true if the idempotency key was already used for the same meal, so nothing new was stored. possibleDuplicateOf is set if the same meal was already logged within the last 10 minutes. The new one is stored anyway, and the user can say whether it was meant twice.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "idempotencyKey" : {
+        "type" : "string",
+        "description" : "Identifies this meal, so that a retry does not store it twice. Each meal gets a new key. Only a retry of the same call reuses it.",
+        "minLength" : 8,
+        "maxLength" : 100
+      },
+      "eatenAt" : {
+        "type" : "string",
+        "description" : "When the meal was eaten. Omitted for a meal eaten now. ISO 8601 date and time, for example 2026-12-29T08:15:00. A time without offset is read in the user's timezone. At most 24 hours in the future."
+      },
+      "items" : {
+        "type" : "array",
+        "description" : "What was eaten. Each item has either productId and amount, or estimate.",
+        "minItems" : 1,
+        "maxItems" : 30,
+        "items" : {
+          "type" : "object",
+          "properties" : {
+            "productId" : {
+              "type" : "string",
+              "description" : "ID of a product from search_products or save_product.",
+              "format" : "uuid"
+            },
+            "amount" : {
+              "type" : "number",
+              "description" : "Amount eaten, in the given unit. Required with productId, not allowed with estimate. It must result in 0.01 to 10,000 g or ml.",
+              "exclusiveMinimum" : 0
+            },
+            "unit" : {
+              "type" : "string",
+              "description" : "Unit of amount: BASE for g or ml, depending on the product, SERVING for servings of the product's serving size. Default BASE.",
+              "enum" : [ "BASE", "SERVING" ]
+            },
+            "estimate" : {
+              "description" : "Estimated totals for food without a fitting product. Not combined with productId.",
+              "type" : "object",
+              "properties" : {
+                "description" : {
+                  "type" : "string",
+                  "description" : "What was eaten, for example Banana.",
+                  "minLength" : 1,
+                  "maxLength" : 200
+                },
+                "kcal" : {
+                  "type" : "number",
+                  "description" : "Energy of the whole portion in kcal, not kJ.",
+                  "minimum" : 0,
+                  "maximum" : 10000
+                },
+                "protein" : {
+                  "type" : "number",
+                  "description" : "Protein of the whole portion in g.",
+                  "minimum" : 0,
+                  "maximum" : 1000
+                },
+                "carbs" : {
+                  "type" : "number",
+                  "description" : "Carbohydrate of the whole portion in g.",
+                  "minimum" : 0,
+                  "maximum" : 1000
+                },
+                "fat" : {
+                  "type" : "number",
+                  "description" : "Fat of the whole portion in g.",
+                  "minimum" : 0,
+                  "maximum" : 1000
+                }
+              },
+              "required" : [ "description", "kcal", "protein", "carbs", "fat" ],
+              "additionalProperties" : false
+            }
+          },
+          "required" : [ ],
+          "additionalProperties" : false
+        }
+      }
+    },
+    "required" : [ "items" ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Log meal",
+    "readOnlyHint" : false,
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "save_product",
+  "title" : "Save product",
+  "description" : "Saves a food product with the nutrition values of its label, or replaces all values of an existing one.\n\nThe values are passed on as they are on the label, together with the amount they refer to in valuesPer. The server converts them to values per 100 g or 100 ml. The energy value is kcal, not kJ.\n\nWithout productId a new product is created; search_products shows whether it already exists. With productId all values of that product are replaced, and omitted optional values are removed. Meals that were already logged do not change.\n\nThe result has the status SAVED with the product, or DUPLICATE if another product already has this name and brand. Then nothing was stored, and candidates contains the existing product. warnings are meant for the user: they say that the saved values look wrong, for example because kJ was read as kcal.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "productId" : {
+        "type" : "string",
+        "description" : "ID of the product to replace. Omitted for a new product.",
+        "format" : "uuid"
+      },
+      "name" : {
+        "type" : "string",
+        "description" : "Product name without the brand.",
+        "minLength" : 1,
+        "maxLength" : 200
+      },
+      "brand" : {
+        "type" : "string",
+        "description" : "Brand or manufacturer.",
+        "maxLength" : 200
+      },
+      "basis" : {
+        "type" : "string",
+        "description" : "G if the label gives values for grams, ML if it gives them for millilitres.",
+        "enum" : [ "G", "ML" ]
+      },
+      "kcal" : {
+        "type" : "number",
+        "description" : "Energy in kcal, not kJ, for the amount in valuesPer.",
+        "minimum" : 0
+      },
+      "protein" : {
+        "type" : "number",
+        "description" : "Protein in g, for the amount in valuesPer.",
+        "minimum" : 0
+      },
+      "carbs" : {
+        "type" : "number",
+        "description" : "Carbohydrate in g including polyols, for the amount in valuesPer.",
+        "minimum" : 0
+      },
+      "fat" : {
+        "type" : "number",
+        "description" : "Fat in g, for the amount in valuesPer.",
+        "minimum" : 0
+      },
+      "fibre" : {
+        "type" : "number",
+        "description" : "Fibre in g, for the amount in valuesPer. Omitted if the label does not give it.",
+        "minimum" : 0
+      },
+      "polyols" : {
+        "type" : "number",
+        "description" : "Polyols (sugar alcohols) in g, for the amount in valuesPer. Part of carbs. Omitted if the label does not give them.",
+        "minimum" : 0
+      },
+      "valuesPer" : {
+        "type" : "number",
+        "description" : "Amount in g or ml that the values on the label refer to, for example 30 for values per 30 g serving. Default 100.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 10000
+      },
+      "servingSize" : {
+        "type" : "number",
+        "description" : "Size of one serving in g or ml. Needed to log this product in servings. Not affected by valuesPer.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 999999.99
+      }
+    },
+    "required" : [ "name", "basis", "kcal", "protein", "carbs", "fat" ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Save product",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : false,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "search_products",
+  "title" : "Search products",
+  "description" : "Finds saved products by name or brand, with their ID, values per 100 g or 100 ml, serving size, and when and in which amount they were last logged. Without a query it returns the most recently logged products.\n\nThis is how a product is found before it is logged with log_meal, and before a new one is saved with save_product. The best match comes first. When several candidates fit, the user decides which one is meant.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "query" : {
+        "type" : "string",
+        "description" : "Product name, brand or a part of them. Small spelling differences are found too. Omitted for the most recently logged products.",
+        "minLength" : 1,
+        "maxLength" : 200
+      },
+      "limit" : {
+        "type" : "integer",
+        "description" : "Maximum number of products. Default 5.",
+        "minimum" : 1,
+        "maximum" : 20
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Search products",
+    "readOnlyHint" : true,
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "set_targets",
+  "title" : "Set targets",
+  "description" : "Changes the daily targets from today on. Past days keep their targets.\n\nOmitted values stay as they are, and at least one must be given. A target cannot be removed with this tool.\n\nThe result contains all targets that apply now, and the summary of today with the values consumed and remaining for the user.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "kcal" : {
+        "type" : "number",
+        "description" : "Energy per day in kcal, not kJ. Rounded to 1 decimal.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 100000
+      },
+      "protein" : {
+        "type" : "number",
+        "description" : "Protein per day in g. Rounded to 1 decimal.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 100000
+      },
+      "carbs" : {
+        "type" : "number",
+        "description" : "Carbohydrate per day in g. Rounded to 1 decimal.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 100000
+      },
+      "fat" : {
+        "type" : "number",
+        "description" : "Fat per day in g. Rounded to 1 decimal.",
+        "exclusiveMinimum" : 0,
+        "maximum" : 100000
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Set targets",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false
+  }
+}, {
+  "name" : "update_entry",
+  "title" : "Update entry",
+  "description" : "Corrects one logged entry. Omitted fields stay as they are, and at least one must be given besides entryId.\n\nFor an entry with a product, amount changes how much was eaten, and the server recalculates the values from those the product had when the entry was logged. For an estimate, estimate replaces the description and all values. eatenAt works for both.\n\nThe result contains the changed entry and the summary of the day it belongs to now, with the values consumed and remaining for the user.",
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "entryId" : {
+        "type" : "string",
+        "description" : "ID of the entry, from log_meal or get_day.",
+        "format" : "uuid"
+      },
+      "amount" : {
+        "type" : "number",
+        "description" : "New amount, in the given unit. Only for entries with a product. It must result in 0.01 to 10,000 g or ml.",
+        "exclusiveMinimum" : 0
+      },
+      "unit" : {
+        "type" : "string",
+        "description" : "Unit of amount: BASE for g or ml, depending on the product, SERVING for servings of the product's serving size. Default BASE.",
+        "enum" : [ "BASE", "SERVING" ]
+      },
+      "eatenAt" : {
+        "type" : "string",
+        "description" : "New time of the meal. It can move the entry to another day. ISO 8601 date and time, for example 2026-12-29T08:15:00. A time without offset is read in the user's timezone. At most 24 hours in the future."
+      },
+      "estimate" : {
+        "description" : "New description and totals, which replace all previous ones. Only for estimated entries.",
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "description" : "What was eaten, for example Banana.",
+            "minLength" : 1,
+            "maxLength" : 200
+          },
+          "kcal" : {
+            "type" : "number",
+            "description" : "Energy of the whole portion in kcal, not kJ.",
+            "minimum" : 0,
+            "maximum" : 10000
+          },
+          "protein" : {
+            "type" : "number",
+            "description" : "Protein of the whole portion in g.",
+            "minimum" : 0,
+            "maximum" : 1000
+          },
+          "carbs" : {
+            "type" : "number",
+            "description" : "Carbohydrate of the whole portion in g.",
+            "minimum" : 0,
+            "maximum" : 1000
+          },
+          "fat" : {
+            "type" : "number",
+            "description" : "Fat of the whole portion in g.",
+            "minimum" : 0,
+            "maximum" : 1000
+          }
+        },
+        "required" : [ "description", "kcal", "protein", "carbs", "fat" ],
+        "additionalProperties" : false
+      }
+    },
+    "required" : [ "entryId" ],
+    "additionalProperties" : false
+  },
+  "annotations" : {
+    "title" : "Update entry",
+    "readOnlyHint" : false,
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false
+  }
+} ]

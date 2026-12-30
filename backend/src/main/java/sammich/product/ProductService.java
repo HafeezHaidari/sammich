@@ -17,7 +17,7 @@ import sammich.common.NotFoundException;
 import sammich.common.Texts;
 import sammich.common.ValidationException;
 
-/** All rules for products. Used by REST, and by the MCP tools later. */
+/** All rules for products. Used by REST and the MCP tools. */
 @Service
 public class ProductService {
 
@@ -63,11 +63,8 @@ public class ProductService {
 		return find(id).toProduct();
 	}
 
-	/**
-	 * @param query null returns the most recently logged products
-	 * @param limit null for the default
-	 */
-	public List<Candidate> search(String query, Integer limit) {
+	/** Returns every error of a search. Searching checks again, so calling this first is optional. */
+	public List<InvalidField> validateSearch(String query, Integer limit) {
 		List<InvalidField> errors = new ArrayList<>();
 		String text = Texts.trim(query);
 		if (text != null && (text.isEmpty() || Texts.length(text) > MAX_QUERY_LENGTH)) {
@@ -76,13 +73,23 @@ public class ProductService {
 		if (text != null && !Texts.isStorable(text)) {
 			errors.add(new InvalidField("query", "contains invalid characters"));
 		}
-		int maxResults = (limit != null) ? limit : DEFAULT_LIMIT;
-		if (maxResults < 1 || maxResults > MAX_LIMIT) {
+		if (limit != null && (limit < 1 || limit > MAX_LIMIT)) {
 			errors.add(new InvalidField("limit", "must be between 1 and " + MAX_LIMIT));
 		}
+		return errors;
+	}
+
+	/**
+	 * @param query null returns the most recently logged products
+	 * @param limit null for the default
+	 */
+	public List<Candidate> search(String query, Integer limit) {
+		List<InvalidField> errors = validateSearch(query, limit);
 		if (!errors.isEmpty()) {
 			throw new ValidationException(errors);
 		}
+		String text = Texts.trim(query);
+		int maxResults = (limit != null) ? limit : DEFAULT_LIMIT;
 		return (text != null) ? this.candidates.search(text, maxResults)
 				: this.candidates.findRecentlyLogged(maxResults);
 	}

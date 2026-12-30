@@ -2,7 +2,6 @@ package sammich.auth;
 
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,11 +17,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.RouterFunctions;
+import org.springframework.web.servlet.function.ServerResponse;
 import org.springframework.web.servlet.function.support.RouterFunctionMapping;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class PermissionTests extends AuthTests {
 
@@ -133,34 +136,64 @@ class PermissionTests extends AuthTests {
 	/** Fails for a mapping that is added later and can be reached without a credential. */
 	@Test
 	void everyMappingNeedsCredentialUnlessListed() {
-		Set<String> open = new TreeSet<>();
-		List<String> closed = new ArrayList<>();
+		Set<String> mappings = new TreeSet<>();
 		for (RequestMappingInfo mapping : this.requestMappingHandlerMapping.getHandlerMethods().keySet()) {
 			Set<RequestMethod> methods = mapping.getMethodsCondition().getMethods();
 			for (RequestMethod method : methods.isEmpty() ? Set.of(RequestMethod.values()) : methods) {
 				for (String path : mapping.getPatternValues()) {
 					// Tomcat itself answers TRACE with 405 and never passes it on.
 					if (method != RequestMethod.TRACE) {
-						String name = method + " " + path;
-						int status = send(request(path.replaceAll("\\{[^}]*}", UNKNOWN_ID)).method(method.name(),
-								HttpRequest.BodyPublishers.noBody()))
-							.statusCode();
-						if (status == 401) {
-							closed.add(name);
-						}
-						else {
-							open.add(name);
-						}
+						mappings.add(method + " " + path);
 					}
 				}
 			}
 		}
 
-		assertThat(open).isEqualTo(new TreeSet<>(OPEN_MAPPINGS));
-		assertThat(closed).contains("GET /api/v1/summary/today", "DELETE /api/v1/tokens/{id}").hasSizeGreaterThan(15);
-		assertThat(this.routerFunctionMapping.getRouterFunction())
-			.as("This test does not know router functions. Extend it before adding one.")
-			.isNull();
+		mappings.addAll(RouterMappings.of(this.routerFunctionMapping.getRouterFunction()));
+
+		assertThat(openMappings(mappings)).isEqualTo(new TreeSet<>(OPEN_MAPPINGS));
+		assertThat(mappings)
+			.contains("GET /api/v1/summary/today", "DELETE /api/v1/tokens/{id}", "POST /mcp", "GET /mcp", "DELETE /mcp")
+			.hasSizeGreaterThan(18);
+	}
+
+	/** Proves that the test above would notice a router function that needs no credential. */
+	@Test
+	void unprotectedRouterFunctionIsNoticed() {
+		RouterFunction<ServerResponse> router = RouterFunctions.route()
+			.add(this.routerFunctionMapping.getRouterFunction())
+			.GET("/unprotected/{id}", (request) -> ServerResponse.ok().build())
+			.path("/api/v1", (nested) -> nested.POST("/protected", (request) -> ServerResponse.ok().build())
+				.POST("/auth/login", (request) -> ServerResponse.ok().build()))
+			.build();
+
+		assertThat(openMappings(RouterMappings.of(router))).containsExactly("GET /unprotected/{id}",
+				"POST /api/v1/auth/login");
+	}
+
+	/** Router functions with conditions that the test cannot turn into requests must not be skipped. */
+	@Test
+	void unknownConditionOfRouterFunctionIsNoticed() {
+		RouterFunction<ServerResponse> router = RouterFunctions.route()
+			.route((request) -> true, (request) -> ServerResponse.ok().build())
+			.build();
+
+		assertThatIllegalStateException().isThrownBy(() -> RouterMappings.of(router));
+	}
+
+	/** Requests every mapping without a credential, and returns those that do not answer 401. */
+	private Set<String> openMappings(Set<String> mappings) {
+		Set<String> open = new TreeSet<>();
+		for (String mapping : mappings) {
+			String[] parts = mapping.split(" ");
+			int status = send(request(parts[1].replaceAll("\\{[^}]*}", UNKNOWN_ID)).method(parts[0],
+					HttpRequest.BodyPublishers.noBody()))
+				.statusCode();
+			if (status != 401) {
+				open.add(mapping);
+			}
+		}
+		return open;
 	}
 
 	@Test
@@ -253,9 +286,9 @@ class PermissionTests extends AuthTests {
 			assertProblem(send(withJson(bearer("/mcp", credential(kind)), "POST", "{}")), 403, "FORBIDDEN");
 		}
 		assertProblem(send(withJson(session("/mcp", credential(TokenKind.SESSION)), "POST", "{}")), 403, "FORBIDDEN");
-		// The endpoint does not exist yet.
-		assertThat(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", "{}")).statusCode())
-			.isIn(404, 405);
+		// Allowed, but the request does not accept the media types of the protocol.
+		assertProblem(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", "{}")), 406,
+				"REQUEST_NOT_SUPPORTED");
 	}
 
 	@Test

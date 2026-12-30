@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
+import sammich.common.InvalidField;
 import sammich.common.JsonFields;
 
 @RestController
@@ -39,13 +40,22 @@ class EntryController {
 
 	private EntryInput readInput(InputStream body) {
 		JsonFields fields = JsonFields.read(this.jsonMapper, body);
-		JsonFields estimate = fields.object("estimate");
-		EntryInput input = new EntryInput(fields.number("amount"), fields.constant("unit", Unit.class),
-				fields.text("eatenAt"), (estimate != null) ? MealController.readEstimate(estimate) : null);
+		EntryInput input = readFields(fields);
+		fields.throwIfInvalid(validate(this.entries, fields, input));
+		return input;
+	}
+
+	/** @param fields from which nothing else was read before */
+	static List<InvalidField> validate(EntryService entries, JsonFields fields, EntryInput input) {
 		// If the only field has a wrong type, the input is empty, but the client did send something.
 		boolean onlyUnreadable = input.isEmpty() && fields.hasUnreadableFields();
-		fields.throwIfInvalid(onlyUnreadable ? List.of() : this.entries.validate(input));
-		return input;
+		return onlyUnreadable ? List.of() : entries.validate(input);
+	}
+
+	static EntryInput readFields(JsonFields fields) {
+		JsonFields estimate = fields.object("estimate");
+		return new EntryInput(fields.number("amount"), fields.constant("unit", Unit.class), fields.text("eatenAt"),
+				(estimate != null) ? MealController.readEstimate(estimate) : null);
 	}
 
 }

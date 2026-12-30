@@ -52,7 +52,7 @@ class DayController {
 	}
 
 	/** Returns null if the text is missing or not a date. Only the second is an error here. */
-	private static LocalDate parse(String field, String text, List<InvalidField> errors) {
+	static LocalDate parse(String field, String text, List<InvalidField> errors) {
 		if (text == null) {
 			return null;
 		}
