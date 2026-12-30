@@ -1,14 +1,18 @@
 import type { Page } from "@playwright/test";
 import {
+  acceptCopying,
   addDays,
   type Api,
   blockAddress,
   endSessions,
   expect,
   FULL_DAY,
+  loseAnswer,
   openEntry,
   openTargets,
   openToday,
+  openTokens,
+  refuseCopying,
   returnToTab,
   submitPassword,
   TARGETS,
@@ -24,6 +28,19 @@ async function changeAmount(page: Page, amount: string): Promise<void> {
 }
 
 const saveTargets = (page: Page) => page.getByRole("button", { name: "Save targets" }).click();
+
+async function createToken(page: Page, label: string): Promise<void> {
+  await page.getByLabel("Label").fill(label);
+  await page.getByRole("button", { name: "Create token" }).click();
+}
+
+/** The most characters a label can have, without a place to break, in another direction, and with HTML in it. */
+export const DIFFICULT_LABELS = [
+  "W".repeat(100),
+  "هاتف المطبخ القديم ".repeat(6).slice(0, 99) + "ة",
+  '<img src="x" onerror="document.title = 1"><b>bold</b> & &amp;',
+  "廚房裡的舊手機".repeat(15).slice(0, 100),
+];
 
 /** Shows every state of every screen, for the checks that apply to all of them. */
 export const STATES: { name: string; show: (page: Page, api: Api) => Promise<void> }[] = [
@@ -472,6 +489,200 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await page.getByRole("button", { name: "Yes, delete" }).click();
       await expect(page.getByText("were deleted.")).toBeVisible();
       await expect(page.getByText("None are planned.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-loading",
+    show: async (page) => {
+      await page.route("**/api/v1/tokens", () => {});
+      await page.goto("/tokens");
+      await expect(page.getByText("Loading …")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-unreachable",
+    show: async (page) => {
+      await withoutRefresh(page, async () => {
+        await page.goto("/tokens");
+        await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "tokens-list",
+    show: async (page, api) => {
+      await api.createToken("CLAUDE", "Claude");
+      await api.createToken("SHORTCUT", "Example phone");
+      await api.createToken("WIDGET", "iPhone widget");
+      await openTokens(page);
+      await expect(page.getByRole("listitem")).toHaveCount(5);
+    },
+  },
+  {
+    name: "tokens-difficult-labels",
+    show: async (page, api) => {
+      for (const label of DIFFICULT_LABELS) {
+        await api.createToken("WIDGET", label);
+      }
+      await openTokens(page);
+      await expect(page.getByRole("listitem")).toHaveCount(6);
+    },
+  },
+  {
+    name: "tokens-creating",
+    show: async (page) => {
+      await openTokens(page);
+      // Only holds the request back. It never gets an invented answer.
+      await page.route("**/api/v1/tokens", () => {});
+      await createToken(page, "iPhone widget");
+      await expect(page.getByText("Creating …")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-created",
+    show: async (page) => {
+      await openTokens(page);
+      await createToken(page, "iPhone widget");
+      await expect(page.getByRole("dialog", { name: "Your new token" })).toBeVisible();
+      await expect(page.locator("li")).toHaveCount(3);
+    },
+  },
+  {
+    name: "tokens-created-difficult-label",
+    show: async (page) => {
+      await openTokens(page);
+      await createToken(page, DIFFICULT_LABELS[1]!);
+      await expect(page.getByRole("dialog", { name: "Your new token" })).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-copied",
+    show: async (page) => {
+      await acceptCopying(page);
+      await openTokens(page);
+      await createToken(page, "iPhone widget");
+      await page.getByRole("button", { name: "Copy token" }).click();
+      await expect(page.getByText("The token was copied.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-copy-refused",
+    show: async (page) => {
+      await refuseCopying(page);
+      await openTokens(page);
+      await createToken(page, "iPhone widget");
+      await page.getByRole("button", { name: "Copy token" }).click();
+      await expect(page.getByText("This browser did not allow copying.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-rejected",
+    show: async (page) => {
+      await openTokens(page);
+      await createToken(page, "x".repeat(101));
+      await expect(page.getByText("Label must have at most 100 characters.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-no-answer",
+    show: async (page) => {
+      await openTokens(page);
+      await loseAnswer(page);
+      await createToken(page, "iPhone widget");
+      await expect(page.getByText("No clear answer came from the server.")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(3);
+    },
+  },
+  {
+    name: "tokens-no-answer-old-list",
+    show: async (page) => {
+      await openTokens(page);
+      await page.context().setOffline(true);
+      await createToken(page, DIFFICULT_LABELS[0]!);
+      await expect(page.getByText("No clear answer came from the server.")).toBeVisible();
+      await expect(page.getByText("You see an old list.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-server-error",
+    show: async (page) => {
+      await openTokens(page);
+      await withServerError(async () => {
+        await createToken(page, "iPhone widget");
+        await expect(page.getByText("No clear answer came from the server.")).toBeVisible();
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      }, "access_token");
+    },
+  },
+  {
+    name: "tokens-created-but-old-list",
+    show: async (page) => {
+      await openTokens(page);
+      await withoutRefresh(page, async () => {
+        await createToken(page, "iPhone widget");
+        await page.getByRole("button", { name: "Close" }).click();
+        await expect(page.getByText("Your change was saved, but you see an old list.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "tokens-revoke",
+    show: async (page, api) => {
+      await api.createToken("WIDGET", "iPhone widget");
+      await openTokens(page);
+      await page.getByRole("button", { name: "Revoke iPhone widget" }).click();
+      await expect(page.getByText("This cannot be undone.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-revoke-difficult-label",
+    show: async (page, api) => {
+      await api.createToken("WIDGET", DIFFICULT_LABELS[1]!);
+      await openTokens(page);
+      await page.getByRole("button", { name: "Revoke هاتف" }).click();
+      await expect(page.getByText("This cannot be undone.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-revoke-login",
+    show: async (page) => {
+      await openTokens(page);
+      await page.getByRole("button", { name: "Revoke Dashboard" }).first().click();
+      await expect(page.getByText("It may be the one you are using now.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-revoke-failed",
+    show: async (page, api) => {
+      await api.createToken("WIDGET", "iPhone widget");
+      await openTokens(page);
+      await page.getByRole("button", { name: "Revoke iPhone widget" }).click();
+      await page.context().setOffline(true);
+      await page.getByRole("button", { name: "Yes, revoke" }).click();
+      await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "tokens-revoked",
+    show: async (page, api) => {
+      await api.createToken("WIDGET", "iPhone widget");
+      await openTokens(page);
+      await page.getByRole("button", { name: "Revoke iPhone widget" }).click();
+      await page.getByRole("button", { name: "Yes, revoke" }).click();
+      await expect(page.getByText("was revoked.")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(2);
+    },
+  },
+  {
+    name: "tokens-already-revoked",
+    show: async (page, api) => {
+      await api.createToken("WIDGET", "iPhone widget");
+      await openTokens(page);
+      await api.revokeToken((await api.tokens()).find(({ kind }) => kind === "WIDGET")!.id);
+      await page.getByRole("button", { name: "Revoke iPhone widget" }).click();
+      await page.getByRole("button", { name: "Yes, revoke" }).click();
+      await expect(page.getByText("was already revoked")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(2);
     },
   },
   {

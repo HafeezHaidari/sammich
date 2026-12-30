@@ -23,7 +23,10 @@ interface Props {
   title: string;
   /** Gets the focus if the button that opened the dialog is gone, for example after a refresh. */
   fallback: RefObject<HTMLElement | null>;
-  /** While a request is running, the dialog stays open, so that its result can be shown. */
+  /**
+   * While this is true, Escape and the back button of Android do not close it. Usually because a request is running and
+   * its result has to be shown.
+   */
   running?: RefObject<boolean>;
   /** Called after it was closed, also with Escape or the back button of Android. Remove the dialog then. */
   onClose: () => void;
@@ -93,6 +96,8 @@ interface QuestionProps {
   text: string;
   confirm: string;
   cancel: string;
+  /** The text of the button to confirm while the request is running. */
+  progress?: string;
   busy?: boolean;
   /** Why it failed, inside of role="alert". */
   errors?: ReactNode;
@@ -101,7 +106,8 @@ interface QuestionProps {
 }
 
 /** Asks before something that cannot be undone. The text gets the focus, so a repeated Enter confirms nothing. */
-export function Question({ text, confirm, cancel, busy = false, errors, onConfirm, onCancel }: QuestionProps) {
+export function Question(props: QuestionProps) {
+  const { text, confirm, cancel, progress = "Deleting …", busy = false, errors, onConfirm, onCancel } = props;
   const question = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => question.current?.focus(), []);
@@ -115,7 +121,7 @@ export function Question({ text, confirm, cancel, busy = false, errors, onConfir
         {errors}
         <div className={styles.buttons}>
           <button type="button" className="danger" aria-disabled={busy} onClick={onConfirm}>
-            {busy ? "Deleting …" : confirm}
+            {busy ? progress : confirm}
           </button>
           <button type="button" aria-disabled={busy} onClick={() => !busy && onCancel()}>
             {cancel}

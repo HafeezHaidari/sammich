@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { test as base, expect, type APIRequestContext, type Locator, type Page, type Request } from "@playwright/test";
-import type { Day, TargetHistory } from "../src/lib/api";
+import type { AccessToken, ClientKind, Day, TargetHistory } from "../src/lib/api";
 import { ADDRESS_HEADER, BASE_URL, ownerPassword, sql } from "./stack";
 
 export { expect };
@@ -46,6 +46,19 @@ export class Api {
 
   targets(): Promise<TargetHistory> {
     return this.get("/targets/history");
+  }
+
+  /** Tokens and logins, newest first. */
+  async tokens(): Promise<AccessToken[]> {
+    return (await this.get("/tokens")).tokens;
+  }
+
+  async createToken(kind: ClientKind, label: string): Promise<void> {
+    expect((await this.context.post("/api/v1/tokens", { data: { kind, label } })).status()).toBe(201);
+  }
+
+  async revokeToken(id: string): Promise<void> {
+    expect((await this.context.delete(`/api/v1/tokens/${id}`)).status()).toBe(204);
   }
 
   async deleteEntry(id: string): Promise<void> {
@@ -144,6 +157,13 @@ export async function openTargets(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Current targets" })).toBeVisible();
 }
 
+/** Opens the tokens, logs in and waits for them. */
+export async function openTokens(page: Page): Promise<void> {
+  await page.goto("/tokens");
+  await submitPassword(page, ownerPassword());
+  await expect(page.getByRole("heading", { name: "Tokens and logins" })).toBeVisible();
+}
+
 /** Opens the dialog of the entry with this name. */
 export async function openEntry(page: Page, name: string): Promise<Locator> {
   await page.getByRole("button", { name: `Edit ${name}` }).click();
@@ -167,8 +187,9 @@ export function usDate(date: string): string {
 
 /** Every refresh fails, but changes still reach the server. */
 export async function withoutRefresh(page: Page, action: () => Promise<void>): Promise<void> {
-  const refreshes = /\/api\/v1\/(summary\/today|targets\/history)$/;
-  await page.route(refreshes, (route) => route.abort());
+  const refreshes = /\/api\/v1\/(summary\/today|targets\/history|tokens)$/;
+  // Creating a token has the same address as the list.
+  await page.route(refreshes, (route) => (route.request().method() === "GET" ? route.abort() : route.fallback()));
   await action();
   await page.unroute(refreshes);
 }
@@ -191,7 +212,7 @@ export function endSessions(): void {
 /** While the action runs, every query for a day or for this table fails, so the server answers with a real error 500. */
 export async function withServerError(
   action: () => Promise<void>,
-  table: "meal_entry" | "targets" = "meal_entry",
+  table: "meal_entry" | "targets" | "access_token" = "meal_entry",
 ): Promise<void> {
   sql(`ALTER TABLE ${table} RENAME TO ${table}_away`);
   try {
@@ -209,15 +230,29 @@ export async function blockAddress(page: Page): Promise<void> {
   }
 }
 
-/** The next change of an entry or of targets reaches the server and is stored, but its answer gets lost. */
+/** The next change of an entry, of targets or of a token reaches the server and is stored, but its answer gets lost. */
 export async function loseAnswer(page: Page): Promise<void> {
   let isLost = false;
-  await page.route(/\/api\/v1\/(entries\/|targets(\/\d|$))/, async (route) => {
-    if (isLost) {
+  await page.route(/\/api\/v1\/(entries\/|targets(\/\d|$)|tokens)/, async (route) => {
+    if (isLost || route.request().method() === "GET") {
       return route.fallback();
     }
     isLost = true;
     expect((await route.fetch()).ok()).toBe(true);
     await route.abort();
+  });
+}
+
+/** Lets the page copy, as every browser does after a click. Only Chromium asks for a permission in tests. */
+export async function acceptCopying(page: Page): Promise<void> {
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
+}
+
+/** The browser refuses to copy, as it does without a permission. */
+export async function refuseCopying(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException("Refused", "NotAllowedError"));
   });
 }

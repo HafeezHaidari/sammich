@@ -115,20 +115,14 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
   return (
     <>
       <Screen
-        title="Today"
+        page="today"
         heading={heading}
         focusHeading={focusHeading}
         subtitle={day && <time dateTime={day.date}>{formatDate(day.date)}</time>}
         actions={
-          <>
-            {/* A normal link, because each page has its own Content Security Policy. */}
-            <a className="button" href="/targets">
-              Targets
-            </a>
-            <button type="button" onClick={endSession}>
-              Log out
-            </button>
-          </>
+          <button type="button" onClick={endSession}>
+            Log out
+          </button>
         }
         loading={loading}
         hasData={day !== null}

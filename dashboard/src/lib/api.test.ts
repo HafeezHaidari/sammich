@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type ApiError, deleteEntry, editEntry, loadToday, logIn, logOut, saveTargets } from "./api";
+import { type ApiError, createToken, deleteEntry, editEntry, loadToday, logIn, logOut, saveTargets } from "./api";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -103,5 +103,13 @@ describe("requests", () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
     expect(await failure(loadToday(new AbortController().signal))).toMatchObject({ kind: "unauthorized" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("create a token once and leave its value out of the address", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await failure(createToken("WIDGET", "example"))).toMatchObject({ kind: "unreachable" });
+    expect(fetchMock.mock.calls.map(([url, init]) => [init?.method, url, init?.body])).toEqual([
+      ["POST", "/api/v1/tokens", '{"kind":"WIDGET","label":"example"}'],
+    ]);
   });
 });

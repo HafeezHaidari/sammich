@@ -3,11 +3,13 @@ import {
   dateIn,
   formatDate,
   formatForInput,
+  formatInstant,
   formatNumber,
   formatPercent,
   formatTime,
   formatWithoutSign,
   isOtherTimezone,
+  quote,
   timeIn,
 } from "./format";
 
@@ -74,4 +76,16 @@ describe("dates and times", () => {
     expect(isOtherTimezone(own, "2026-12-29T18:42:00Z")).toBe(false);
     expect(isOtherTimezone("Pacific/Kiritimati", "2026-12-29T18:42:00Z")).toBe(true);
   });
+});
+
+it("instants follow the language and clock of this device", () => {
+  const instant = new Date(2026, 11, 29, 19, 42).toISOString();
+  useLanguage("de-DE");
+  expect(formatInstant(instant)).toBe("29.12.2026, 19:42");
+  useLanguage("en-US");
+  expect(plain(formatInstant(instant))).toBe("12/29/2026, 7:42 PM");
+});
+
+it("quoted text cannot change the direction of its sentence", () => {
+  expect(quote("هاتف")).toBe("“\u2068هاتف\u2069”");
 });

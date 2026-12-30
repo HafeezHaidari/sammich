@@ -76,6 +76,25 @@ export interface SavedTargets {
   warnings: { code: string; message: string }[];
 }
 
+/** Kinds of tokens that can be created. A session comes only from logging in. */
+export type ClientKind = "WIDGET" | "SHORTCUT" | "CLAUDE";
+
+/** A token or session, always without its value. */
+export interface AccessToken {
+  id: string;
+  kind: ClientKind | "SESSION";
+  label: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface CreatedToken {
+  /** The value. The server never sends it again. Never store, log or send it. */
+  token: string;
+  accessToken: AccessToken;
+}
+
 export type ErrorKind =
   | "unauthorized"
   | "forbidden"
@@ -210,4 +229,18 @@ export function saveTargets(targets: TargetValues & { effectiveFrom?: string }):
 /** Only for targets that have not started yet. */
 export async function deleteTargets(effectiveFrom: string): Promise<void> {
   await request("DELETE", `/targets/${effectiveFrom}`);
+}
+
+/** Those that are valid, newest first. */
+export async function loadTokens(signal: AbortSignal): Promise<AccessToken[]> {
+  return (await request<{ tokens: AccessToken[] }>("GET", "/tokens", undefined, signal)).tokens;
+}
+
+/** Never repeat this without the user: each request that arrives creates another token. */
+export function createToken(kind: ClientKind, label: string): Promise<CreatedToken> {
+  return request("POST", "/tokens", { kind, label });
+}
+
+export async function revokeToken(id: string): Promise<void> {
+  await request("DELETE", `/tokens/${id}`);
 }
