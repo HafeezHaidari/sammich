@@ -22,6 +22,16 @@
   gap: 0.5rem;
 }
 
+/* Narrow, so that all of them fit next to each other on a phone. */
+.actions > * {
+  padding-inline: 0.5rem;
+}
+
+.actions > [aria-current] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -0.1875rem 0 var(--accent);
+}
+
 .header time {
   color: var(--text-muted);
 }

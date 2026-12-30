@@ -4,8 +4,9 @@ import { useCallback, useState } from "react";
 import { Login } from "./Login";
 import { TargetsPage } from "./TargetsPage";
 import { Today } from "./Today";
+import { TokensPage } from "./TokensPage";
 
-const PAGES = { today: Today, targets: TargetsPage };
+const PAGES = { today: Today, targets: TargetsPage, tokens: TokensPage };
 
 type Screen = { name: "page"; justLoggedIn: boolean } | { name: "login"; note: string | null };
 

@@ -41,6 +41,22 @@ export function formatTime(instant: string, timezone: string): string {
   }).format(new Date(instant));
 }
 
+/** Date and time on the clock of this device, for instants that belong to no day of the diary. */
+export function formatInstant(instant: string): string {
+  return new Intl.DateTimeFormat(languages(), {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(instant));
+}
+
+/** Text of the user inside of a sentence. The invisible characters keep other writing directions inside of the quotes. */
+export function quote(text: string): string {
+  return `“\u2068${text}\u2069”`;
+}
+
 /** The day of an instant in a timezone, as the API writes it: 2026-12-29. */
 export function dateIn(timezone: string, milliseconds: number): string {
   const parts = new Intl.DateTimeFormat("en", {

@@ -5,14 +5,21 @@ import type { ApiError } from "@/lib/api";
 import { ErrorMessage } from "./ErrorMessage";
 import styles from "./Screen.module.css";
 
+const LINKS = [
+  { page: "today", href: "/", text: "Today" },
+  { page: "targets", href: "/targets", text: "Targets" },
+  { page: "tokens", href: "/tokens", text: "Tokens" },
+] as const;
+
 interface Props {
-  title: string;
+  page: (typeof LINKS)[number]["page"];
   /** Gets the focus when the control that had it is gone. */
   heading: RefObject<HTMLHeadingElement | null>;
   /** After logging in, the focused form is gone, so the focus needs a new place. */
   focusHeading: boolean;
   subtitle?: ReactNode;
-  actions: ReactNode;
+  /** Follows the links to all pages. */
+  actions?: ReactNode;
   loading: boolean;
   hasData: boolean;
   /** Why the last refresh failed. */
@@ -29,7 +36,7 @@ interface Props {
 
 /** The frame of every page behind the login: heading, links, messages, and the button to try again. */
 export function Screen(props: Props) {
-  const { title, heading, focusHeading, subtitle, actions, loading, hasData, error, oldDataText } = props;
+  const { page, heading, focusHeading, subtitle, actions, loading, hasData, error, oldDataText } = props;
   const { notice, alert, onRetry, children } = props;
   const messages = useRef<HTMLDivElement>(null);
   const retried = useRef(false);
@@ -60,11 +67,19 @@ export function Screen(props: Props) {
       <header className={styles.header}>
         <div>
           <h1 ref={heading} tabIndex={-1}>
-            {title}
+            {LINKS.find((link) => link.page === page)?.text}
           </h1>
           {subtitle}
         </div>
-        <div className={styles.actions}>{actions}</div>
+        <nav className={styles.actions} aria-label="Pages">
+          {/* Normal links, because each page has its own Content Security Policy. */}
+          {LINKS.map((link) => (
+            <a key={link.page} className="button" href={link.href} aria-current={link.page === page ? "page" : undefined}>
+              {link.text}
+            </a>
+          ))}
+          {actions}
+        </nav>
       </header>
 
       <div ref={messages} className={styles.messages}>

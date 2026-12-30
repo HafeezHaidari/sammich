@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import https from "node:https";
 import { gunzipSync } from "node:zlib";
 import { checkAccessibility } from "./accessibility";
-import { addDays, expect, FULL_DAY, openEntry, openTargets, openToday, TARGETS, test } from "./fixtures";
+import { acceptCopying, addDays, expect, FULL_DAY, loseAnswer, openEntry, openTargets, openToday, openTokens, TARGETS, test } from "./fixtures";
 import { ownerPassword } from "./stack";
 import { STATES } from "./states";
 
@@ -44,8 +44,10 @@ test("everything works with the keyboard", async ({ page, api, browserName }) =>
   // The controls below the day do not exist before.
   await expect(page.getByText("As of")).toBeVisible();
 
-  await page.keyboard.press(tab);
-  await expect(page.getByRole("link", { name: "Targets", exact: true })).toBeFocused();
+  for (const name of ["Today", "Targets", "Tokens"]) {
+    await page.keyboard.press(tab);
+    await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+  }
   await page.keyboard.press(tab);
   const logout = page.getByRole("button", { name: "Log out" });
   await expect(logout).toBeFocused();
@@ -156,6 +158,69 @@ test("saving and deleting targets work with the keyboard", async ({ page, api, b
   expect(await api.targets()).toMatchObject({ current: { kcal: 2200 }, upcoming: [] });
 });
 
+test("creating, copying and revoking a token work with the keyboard", async ({ page, api, browserName }) => {
+  await acceptCopying(page);
+  const tab = tabKey(browserName);
+  await openTokens(page);
+  const label = page.getByLabel("Label");
+  await tabTo(page, tab, page.getByRole("radio", { name: "Widget" }));
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: "Shortcut" })).toBeChecked();
+  await page.keyboard.press("ArrowUp");
+  await tabTo(page, tab, label);
+  // After an error, the field has the focus.
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Label is required.")).toBeVisible();
+  await expect(label).toBeFocused();
+  await page.keyboard.type("iPhone widget");
+  await page.keyboard.press("Enter");
+
+  const created = page.getByRole("dialog", { name: "Your new token" });
+  await expect(created.getByText("It is shown only once.")).toBeFocused();
+  // Neither another Enter nor Escape does anything.
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Escape");
+  }
+  await expect(created).toBeVisible();
+  await expect(created.getByText("The token was copied.")).toBeHidden();
+  const copy = created.getByRole("button", { name: "Copy token" });
+  await tabTo(page, tab, copy);
+  await page.keyboard.press("Enter");
+  await expect(created.getByText("The token was copied.")).toBeVisible();
+  await expect(copy).toBeFocused();
+  await tabTo(page, tab, created.getByRole("button", { name: "Close" }));
+  await page.keyboard.press("Space");
+  await expect(created).toBeHidden();
+  await expect(label).toBeFocused();
+  await expect(label).toHaveValue("");
+
+  // Without an answer, the warning has the focus, and Enter does nothing there.
+  await loseAnswer(page);
+  await page.keyboard.type("Example phone");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("may have been created that nobody has seen")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listitem")).toHaveCount(4);
+
+  const revoke = page.getByRole("button", { name: "Revoke Example phone" });
+  await tabTo(page, tab, revoke);
+  await page.keyboard.press("Enter");
+  const question = page.getByRole("dialog", { name: "Example phone" });
+  await expect(question.getByText("This cannot be undone.")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(revoke).toBeFocused();
+  await page.keyboard.press("Enter");
+  await tabTo(page, tab, question.getByRole("button", { name: "Yes, revoke" }));
+  await page.keyboard.press("Enter");
+  await expect(question).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Tokens and logins" })).toBeFocused();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+  expect((await api.tokens()).map((token) => token.label)).toEqual(["iPhone widget", "Dashboard", "Dashboard"]);
+});
+
 test("no violation of the policy, error in the console or request to another origin", async ({ page, api, baseURL }) => {
   const problems: string[] = [];
   const failed: string[] = [];
@@ -207,6 +272,19 @@ test("no violation of the policy, error in the console or request to another ori
   expect(new URL(page.url())).toMatchObject({ pathname: "/targets", search: "", hash: "" });
   expect(failed).toEqual([]);
 
+  await page.goto("/tokens");
+  await acceptCopying(page);
+  await page.getByLabel("Label").fill("iPhone widget");
+  await page.getByRole("button", { name: "Create token" }).click();
+  await page.getByRole("button", { name: "Copy token" }).click();
+  await expect(page.getByText("The token was copied.")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Revoke iPhone widget" }).click();
+  await page.getByRole("button", { name: "Yes, revoke" }).click();
+  await expect(page.getByText("was revoked.")).toBeVisible();
+  expect(new URL(page.url())).toMatchObject({ pathname: "/tokens", search: "", hash: "" });
+  expect(failed).toEqual([]);
+
   await page.goto("/unknown");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Go to today" }).click();
@@ -229,6 +307,7 @@ test("no violation of the policy, error in the console or request to another ori
 for (const [name, open] of [
   ["today screen", openToday],
   ["targets page", openTargets],
+  ["tokens page", openTokens],
 ] as const) {
   test(`scripts of the ${name} stay below 200 KB compressed`, async ({ page, api }) => {
     void api;

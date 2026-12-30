@@ -64,16 +64,9 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
   return (
     <>
       <Screen
-        title="Targets"
+        page="targets"
         heading={heading}
         focusHeading={focusHeading}
-        actions={
-          // A normal link, because each page has its own Content Security Policy.
-          // eslint-disable-next-line @next/next/no-html-link-for-pages
-          <a className="button" href="/">
-            Today
-          </a>
-        }
         loading={loading}
         hasData={data !== null}
         error={error}

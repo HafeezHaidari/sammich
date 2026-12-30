@@ -43,7 +43,7 @@ export interface Loaded<T> {
 }
 
 /** Whether the change may have been stored although it failed, because no clear answer arrived. */
-function isUnclear(error: unknown): boolean {
+export function isUnclear(error: unknown): boolean {
   return !(error instanceof ApiError) || error.kind === "unreachable" || error.kind === "server";
 }
 
