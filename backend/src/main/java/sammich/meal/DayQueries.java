@@ -90,7 +90,8 @@ class DayQueries {
 				row.getInt("entry_count"), row.getInt("estimated_count"));
 	}
 
-	private static Entry toEntry(ResultSet row, int rowNumber) throws SQLException {
+	/** Needs the columns that the queries above select. */
+	static Entry toEntry(ResultSet row, int rowNumber) throws SQLException {
 		String basis = row.getString("basis");
 		return new Entry(row.getObject("id", UUID.class), row.getObject("product_id", UUID.class),
 				row.getString("name"), row.getBoolean("estimated"), row.getBigDecimal("amount"),

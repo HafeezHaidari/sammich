@@ -111,7 +111,8 @@ class MealRestTests extends RestTests {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "1, 150.00, 94.50", "0.5, 75.00, 47.25", "2.5, 375.00, 236.25", "0.333, 49.50, 31.19" })
+	@CsvSource({ "1, 150.00, 94.50", "0.5, 75.00, 47.25", "2.5, 375.00, 236.25", "0.333, 49.95, 31.47",
+			"0.3333333333, 50.00, 31.50" })
 	void convertsServings(String servings, String amount, String kcal) {
 		JsonNode meal = logged(KEY, item(createSkyr(), servings, "SERVING"));
 
@@ -210,7 +211,9 @@ class MealRestTests extends RestTests {
 
 		assertThat(storedEntry(entryId(logged(KEY, item(skyr, "66.66", "SERVING")), 0))).startsWith("9999.00 G |");
 		assertInvalid(log("example-key-2", item(skyr, "66.67", "SERVING")), "items[0].amount");
-		assertInvalid(log("example-key-2", item(skyr, "0.004", "SERVING")), "items[0].amount");
+		// Only the resulting 0.6 g count, not that 0.004 would be rounded to 0.
+		assertThat(storedEntry(entryId(logged("example-key-4", item(skyr, "0.004", "SERVING")), 0)))
+			.startsWith("0.60 G |");
 		assertInvalid(log("example-key-2", item(skyr, "1e1000000000", "SERVING")), "items[0].amount");
 		assertInvalid(log("example-key-2", item(crumb, "0.04", "SERVING")), "items[0].amount");
 		assertThat(storedEntry(entryId(logged("example-key-2", item(crumb, "0.05", "SERVING")), 0)))

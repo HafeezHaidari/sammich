@@ -156,6 +156,11 @@ public final class JsonFields {
 		return objects;
 	}
 
+	/** Tells whether a field read so far has a wrong type, so it is null although it was sent. */
+	public boolean hasUnreadableFields() {
+		return !this.errors.isEmpty();
+	}
+
 	/**
 	 * Reports unknown fields, unreadable fields and the errors the service found, all together.
 	 * A field that could not be read is null for the service, so errors about it or a field inside
