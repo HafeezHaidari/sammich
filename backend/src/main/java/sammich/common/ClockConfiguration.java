@@ -1,0 +1,17 @@
+package sammich.common;
+
+import java.time.Clock;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration(proxyBeanMethods = false)
+class ClockConfiguration {
+
+	/** The only source of the current time. */
+	@Bean
+	Clock clock() {
+		return Clock.systemUTC();
+	}
+
+}
