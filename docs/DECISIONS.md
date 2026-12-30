@@ -52,6 +52,17 @@ Settled during task 015:
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
 
+## 2026-12-30: Dashboard, second part
+
+Settled for task 016.
+
+- **An invalid session cookie is removed with the 401 or 429.** This changes the contract. Before, the browser sent an ended session with every visit, and ten visits in 15 minutes blocked the login. It still counts once. A server error never removes the cookie, otherwise a short failure of the database would log the owner out.
+- **Accepted:** if a request with an ended session is still running while the owner logs in again in another tab, its answer can remove the new cookie. The owner then has to log in once more.
+- **Forms send only what changed.** The API returns rounded values, so a form that sends everything back would change stored values without being asked.
+- **Amounts are edited only in g or ml.** Entries do not store the serving size, so a number of servings could not be shown reliably.
+- **Numbers with three decimals are refused in forms**, because `1.234` is one thousand in German. Nothing is stored with more than two decimals anyway.
+- **Screenshots are not committed any more.** They are made when needed in a folder that Git ignores. Otherwise every change of the design would add 1 MB to the repository and alter an old report.
+
 ## 2026-12-30: Dashboard
 
 - **It starts before milestones 4 and 5**, because it depends on neither and the hosting decision takes the user's time. The worker uses its own worktree, since the user tests from the main checkout.

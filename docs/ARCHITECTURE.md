@@ -299,6 +299,8 @@ Base path `/api/v1`. JSON only.
 
 **Sessions** use the cookie `__Host-sammich_session` with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`. A session ends after 180 days, at logout, or when it is revoked. The cookie accepts only sessions, the header only the other kinds. If a request has an `Authorization` header, the cookie is ignored.
 
+If the cookie is not a valid session, the 401 or 429 also removes it, so that the browser sends an ended session only once. No other answer removes it, except for the logout.
+
 Requests other than `GET` and `HEAD` that use the cookie also need the header `X-Requested-With: sammich`, otherwise the answer is `FORBIDDEN`.
 
 | Request | Body | Response |
@@ -386,6 +388,7 @@ An access token in responses, always without its value:
 - `amount` and `unit` are allowed only for entries with a product. `unit` needs `amount` and defaults to `BASE`.
 - `estimate` is allowed only for estimates. It replaces description and all four values, with the limits of the log request.
 - `eatenAt` follows the same rules as for logging, and works for both kinds.
+- Clients send only what the user changed. Answers are rounded and forms show minutes, so sending unchanged values back would lose decimals and seconds.
 - The response is `{"entry": …, "day": …}`, where `day` is the summary of the entry's day after the change.
 
 `DELETE /entries/{id}` returns `{"deleted": …, "day": …}` with status 200: the deleted entry and the summary of its day. Deleting it again is `NOT_FOUND`.
@@ -543,6 +546,29 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - **Another day:** data whose `date` is no longer today is never shown as today.
 - **401:** stop all requests and show the login. Repeated requests would count as failed attempts.
 - **403, 429, 5xx, no connection:** a message that says what happened and what helps.
+
+**Editing an entry**
+
+- Each entry has a button that opens a dialog, a native `<dialog>`, with the name of the entry.
+- An entry with a product has its amount in g or ml, and the time. An estimate has its description, the four values, and the time.
+- Date and time are shown in the `timezone` of the day and sent without an offset, so that the server reads them in the same timezone.
+- Only changed fields are sent. If any value of an estimate changed, all five are sent, because the API replaces them together. Without a change, nothing is sent.
+- Deleting is in the same dialog and asks once more, because it cannot be undone.
+- After a change, the today screen loads the day again. An answer to an earlier request must not replace it. If the entry moved to another day, a message names that day.
+- `NOT_FOUND` means that the entry was already deleted, for example by Claude or by a repeated request. The screen says so and loads the day again.
+- Errors of the server with a `field` are shown next to that field, all others above the buttons. The input stays.
+- A refresh in the background never closes a dialog or changes what was typed.
+
+**Targets page** (`/targets`)
+
+- It shows the targets that apply today, the upcoming ones with their start dates, and a form.
+- The form has the four values, filled with those that apply today, and starts today or on a later date. For today, `effectiveFrom` is left out, so the server decides which day it is.
+- The form says that an empty field means no target, because `PUT` replaces all four. Saving four empty fields asks for a confirmation, because it removes the targets from that day on.
+- `warnings` are shown after saving and stay visible. They say that the targets were saved.
+- Upcoming targets can be deleted after a confirmation. Started ones cannot.
+- Links between the pages are normal links, because each page has its own Content Security Policy.
+
+**Numbers in forms** accept a comma or a point as decimal separator and at most two decimals. Thousands separators are refused, because `1.234` means different numbers in different languages. All other limits are checked by the server.
 
 **Headers** of all static files: `Content-Security-Policy` with only the own origin, no inline scripts except by hash, no framing and no plugins, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that turns off camera, microphone and location.
 

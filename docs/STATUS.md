@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Milestones 3 and 4 wait for one thing: the installation on the user's home device. Everything that can be done without the user is merged.
+Milestones 3 and 4 wait for one thing: the installation on the user's home device. The dashboard continues with task 016, which does not depend on the user.
 
 | Task | State |
 |---|---|
@@ -12,12 +12,14 @@ Milestones 3 and 4 wait for one thing: the installation on the user's home devic
 | 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | waits for the installation |
 | 014 Dashboard with login and today screen (milestone 6) | merged |
 | 015 Universal deployment and backups (milestone 4) | merged |
+| 016 Edit entries and targets in the dashboard (milestone 6) | written, ready for a worker |
 
-No task is with a worker.
+Whether a worker has started 016 shows in `git worktree list`.
 
 ## Next
 
-- **Next task, not written yet:** 016, the dashboard's second part: edit and delete entries, and the form for targets (milestone 6). It should also fix the first problem below. It does not depend on the user.
+- **Task 016:** edit and delete entries, the page for targets, and the first two problems below.
+- **After that, not written yet:** a small task for the checks of `deploy/` in CI and the size limit of the logs, and milestone 5 (Shortcuts, widget). Milestone 5 can run next to milestone 6, because the files do not overlap.
 - **User:** installation with `guides/self-hosting.md`, then task 013.
 
 ## Milestones
@@ -53,9 +55,11 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **Bugs and weak points**
 
-- **An ended session costs one failed attempt every time the dashboard is opened**, because the browser keeps the cookie. Ten times within 15 minutes block the login. The server could remove an invalid cookie with its 401, which changes the contract.
+- **An ended session costs one failed attempt every time the dashboard is opened**, because the browser keeps the cookie. Ten times within 15 minutes block the login. Decided: the server removes the cookie with its 401 or 429. Part of task 016.
+- **One end-to-end test is unreliable.** The keyboard test fails in Chromium in about one of ten runs, also without other load, because it does not wait for the day. It can turn CI red without a reason. The app is not affected. Part of task 016.
 - **CI does not check `deploy/`.** Run `shellcheck` for `deploy/` and `scripts/`, and `deploy/tests/compare-compose.sh`.
 - **Logs of `app` and `db` have no size limit** in both Compose files.
+- ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.
 - Upcoming targets copy omitted values when they are saved, so a later change of today's targets does not reach them.

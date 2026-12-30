@@ -1,14 +1,14 @@
 # Handover
 
-Snapshot of 2026-12-30, written by the first overseer for its successor. Read `OVERSEER.md` first. After your first merge, `STATUS.md` is more current than this file.
+Snapshot of 2026-12-30, written by the first overseer and checked and updated by the second one on the same day. Read `OVERSEER.md` first.
 
 ## State
 
 - **Milestones 1 and 2** are done and tagged. **3** lacks only the test with Claude on the iPhone (task 013). **4** lacks the installation on the user's device. **6** has its first part.
 - **Last tasks:** 014 (dashboard with login and today screen) and 015 (universal deployment and backups), both reviewed and merged.
-- **Next task:** 016, not written yet. Recommended: edit and delete entries and the form for targets in the dashboard, together with the first problem under "Known bugs". A second worker could prepare milestone 5 (Shortcuts, widget) at the same time, because the files do not overlap.
-- **Tasks with a worker:** none
-- **Open branches and worktrees:** none. Only `main` exists, locally and on GitHub.
+- **Next task:** [016](tasks/016-dashboard-edit-and-targets.md), edit entries and targets in the dashboard, with the first two problems under "Known bugs". Written and handed to the user for a worker. Its contracts are already in `ARCHITECTURE.md`, so parts of "Dashboard" and the removal of the cookie describe what is not built yet.
+- **After that:** see "Next" in `STATUS.md`
+- **Open branches and worktrees:** none when 016 was written. The worker creates `task/016-dashboard-edit-and-targets`.
 - **Tags:** `milestone-1`, `milestone-2`, and `pre-cleanup`, the state before the cleanup of this handover
 
 ## Pending user actions
@@ -37,6 +37,7 @@ After 1 to 3: check that the device survived a reboot, tag `milestone-3` and `mi
 ## Known bugs
 
 - **An ended session counts as a failed attempt every time the dashboard is opened.** Ten times within 15 minutes block the login.
+- **The keyboard test of the dashboard fails in Chromium in about one of ten runs**, because it does not wait for the day. If CI fails only there, run it again. The app is not affected.
 - `deploy/` is not checked in CI, although two scripts exist for it.
 - Logs of `app` and `db` have no size limit.
 
@@ -68,6 +69,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | Where | Command | Purpose |
 |---|---|---|
 | `backend/` | `./mvnw verify` | build and all tests, about one minute. Docker must run. |
+| `dashboard/` | `npm install --prefix "$TMPDIR/sammich-node" node@24`, then `export PATH="$TMPDIR/sammich-node/node_modules/node/bin:$PATH"` | Node 24 without changing the system. The user's Mac has Node 22. |
 | `dashboard/` | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | all checks without a browser, Node 24 |
 | `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, 2 to 3 minutes each. `E2E_STACK=2` for the second one lets both run at once. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
@@ -79,7 +81,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAMMICH_VERSION`, `SAMMICH_IMAGE`, `SAMMICH_HTTP_PORT` and `SAMMICH_NETWORK` in its `.env`, and add `COMPOSE_PROJECT_NAME=sammich-check`.
 
-**Last results**, from a fresh clone after the cleanup: 1086 backend tests, 39 unit tests of the dashboard, 108 end-to-end tests per browser.
+**Last results**, on 2026-12-30 with the code of `f37d988`: 1086 backend tests, lint, types, 39 unit tests and the build of the dashboard, the comparison of the Compose files and `shellcheck` pass. Of 216 end-to-end tests, 215 passed, and the keyboard test failed once for the reason above.
 
 ## Cleanup
 
@@ -87,9 +89,9 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Cleanup candidates**, kept because other projects might use them or because they are needed again soon:
 
-- Docker images: `cloudflare/cloudflared:2026.12.2`, `rhysd/actionlint`, `debian:trixie`, `debian:bookworm`, `debian:13-slim`
+- Docker images: `cloudflare/cloudflared:2026.12.2`, `rhysd/actionlint`, `debian:trixie`, `debian:bookworm`, `debian:13-slim`, `koalaman/shellcheck`
 - Docker images that development needs: `postgres:18`, `eclipse-temurin:25-jdk` and `25-jre`, `node:24-slim`, `testcontainers/ryuk`
 - Docker's build cache, which is shared by all projects
 - The tag `pre-cleanup`, once nobody needs the old test setup any more
 - `docs/HOSTING.md`, which is superseded
-- `docs/reports/014/`: 30 screenshots with 1 MB. `npm run screenshots` overwrites them, so later tasks change this report.
+- `docs/reports/014/`: 30 screenshots with 1 MB. `npm run screenshots` overwrites them until task 016 gives it another folder.

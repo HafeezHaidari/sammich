@@ -20,7 +20,13 @@
 
 ## Tasks and reports
 
-Each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
+**Open:**
+
+| Name | Label |
+|---|---|
+| `016-dashboard-edit-and-targets` | **required** until it is merged. Edit entries and targets in the dashboard. No report yet. |
+
+**Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
 | Name | Result |
 |---|---|
