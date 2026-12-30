@@ -274,6 +274,41 @@ Base path `/api/v1`. JSON only.
 
 `/mcp` accepts only `CLAUDE` tokens.
 
+### Authentication
+
+**Bearer tokens** of the kinds `CLAUDE`, `SHORTCUT` and `WIDGET` are sent as `Authorization: Bearer <token>`. A token is `sammich_` followed by 32 random bytes in Base64 URL format without padding. It does not expire.
+
+**Sessions** use the cookie `__Host-sammich_session` with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`. A session ends after 180 days, at logout, or when it is revoked. The cookie accepts only sessions, the header only the other kinds. If a request has an `Authorization` header, the cookie is ignored.
+
+Requests other than `GET` and `HEAD` that use the cookie also need the header `X-Requested-With: sammich`, otherwise the answer is `FORBIDDEN`.
+
+| Request | Body | Response |
+|---|---|---|
+| `POST /auth/login` | `{"password": "…"}` | 200 with `{"expiresAt": "…"}` and the cookie, or `UNAUTHORIZED` |
+| `POST /auth/logout` | none | 204, revokes the session and removes the cookie |
+| `POST /tokens` | `{"kind": "WIDGET", "label": "iPhone widget"}` | 201 with `{"token": "sammich_…", "accessToken": …}` |
+| `GET /tokens` | none | `{"tokens": […]}`, newest first, only valid ones, including sessions |
+| `DELETE /tokens/{id}` | none | 204, or `NOT_FOUND` if it does not exist or is not valid any more |
+
+An access token in responses, always without its value:
+
+```json
+{
+  "id": "7d1f0f0e-2b7c-4f43-8a35-0c6f1c1f9a10",
+  "kind": "WIDGET",
+  "label": "iPhone widget",
+  "createdAt": "2026-12-29T18:42:00Z",
+  "lastUsedAt": null,
+  "expiresAt": null
+}
+```
+
+`kind` is `CLAUDE`, `SHORTCUT` or `WIDGET`. Sessions are created only by logging in and get the label "Dashboard".
+
+- `UNAUTHORIZED` means that there is no valid credential, `FORBIDDEN` that its kind may not do this. The answer does not tell why a credential is invalid.
+- Below `/api/` and `/mcp`, both are decided before anything else, so an unknown path is also `UNAUTHORIZED` without a credential.
+- Outside of them, only `GET` and `HEAD` are allowed, for the static files of the dashboard.
+
 ### Products
 
 `POST` and `PUT` take the fields of `save_product` without `productId`:
@@ -353,8 +388,7 @@ REST returns `application/problem+json` with an extra `code`. MCP tools return a
 
 Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.
 
-- **Clients** send `Authorization: Bearer <token>`. Tokens are never accepted in URLs. Each has 256 bits of randomness and a `sammich_` prefix.
-- **Dashboard login** uses the owner password from the environment and creates a `SESSION` token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Changing requests made with the cookie also need a custom header against CSRF.
+- **Credentials** are described under "Authentication". They are never accepted in URLs.
 - **Failed attempts** are limited per client address. A valid bearer token is never blocked. Login rejects all attempts from a blocked address.
 - **Forwarded headers** are trusted only from configured proxies.
 - **`/mcp`** rejects requests with an unknown `Origin`.
@@ -374,6 +408,6 @@ Environment variables only. `.env.example` lists all of them without working val
 | `SAMMICH_HTTP_BIND` | no, `127.0.0.1` | host address the app port is published on | task 001 |
 | `SAMMICH_HTTP_PORT` | no, `8080` | host port | task 001 |
 | `SAMMICH_TIMEZONE` | no, `Europe/Berlin` | day boundaries. An invalid zone stops the application. | milestone 2 |
-| `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | milestone 3 |
+| `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | task 008 |
 | `SAMMICH_PUBLIC_URL` | for internet access | public base URL, also used to check `Origin` | milestone 3 |
 | `SAMMICH_TRUSTED_PROXIES` | no | proxies whose forwarded headers are trusted | milestone 3 |

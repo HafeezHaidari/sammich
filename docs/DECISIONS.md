@@ -22,6 +22,20 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Authentication
+
+- **Authentication takes two tasks:** first credentials and permissions, then rate limiting, proxies and size limits. Both are finished before the first tunnel.
+- **Plain Spring Security with one filter of our own**, instead of the community module for MCP security. That module's documentation calls it work in progress, and MCP and REST need the same tokens.
+- **Claude, Shortcut and widget tokens do not expire.** A widget that stops working after a year without warning helps nobody. They can be listed and revoked, and the list shows the last use.
+- **The session cookie is always `Secure`**, without an exception for development. Logging in without HTTPS therefore depends on how a browser treats localhost.
+- **Changing the owner password does not end sessions.** They are revoked through the token list. The setup guide must say so.
+- **`scripts/create-token.sh` creates tokens until the dashboard can.**
+
+## 2026-12-30: Editing entries
+
+- **`SERVING` is rejected if the product changed between g and ml since the entry was logged.** A serving in ml would otherwise be calculated with values per 100 g.
+- **Numbers will allow 20 decimals instead of 10** (task 009), because clients send a third as 0.3333333333333333.
+
 ## 2026-12-30: Logging meals
 
 - **Items of one call get `created_at` values one microsecond apart**, in the order of the request. This keeps their order without another column.

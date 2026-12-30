@@ -4,26 +4,26 @@ Last updated: 2026-12-30
 
 ## Now
 
-Milestone 2: services and REST for products, meals and targets, with tests
+Milestone 3: authentication, then the MCP server
 
 | Task | State |
 |---|---|
-| 004 Products, errors and log hygiene | merged |
-| 005 Timezone, targets and days | merged |
-| 006 Logging meals with idempotency | merged |
-| 007 Editing and deleting entries | handed over |
+| 008 Authentication | handed over |
+| 009 Rate limiting, proxies and size limits | not written |
+| 010 MCP server | not written |
+| 011 Test with Claude through a tunnel, memory measurement | not written |
 
 ## Next
 
-Milestone 3: authentication, then the MCP server
+Milestone 4: hosting decision, deployment, backups
 
 ## Milestones
 
 | # | Content | State |
 |---|---|---|
 | 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30 |
-| 2 | Services and REST for products, meals and targets, with tests | in progress |
-| 3 | Authentication, then MCP server, tested from the Claude iPhone app through a temporary HTTPS tunnel. Memory measurement. | open |
+| 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30 |
+| 3 | Authentication, then MCP server, tested from the Claude iPhone app through a temporary HTTPS tunnel. Memory measurement. | in progress |
 | 4 | Hosting decision, deployment, backups | open |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
 | 6 | PWA dashboard: today screen first, then history (parallel with 5) | open |
@@ -38,7 +38,7 @@ Milestone 3: authentication, then the MCP server
 
 Memory use of the full stack: to be measured in milestone 3.
 
-First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum.
+First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum. After milestone 2 and a few hundred requests: app 429 MiB, database 51 MiB.
 
 ## Needed from the user
 
@@ -55,7 +55,6 @@ Expected later:
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
 - Milestone 3 must limit the size of request bodies. A 20 MB body is currently read completely, which matters for the login endpoint because it has no authentication.
 - Milestone 3 must check that MCP tool calls reject unknown fields and keep numbers exact. `JsonFields` covers only REST.
-- Milestone 3 must adapt the CI check that expects 404 for the health endpoint on the app port, if authentication answers with 401.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.
