@@ -9,8 +9,8 @@ Milestone 3: authentication, then the MCP server
 | Task | State |
 |---|---|
 | 008 Authentication | merged |
-| 009 Rate limiting, proxies and size limits | handed over |
-| 010 MCP server | not written |
+| 009 Rate limiting, proxies and size limits | merged |
+| 010 MCP server | handed over |
 | 011 Test with Claude through a tunnel, memory measurement | not written |
 
 ## Next
@@ -54,7 +54,8 @@ Expected later:
 - Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
 - Expired and revoked sessions are never removed from the table. Harmless for years; clean up in milestone 6 or later.
-- Milestone 3 must check that MCP tool calls reject unknown fields and keep numbers exact. `JsonFields` covers only REST.
+- Milestone 4 must set `SAMMICH_TRUSTED_PROXIES` for the chosen proxy or tunnel, see `docs/reports/009-hardening.md`.
+- The dashboard must stop sending requests after the first 401. Repeated ones count as failed attempts and block the login.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.

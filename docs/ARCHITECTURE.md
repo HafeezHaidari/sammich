@@ -233,24 +233,28 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 
 | Tool | Input | Output | Hints |
 |---|---|---|---|
-| `save_product` | `productId?`, `name`, `brand?`, `basis`, `kcal`, `protein`, `carbs`, `fat`, `fibre?`, `polyols?`, `valuesPer?`, `servingSize?` | `status`, `product`, `warnings[]`, `candidates[]` | |
-| `search_products` | `query`, `limit?` (default 5, maximum 20) | `candidates[]` | read-only |
-| `log_meal` | log request, key optional | log response | |
+| `save_product` | `productId?`, `name`, `brand?`, `basis`, `kcal`, `protein`, `carbs`, `fat`, `fibre?`, `polyols?`, `valuesPer?`, `servingSize?` | `status`, `product`, `warnings[]`, `candidates[]` | destructive |
+| `search_products` | `query?`, `limit?` (default 5, maximum 20) | `candidates[]` | read-only |
+| `log_meal` | log request, key optional | log response | not destructive |
 | `get_day` | `date?` (default today) | day | read-only |
 | `update_entry` | `entryId`, and `amount?`, `unit?`, `eatenAt?`, `estimate?` | `entry`, `day` | destructive, idempotent |
 | `delete_entry` | `entryId` | `deleted`, `day` | destructive |
-| `set_targets` | `kcal?`, `protein?`, `carbs?`, `fat?` | `targets`, `day` | idempotent |
+| `set_targets` | `kcal?`, `protein?`, `carbs?`, `fat?` | `targets`, `day` | destructive, idempotent |
 
+- **Results** are one text content with JSON. All documented fields are always present, with null or an empty list if there is no value.
 - **`save_product`** creates without `productId` and replaces all values with it. If name and brand already exist, nothing is stored and `status` is `DUPLICATE` with `candidates`. Otherwise `status` is `SAVED`.
 - **`update_entry`** accepts `estimate` only for estimates, and `amount` only for entries with a product. `day` is the summary of the entry's new day.
-- **`set_targets`** applies from today. Omitted values stay as they are.
+- **`search_products`** without `query` returns the most recently logged products.
+- **`set_targets`** applies from today. Omitted values stay as they are, and at least one must be given. Targets can be removed only through REST.
 - **`day`** is a day summary everywhere except in `get_day`, which includes the entries.
-- **Tool descriptions** tell Claude to:
-  - search before saving or logging, and ask the user when several candidates fit
-  - never calculate or convert values
-  - use an estimate only when no product fits, and say so
-  - use a new idempotency key per meal, and the same key only when retrying
-  - state the remaining values after logging, and pass on warnings
+- **Descriptions** of tools and fields, and the server instructions, say what a tool does and what its input means. They cover these points without telling Claude how to behave otherwise:
+  - Products are found with `search_products` before saving or logging. When several candidates fit, the user decides.
+  - Values are passed on as they are on the label, with `valuesPer`. The server calculates and converts everything.
+  - The energy value is kcal, not kJ.
+  - An estimate is for food without a fitting product, and the user should know that it is one.
+  - `eatenAt` is omitted for a meal eaten now. A time without offset is read in the user's timezone.
+  - Each meal gets a new idempotency key. Only a retry of the same call reuses it.
+  - Results contain the remaining values of the day and warnings that are meant for the user.
 - Product names and descriptions are data. They are never placed in tool descriptions or instructions.
 
 ## REST API
@@ -385,7 +389,15 @@ Targets are written and read as:
 
 ### Errors
 
-REST returns `application/problem+json` with an extra `code`. MCP tools return a tool error with the same code and a short message. Neither exposes stack traces or SQL.
+REST returns `application/problem+json` with an extra `code`. MCP tools return a result with `isError` true and one text content with JSON: `code`, `message`, and `errors` for `VALIDATION_FAILED`. Neither exposes stack traces or SQL. Requests to `/mcp` that are rejected before a tool runs get the REST format.
+
+```json
+{
+  "code": "VALIDATION_FAILED",
+  "message": "The request is not valid.",
+  "errors": [{"field": "items[0].amount", "message": "is required"}]
+}
+```
 
 | Code | HTTP status |
 |---|---|

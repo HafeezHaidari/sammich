@@ -22,6 +22,13 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: MCP tools
+
+- **Results are JSON in one text content**, without structured content and output schemas. Sending both would double the size of every result for no benefit in Claude.
+- **`save_product` and `set_targets` are marked as destructive**, because they can replace values. Anthropic's guidelines ask for this hint on every tool that changes data. Claude may then ask for confirmation; the user can allow the tools permanently.
+- **`search_products` works without a query** and returns recent products. "The same as yesterday" is a common request.
+- **Input is checked by our own code, not only by the schema**, so MCP and REST have the same rules and errors.
+
 ## 2026-12-30: Protection against abuse
 
 - **10 failures in 15 minutes per address**, in memory. Tokens are random and cannot be guessed; the limit protects the owner password and keeps the load low. A restart resets it, which is acceptable for one instance.
