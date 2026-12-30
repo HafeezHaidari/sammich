@@ -1,28 +1,36 @@
 # Test with the Claude app
 
-Task 013. Takes about 15 minutes. It uses a separate stack with its own passwords, so nothing here touches real data. Use invented data only: everybody with the address can send requests, although only the token opens the door.
+Task 013. Takes about 15 minutes, after the [installation](self-hosting.md) on the home device with its public address. Do it before the first real meal: use invented data only, and remove it at the end.
 
-> **On hold since 2026-12-30:** Cloudflare's temporary addresses do not work at the moment. The test will run on the home device with Tailscale Funnel. Steps 2 to 4 stay the same.
+## 1. Record what Claude sends (server, optional)
 
-## 1. Start (Mac)
+This answers two open questions: what Claude's servers send as `Accept` and `Origin`. In the folder with `sammich.sh`, create `compose.access-log.yaml`:
 
-Docker must be running. In the project folder:
-
-```bash
-scripts/claude-test.sh start
+```yaml
+services:
+  app:
+    environment:
+      # Contains neither the query nor other headers, because they can hold search terms and credentials.
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /dev
+      SERVER_TOMCAT_ACCESSLOG_PREFIX: stdout
+      SERVER_TOMCAT_ACCESSLOG_SUFFIX: ""
+      SERVER_TOMCAT_ACCESSLOG_FILE_DATE_FORMAT: ""
+      SERVER_TOMCAT_ACCESSLOG_ROTATE: "false"
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: >-
+        access method=%m path=%U status=%s duration=%{ms}Tms origin="%{Origin}i" accept="%{Accept}i"
+        content-type="%{Content-Type}i" mcp-protocol-version="%{MCP-Protocol-Version}i" user-agent="%{User-Agent}i"
+    # The management port has its own log with this name. It would only show the health check of Docker.
+    devices:
+      - /dev/null:/dev/management_stdout
 ```
 
-Type `yes`. After a few minutes the script prints the address for the connector, and the token is in your clipboard. Keep the Mac awake until the end of the test.
+Add `:compose.access-log.yaml` to the end of `COMPOSE_FILE` in `.env`, then run `./sammich.sh start`.
 
-## 2. Connect Claude (browser on the Mac)
+## 2. Connect Claude
 
-1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) and choose **Add**, then **Add custom connector**.
-2. Enter the address from the script, ending in `/mcp`. Name: `Sammich`.
-3. Choose **API key**, paste the token, and select **Authorization: Bearer** under **Send as**.
-   If there is no **API key**: choose **No sign-in**, open **Request headers**, select `authorization`, and enter `Bearer `, a space, and the token.
-4. Choose **Add**. The connector should show nine tools.
-
-The free plan allows one custom connector.
+Follow [Connect Claude](self-hosting.md#connect-claude). The connector should show nine tools. The free plan allows one custom connector.
 
 ## 3. Test (Claude app on the iPhone)
 
@@ -40,12 +48,13 @@ Start a new chat, tap **+**, and turn on Sammich under **Connectors**. When Clau
 
 ## 4. Report
 
-Leave everything running and tell the overseer "013 done", with whatever failed or felt wrong or slow. The overseer reads the technical part with `scripts/claude-test.sh status`.
-
-## 5. Remove (after the overseer has looked at it)
+Tell the overseer "013 done", with whatever failed or felt wrong or slow. If you did step 1, add the output of this command. It contains no meals and no token:
 
 ```bash
-scripts/claude-test.sh stop
+docker compose logs --no-log-prefix app | grep '^access .*path=/mcp' | tail -n 20
 ```
 
-Then remove the connector in Claude.
+## 5. Clean up
+
+1. Remove `:compose.access-log.yaml` from `COMPOSE_FILE`, run `./sammich.sh start`, and delete the file.
+2. Ask Claude to delete the test entries. Test targets stay until you set your own. Test products stay, because there is no way to delete products yet.
