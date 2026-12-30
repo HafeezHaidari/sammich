@@ -98,6 +98,23 @@ jobs:
       - name: Compare the Compose files
         run: deploy/tests/compare-compose.sh
 
+  # Needs no installation: the script and its tests have no dependencies.
+  widget:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Run the tests of the iOS widget
+        working-directory: clients/ios-widget
+        run: node --test
+
   # Starts its own stack with random passwords and removes it, see dashboard/e2e/setup.ts.
   e2e:
     runs-on: ubuntu-24.04
@@ -239,7 +256,7 @@ jobs:
   publish:
     # A manual run never publishes, not even one started on a tag.
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [test, dashboard, scripts, e2e, stack, image]
+    needs: [test, dashboard, scripts, widget, e2e, stack, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
