@@ -358,7 +358,7 @@ Any app that speaks MCP over HTTPS can connect, whatever model it uses. There ar
 - **The owner decides every time** on the page `/connect`, after logging in. It shows the name of the app, and more prominently the host the access goes to, because everybody can choose any name. No decision is remembered.
 - **Codes** are valid for 60 seconds, once, for the same app, address, resource and `code_verifier`. A second use revokes the token of the first. `iss` and `state` are part of every answer.
 - **The access token** is of the same kind as one for Claude, labelled with the name and host of the app, and valid for one year. After that, the app gets a 401 and asks again.
-- **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. When 100 are waiting, a new one replaces the oldest that has neither an open request nor a valid code. Only if there is none, the answer is 503. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
+- **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. When 100 are waiting, a new one replaces the oldest that has neither an open request nor a valid code. Only if there is none, the answer is 503 with `Retry-After: 600`, because requests end after 10 minutes. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
 - Codes, secrets and tokens are stored only as hashes and are never in logs. Neither are names of apps.
 - The server never loads anything from an address that an app names.
 

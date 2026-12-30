@@ -59,6 +59,14 @@ Settled during task 015:
 - **An app can register up to 10 addresses,** and **the oldest waiting app makes room** when 100 are waiting. Refusing new ones let a stranger block all new connections for a day with 100 registrations from 10 addresses.
 - **The tag of this cleanup is `pre-cleanup-2`,** because `pre-cleanup` is the state before the first one. A tag that was pushed is not moved.
 
+## 2026-12-30: Third handover
+
+- **The correction of 021 is a task of its own, 022,** on the same branch and in the same worktree, because the migration must be right before the merge.
+- **If all 100 waiting apps are in use, the 503 says 10 minutes instead of a day.** By then, their requests have ended, so space is free again.
+- **An app that is removed while it asks counts as unknown.** Replacing waiting apps makes this possible at any time. Before, it could only happen at the end of their day.
+- **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
+- **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
+
 ## 2026-12-30: Any AI model
 
 Requested by the user: the project must work with any AI model.

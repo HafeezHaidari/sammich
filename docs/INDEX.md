@@ -28,7 +28,8 @@
 
 | Name | Label |
 |---|---|
-| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. Its report is on its branch. What is missing is in `HANDOVER.md`. |
+| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. Its report is on its branch. |
+| `022-oauth-app-limits` | **required** until it is merged. Corrects two limits of 021, on the same branch. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
