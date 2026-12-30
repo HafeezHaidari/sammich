@@ -1,12 +1,20 @@
 spring:
   application:
     name: sammich
+  threads:
+    virtual:
+      # A client that sends its body slowly blocks the thread of its request. Virtual threads cost only a few KB,
+      # so 200 such clients block nobody else. With platform threads, they would use up all of them.
+      enabled: true
   datasource:
     url: jdbc:postgresql://localhost:5432/sammich
     username: sammich
     # Required. DatabasePasswordCheck stops the application if it is missing or blank.
     password: ${SAMMICH_DB_PASSWORD}
     hikari:
+      # Also limits how many requests work at the same time. Others wait. More connections need more memory in both
+      # containers.
+      maximum-pool-size: 5
       data-source-properties:
         # PostgreSQL adds row data to constraint errors. This keeps it out of exceptions and logs.
         logServerErrorDetail: "false"
@@ -59,6 +67,13 @@ server:
   shutdown: graceful
   # Without this, Spring Boot trusts forwarded headers on some platforms. Only ClientAddress may read one.
   forward-headers-strategy: none
+  tomcat:
+    # With virtual threads, this is the only limit for simultaneous requests. Each can hold a body of 64 KB.
+    max-connections: 400
+    # More connections wait in this queue, and the system refuses the rest.
+    accept-count: 100
+    # Closes connections that send nothing for this long, so that they do not keep a place.
+    connection-timeout: 20s
 
 # The management port must never be published.
 management:

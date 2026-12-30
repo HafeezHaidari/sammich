@@ -4,6 +4,9 @@ services:
   app:
     build: ./backend
     restart: unless-stopped
+    # The same value twice means no swap. The options in backend/Dockerfile are made for 512 MB.
+    mem_limit: ${SAMMICH_APP_MEMORY:-512m}
+    memswap_limit: ${SAMMICH_APP_MEMORY:-512m}
     depends_on:
       db:
         condition: service_healthy
@@ -39,9 +42,25 @@ services:
   db:
     image: postgres:18
     restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 256m
     # Failed statements must not leave product names or values in the log. "terse" removes the row
     # data of constraint errors, the second setting the text of the statement.
-    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic"]
+    # The others keep the memory below the limit. The app uses at most 5 connections.
+    command:
+      - postgres
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - max_connections=20
+      - -c
+      - max_parallel_workers_per_gather=0
     environment:
       POSTGRES_DB: sammich
       POSTGRES_USER: sammich
