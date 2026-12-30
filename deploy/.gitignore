@@ -1,0 +1,6 @@
+# If this folder is used inside a clone of the repository.
+/.env
+/.backup-folder
+/backups/
+/tailscale-key
+/cloudflared-token

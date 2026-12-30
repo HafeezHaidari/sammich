@@ -1,0 +1,50 @@
+# Adds a public HTTPS address through Tailscale Funnel. Switched on by COMPOSE_FILE in .env.
+# The container has no extra rights and no access to the host.
+services:
+  app:
+    environment:
+      # Exactly the address of the container below. It replaces X-Forwarded-For with the client's address.
+      SAMMICH_TRUSTED_PROXIES: ${SAMMICH_NETWORK:-10.213.47}.2
+
+  tailscale:
+    image: tailscale/tailscale:v1.106.6
+    restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
+    # Fewer rights than normal. The one that is left lets it read the files below, which belong to you.
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # Needs neither a network device nor extra rights.
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_HOSTNAME: ${SAMMICH_TAILSCALE_NAME:-sammich}
+      TS_SERVE_CONFIG: /config/serve.json
+      # Only the first start needs a login.
+      TS_AUTH_ONCE: "true"
+      # With a file, it logs in by itself. Without one, the log shows a link.
+      TS_AUTHKEY: ${SAMMICH_TAILSCALE_KEY_FILE:+file:/run/tailscale-key}
+      # By default, the container ends after 60 seconds without a login, and each restart makes a new link.
+      TS_BOOT_TIMEOUT: 8760h
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      # The folder and not the file, because Tailscale would otherwise not notice changes.
+      - ./tailscale:/config:ro
+      - type: bind
+        source: ${SAMMICH_TAILSCALE_KEY_FILE:-/dev/null}
+        target: /run/tailscale-key
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      default:
+        ipv4_address: ${SAMMICH_NETWORK:-10.213.47}.2
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+
+volumes:
+  # Holds the identity of this device in your Tailscale network. Without it, a new login is needed.
+  tailscale-state:
