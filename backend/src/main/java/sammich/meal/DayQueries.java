@@ -69,6 +69,18 @@ class DayQueries {
 			.list();
 	}
 
+	/** Entries of one log call that still exist, in the order of the request. */
+	List<Entry> findEntriesOfMeal(UUID mealLogId) {
+		return this.jdbcClient.sql("""
+				SELECT id, product_id, name, estimated, amount, basis, kcal, protein, carbs, fat, eaten_at
+				FROM meal_entry
+				WHERE meal_log_id = :mealLogId
+				ORDER BY created_at, id""")
+			.param("mealLogId", mealLogId)
+			.query(DayQueries::toEntry)
+			.list();
+	}
+
 	private static DayTotals toTotals(ResultSet row, int rowNumber) throws SQLException {
 		return new DayTotals(row.getObject("day", LocalDate.class),
 				new Totals(row.getBigDecimal("kcal"), row.getBigDecimal("protein"), row.getBigDecimal("carbs"),

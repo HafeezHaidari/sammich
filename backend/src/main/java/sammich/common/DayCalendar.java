@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
@@ -35,6 +36,14 @@ public class DayCalendar {
 
 	public LocalDate dayOf(Instant instant) {
 		return LocalDate.ofInstant(instant, this.zone);
+	}
+
+	/**
+	 * Reads a time without offset in the configured timezone. A time skipped by a clock change moves
+	 * forward by the length of the gap. Of a repeated time, the first one counts.
+	 */
+	public Instant instantOf(LocalDateTime time) {
+		return time.atZone(this.zone).toInstant();
 	}
 
 	/** Name of the configured timezone, for example "Europe/Berlin". */
