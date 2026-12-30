@@ -441,7 +441,9 @@ Protein, fat and carbs are rounded `HALF_UP` to whole grams.
 | `GAIN` with more than 0.5% of the weight per week | Iraki et al. 2019: 0.25 to 0.5% |
 | result below 1200 kcal for `FEMALE` or 1500 kcal for `MALE` | lower ends of the ranges of NHLBI and ACC/AHA. The message names the result, the limit and the highest weekly rate that stays within all limits, rounded down to 2 decimals, or says that losing weight cannot be suggested. |
 
-**Warnings:** `AGE_ABOVE_FORMULA` for an age above 78.
+**Warnings:** `AGE_ABOVE_FORMULA` for an age above 78. `UNDERWEIGHT` for `MAINTAIN` with a BMI below 18.5: the result would keep a weight that counts as underweight.
+
+The limits of 1200 and 1500 kcal apply to every goal.
 
 **Result**
 
@@ -526,6 +528,7 @@ Environment variables only. `.env.example` lists all of them without working val
 | `SAMMICH_HTTP_BIND` | no, `127.0.0.1` | host address the app port is published on | task 001 |
 | `SAMMICH_HTTP_PORT` | no, `8080` | host port | task 001 |
 | `SAMMICH_TIMEZONE` | no, `Europe/Berlin` | day boundaries. An invalid zone stops the application. | milestone 2 |
+| `SAMMICH_APP_MEMORY` | no, `512m` | memory limit of the app container | task 012 |
 | `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | task 008 |
 | `SAMMICH_PUBLIC_URL` | for internet access | public address without a path, for example `https://sammich.example.com`. `http` only for localhost. | task 009 |
 | `SAMMICH_TRUSTED_PROXIES` | no | comma-separated IP addresses or CIDR ranges of proxies whose `X-Forwarded-For` is trusted | task 009 |

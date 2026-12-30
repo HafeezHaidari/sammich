@@ -22,6 +22,13 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Memory
+
+- **The app must run in 512 MB, also under load.** The review of task 011 showed that Linux kills it at 768 MB with 20 parallel clients, while a smaller heap alone does not help. A host with 1 GB would then be enough for everything.
+- **Requests wait or are refused when there are too many.** One user needs little parallelism, and a flood from strangers must not stop the app.
+- **The test with Claude gets its own stack, volume and passwords**, so it cannot touch real data and can be removed completely.
+- **The test uses a Cloudflare Quick Tunnel.** It needs no account and no installation, and its address ends with the test. Its lack of support for server-sent events does not matter, because the MCP server answers with plain JSON. It is not meant for permanent use.
+
 ## 2026-12-30: Targets
 
 Requested by the user as an extension of v1. Milestone 2 was already merged, so it is the next task, before the test with Claude.
@@ -33,6 +40,7 @@ Requested by the user as an extension of v1. Milestone 2 was already merged, so 
 - **Activity factors come from the DGE,** not from the widespread 1.2 to 1.9. That scale has no comparable official source, and 1.2 describes people who can hardly move.
 - **Age counts from the year alone.** The error of at most one year changes the result by about 10 kcal.
 - **Protein counts the weight only up to a BMI of 30,** otherwise the result would be unrealistically high for heavy people. This is our own rule.
+- **Maintaining a weight below a BMI of 18.5 gives a warning**, added after the review of task 011. Gaining weight does not, because it is the right direction.
 - **Body data is not stored.** The weight log in milestone 7 will store weight, and only when the user logs it.
 - **`targetsSet` was added to the summary,** so the widget and the dashboard do not have to derive the state.
 - **Suggestions are available only through MCP** in v1. The dashboard form in milestone 6 shows and changes targets.

@@ -11,8 +11,9 @@ Milestone 3: authentication, then the MCP server
 | 008 Authentication | merged |
 | 009 Rate limiting, proxies and size limits | merged |
 | 010 MCP server | merged |
-| 011 Suggest and plan targets | handed over |
-| 012 Test with Claude through a tunnel, memory measurement | not written |
+| 011 Suggest and plan targets | merged |
+| 012 Memory limit and setup for the test with Claude | handed over |
+| 013 Test with Claude on the iPhone (with the user) | prepared by 012 |
 
 ## Next
 
@@ -41,6 +42,8 @@ Memory use of the full stack: to be measured in milestone 3.
 
 First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum. After milestone 2 and a few hundred requests: app 429 MiB, database 51 MiB. With the MCP server: app 447 MiB, database 55 MiB.
 
+With a limit, 2026-12-30: idle 329 MiB at 384 MB and 350 MiB at 512 MB. Under load (20 clients), the app was killed at 384, 512 and 768 MB. Without a limit it peaked at 1.0 GiB. Task 012 fixes this.
+
 ## Needed from the user
 
 Nothing now.
@@ -57,9 +60,9 @@ Expected later:
 - Expired and revoked sessions are never removed from the table. Harmless for years; clean up in milestone 6 or later.
 - Milestone 4 must set `SAMMICH_TRUSTED_PROXIES` for the chosen proxy or tunnel, see `docs/reports/009-hardening.md`.
 - The dashboard must stop sending requests after the first 401. Repeated ones count as failed attempts and block the login.
-- `/mcp` accepts `Accept` only without q-values and not as `*/*`. Check in task 012 what Claude sends, and whether it sends `Origin`.
+- `/mcp` accepts `Accept` only without q-values and not as `*/*`. Check in the test with Claude what it sends, and whether it sends `Origin`.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
-- `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
+- The app is killed under load with a memory limit up to 768 MB. Task 012.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.
 
