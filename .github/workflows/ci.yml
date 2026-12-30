@@ -115,6 +115,14 @@ jobs:
         working-directory: clients/ios-widget
         run: node --test
 
+      - name: Run the tests of the scripts for HTTP Shortcuts on Android
+        working-directory: clients/android-http-shortcuts
+        run: node --test
+
+      - name: Run the tests of the requests in the guide for iOS Shortcuts
+        working-directory: clients/ios-shortcuts
+        run: node --test
+
   # Starts its own stack with random passwords and removes it, see dashboard/e2e/setup.ts.
   e2e:
     runs-on: ubuntu-24.04
