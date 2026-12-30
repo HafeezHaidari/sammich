@@ -7,7 +7,7 @@ import { useToday } from "@/lib/useToday";
 import { Entries } from "./Entries";
 import { EntryDialog } from "./EntryDialog";
 import { ErrorMessage } from "./ErrorMessage";
-import { Energy, Macro } from "./Nutrients";
+import { DailyStack } from "./Nutrients";
 import { Screen } from "./Screen";
 import styles from "./Today.module.css";
 
@@ -140,25 +140,16 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
       >
         {day && (
           <>
-            <div className={styles.columns}>
-              <div className={styles.values}>
-                {!day.targetsSet && (
-                  <div className={styles.card}>
-                    <p>No targets are set. Set them yourself, or ask Claude to suggest some.</p>
-                    <a className="button" href="/targets">
-                      Set targets
-                    </a>
-                  </div>
-                )}
-                <Energy kcal={day.kcal} />
-                <section className={styles.card} aria-label="Macronutrients">
-                  <Macro name="Protein" value={day.protein} />
-                  <Macro name="Carbs" value={day.carbs} />
-                  <Macro name="Fat" value={day.fat} />
-                </section>
+            {!day.targetsSet && (
+              <div className={`card ${styles.noTargets}`}>
+                <p>No targets are set. Set them yourself, or ask Claude to suggest some.</p>
+                <a className="button" href="/targets">
+                  Set targets
+                </a>
               </div>
-              <Entries day={day} onEdit={edit} />
-            </div>
+            )}
+            <DailyStack day={day} />
+            <Entries day={day} onEdit={edit} />
             <footer className={styles.footer}>
               <p>
                 {isOld && <strong className={styles.old}>Old data</strong>} As of{" "}

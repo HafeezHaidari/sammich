@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Day } from "../src/lib/api";
-import { expect, FULL_DAY, openToday, returnToTab, submitPassword, TARGETS, test, withServerError } from "./fixtures";
+import { dailyStack, expect, FULL_DAY, openToday, returnToTab, submitPassword, TARGETS, test, withServerError } from "./fixtures";
 import { ownerPassword } from "./stack";
 
 const main = (page: Page) => page.getByRole("main");
@@ -12,7 +12,7 @@ test("day without entries and targets", async ({ page, api }) => {
   await openToday(page);
   await expect(page.getByText("No targets are set.")).toBeVisible();
   await expect(page.getByText("Nothing is logged for today yet.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Energy" })).toHaveText("0 kcal eaten");
+  await expect(dailyStack(page).getByText("0 kcal eaten", { exact: true })).toBeVisible();
   await expect(macro(page, "Protein")).toContainText("0 g eaten");
   await expect(page.getByRole("progressbar")).toHaveCount(0);
 });
@@ -22,7 +22,7 @@ test("full day with estimates, in the order of the screen", async ({ page, api }
   await api.log(...FULL_DAY);
   await openToday(page);
 
-  await expect(page.getByRole("region", { name: "Energy" })).toContainText("1,089 kcal left");
+  await expect(dailyStack(page)).toContainText("1,089 kcal left");
   await expect(page.getByRole("progressbar")).toHaveCount(4);
   const items = page.getByRole("listitem");
   await expect(items).toHaveCount(5);
@@ -33,14 +33,14 @@ test("full day with estimates, in the order of the screen", async ({ page, api }
   await expect(items.filter({ hasText: "Banana" })).toContainText("Estimate");
 
   const tops = await Promise.all(
-    [page.getByRole("region", { name: "Energy" }), macro(page, "Protein"), page.getByText("As of")].map(
+    [dailyStack(page), macro(page, "Protein"), page.getByText("As of")].map(
       async (part) => (await part.boundingBox())!.y,
     ),
   );
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
-  // What remains is the largest text.
+  // What remains is the largest number.
   const largest = await main(page).evaluate((element) => {
-    const all = [...element.querySelectorAll("*")].filter((child) => child.childElementCount === 0);
+    const all = [...element.querySelectorAll("*")].filter((child) => child.childElementCount === 0 && /\d/.test(child.textContent));
     const size = (child: Element) => Number.parseFloat(getComputedStyle(child).fontSize);
     return all.reduce((a, b) => (size(b) > size(a) ? b : a)).textContent;
   });
@@ -54,10 +54,10 @@ test("values over the target", async ({ page, api }) => {
   expect(day.kcal.remaining).toBe(-111);
   await openToday(page);
 
-  const energy = page.getByRole("region", { name: "Energy" });
+  const energy = dailyStack(page);
   await expect(energy).toContainText("111 kcal over");
-  await expect(energy.locator("svg")).toHaveCount(1);
-  await expect(energy.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "111%");
+  await expect(energy.locator("p", { hasText: "kcal over" }).locator("svg")).toHaveCount(1);
+  await expect(energy.getByRole("progressbar", { name: "Energy" })).toHaveAttribute("aria-valuetext", "111%");
   await expect(macro(page, "Protein")).toContainText(`${Math.abs(day.protein.remaining!)} g over`);
   await expect(macro(page, "Carbs")).toContainText("g left");
   await expect(macro(page, "Carbs").locator("svg")).toHaveCount(0);
@@ -68,7 +68,7 @@ test("only some targets", async ({ page, api }) => {
   await api.log(...FULL_DAY);
   await openToday(page);
   await expect(page.getByText("No targets are set.")).toBeHidden();
-  await expect(page.getByRole("region", { name: "Energy" })).toHaveText("1,111 kcal eaten");
+  await expect(dailyStack(page).getByText("1,111 kcal eaten", { exact: true })).toBeVisible();
   await expect(macro(page, "Protein")).toContainText("g left");
   await expect(macro(page, "Fat")).toContainText("g eaten");
   await expect(macro(page, "Fat")).not.toContainText(" of ");
@@ -107,7 +107,7 @@ test("error 500 with and without data", async ({ page, api, apiRequests }) => {
   });
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Banana")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
 
   await withServerError(async () => {
     await page.getByRole("button", { name: "Refresh" }).click();
@@ -170,15 +170,17 @@ for (const locale of ["de-DE", "en-US"]) {
       const values = [day.kcal, day.protein, day.carbs, day.fat];
       const expected = [
         locale === "de-DE" ? `${date}.${month}.${year}` : `${month}/${date}/${year}`,
-        ...values.flatMap((value) =>
+        // The card starts with what was eaten and the percentage. What remains is inside of the ring.
+        ...[number(day.kcal.consumed), number(day.kcal.target), String(day.kcal.percent), positive(day.kcal.remaining)],
+        ...[day.protein, day.carbs, day.fat].flatMap((value) =>
           value.target === null
             ? [number(value.consumed)]
             : [positive(value.remaining), number(value.consumed), number(value.target)],
         ),
         ...day.entries.flatMap((entry) => [
           time(entry.eatenAt),
-          number(entry.kcal),
           ...(entry.amount === null ? [] : [number(entry.amount)]),
+          number(entry.kcal),
           number(entry.protein),
           number(entry.carbs),
           number(entry.fat),

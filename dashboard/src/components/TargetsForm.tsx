@@ -102,7 +102,7 @@ export function TargetsForm({ targets, isUpToDate = false, onSave }: Props) {
   const start = removing?.effectiveFrom === undefined ? "today" : formatDate(removing.effectiveFrom);
 
   return (
-    <section className={styles.card} aria-labelledby="change">
+    <section className={`card ${styles.card}`} aria-labelledby="change">
       <h2 id="change">Change targets</h2>
       <form
         ref={form}
