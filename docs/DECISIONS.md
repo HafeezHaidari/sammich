@@ -22,6 +22,21 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Targets
+
+Requested by the user as an extension of v1. Milestone 2 was already merged, so it is the next task, before the test with Claude.
+
+- **A fixed formula is not an "AI diet plan".** The server calculates with published values and shows every assumption. Meal plans and recommendations of foods stay out of scope.
+- **Start dates in the past are rejected.** They would change how past days are evaluated, which the request rules out.
+- **Below 800 kcal is always rejected, below 1200 kcal is a warning** when the user sets targets directly. NICE allows less than 800 kcal only within a specialist service. The user may have good reasons for something in between.
+- **Suggestions have stricter limits than direct settings,** because they are the server's own recommendation.
+- **Activity factors come from the DGE,** not from the widespread 1.2 to 1.9. That scale has no comparable official source, and 1.2 describes people who can hardly move.
+- **Age counts from the year alone.** The error of at most one year changes the result by about 10 kcal.
+- **Protein counts the weight only up to a BMI of 30,** otherwise the result would be unrealistically high for heavy people. This is our own rule.
+- **Body data is not stored.** The weight log in milestone 7 will store weight, and only when the user logs it.
+- **`targetsSet` was added to the summary,** so the widget and the dashboard do not have to derive the state.
+- **Suggestions are available only through MCP** in v1. The dashboard form in milestone 6 shows and changes targets.
+
 ## 2026-12-30: MCP tools
 
 - **Results are JSON in one text content**, without structured content and output schemas. Sending both would double the size of every result for no benefit in Claude.

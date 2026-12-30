@@ -10,8 +10,9 @@ Milestone 3: authentication, then the MCP server
 |---|---|
 | 008 Authentication | merged |
 | 009 Rate limiting, proxies and size limits | merged |
-| 010 MCP server | handed over |
-| 011 Test with Claude through a tunnel, memory measurement | not written |
+| 010 MCP server | merged |
+| 011 Suggest and plan targets | handed over |
+| 012 Test with Claude through a tunnel, memory measurement | not written |
 
 ## Next
 
@@ -26,8 +27,8 @@ Milestone 4: hosting decision, deployment, backups
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app through a temporary HTTPS tunnel. Memory measurement. | in progress |
 | 4 | Hosting decision, deployment, backups | open |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
-| 6 | PWA dashboard: today screen first, then history (parallel with 5) | open |
-| 7 | Barcode lookup, weight and trends | open |
+| 6 | PWA dashboard: today screen first, then history, and a simple form for targets (parallel with 5) | open |
+| 7 | Barcode lookup, weight and trends. Compare the weight trend with the logged intake and suggest adjusted targets, never change them automatically. | open |
 | 8 | README with setup guides, release | open |
 
 **Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data.
@@ -38,7 +39,7 @@ Milestone 4: hosting decision, deployment, backups
 
 Memory use of the full stack: to be measured in milestone 3.
 
-First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum. After milestone 2 and a few hundred requests: app 429 MiB, database 51 MiB.
+First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum. After milestone 2 and a few hundred requests: app 429 MiB, database 51 MiB. With the MCP server: app 447 MiB, database 55 MiB.
 
 ## Needed from the user
 
@@ -56,6 +57,7 @@ Expected later:
 - Expired and revoked sessions are never removed from the table. Harmless for years; clean up in milestone 6 or later.
 - Milestone 4 must set `SAMMICH_TRUSTED_PROXIES` for the chosen proxy or tunnel, see `docs/reports/009-hardening.md`.
 - The dashboard must stop sending requests after the first 401. Repeated ones count as failed attempts and block the login.
+- `/mcp` accepts `Accept` only without q-values and not as `*/*`. Check in task 012 what Claude sends, and whether it sends `Origin`.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.

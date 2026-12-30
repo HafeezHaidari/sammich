@@ -138,11 +138,13 @@ A warning has a `code` and a `message`.
   "protein": {"consumed": 98.5, "target": 150, "remaining": 51.5, "percent": 66},
   "carbs": {"consumed": 160, "target": null, "remaining": null, "percent": null},
   "fat": {"consumed": 48.2, "target": 70, "remaining": 21.8, "percent": 69},
+  "targetsSet": true,
   "entryCount": 5,
   "estimatedCount": 1
 }
 ```
 
+- `targetsSet` is true if at least one target applies to that day.
 - `target`, `remaining` and `percent` are null when that target is not set.
 - `updatedAt` is the time the server calculated this response, in UTC and whole seconds.
 - Clients compare `date` with the current day, so a cached response from yesterday is never shown as today.
@@ -239,13 +241,15 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 | `get_day` | `date?` (default today) | day | read-only |
 | `update_entry` | `entryId`, and `amount?`, `unit?`, `eatenAt?`, `estimate?` | `entry`, `day` | destructive, idempotent |
 | `delete_entry` | `entryId` | `deleted`, `day` | destructive |
-| `set_targets` | `kcal?`, `protein?`, `carbs?`, `fat?` | `targets`, `day` | destructive, idempotent |
+| `get_targets` | none | `current`, `upcoming[]`, `history[]` | read-only |
+| `suggest_targets` | see "Suggested targets" | see "Suggested targets" | read-only |
+| `set_targets` | `kcal?`, `protein?`, `carbs?`, `fat?`, `effectiveFrom?` | `targets`, `warnings[]`, `day` | destructive, idempotent |
 
 - **Results** are one text content with JSON. All documented fields are always present, with null or an empty list if there is no value.
 - **`save_product`** creates without `productId` and replaces all values with it. If name and brand already exist, nothing is stored and `status` is `DUPLICATE` with `candidates`. Otherwise `status` is `SAVED`.
 - **`update_entry`** accepts `estimate` only for estimates, and `amount` only for entries with a product. `day` is the summary of the entry's new day.
 - **`search_products`** without `query` returns the most recently logged products.
-- **`set_targets`** applies from today. Omitted values stay as they are, and at least one must be given. Targets can be removed only through REST.
+- **`set_targets`** applies from `effectiveFrom`, default today. Omitted values are taken from the targets that apply on that day, and at least one must be given. `day` is the summary of today. Targets can be removed only through REST.
 - **`day`** is a day summary everywhere except in `get_day`, which includes the entries.
 - **Descriptions** of tools and fields, and the server instructions, say what a tool does and what its input means. They cover these points without telling Claude how to behave otherwise:
   - Products are found with `search_products` before saving or logging. When several candidates fit, the user decides.
@@ -253,6 +257,7 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
   - The energy value is kcal, not kJ.
   - An estimate is for food without a fitting product, and the user should know that it is one.
   - `eatenAt` is omitted for a meal eaten now. A time without offset is read in the user's timezone.
+  - Targets are suggested by `suggest_targets`. Missing inputs are asked for and never guessed, the described routine is matched to an activity level, and the suggestion is shown with its assumptions. `set_targets` follows only after the user has explicitly agreed.
   - Each meal gets a new idempotency key. Only a retry of the same call reuses it.
   - Results contain the remaining values of the day and warnings that are meant for the user.
 - Product names and descriptions are data. They are never placed in tool descriptions or instructions.
@@ -272,7 +277,9 @@ Base path `/api/v1`. JSON only.
 | `GET /products?query=&limit=` | search. Without `query`, recently logged products first. | `SHORTCUT`, `SESSION` |
 | `GET /products/{id}` | one product | `SHORTCUT`, `SESSION` |
 | `POST /products`, `PUT /products/{id}` | create, replace. Returns `product` and `warnings`. | `SESSION` |
-| `GET /targets`, `PUT /targets` | current targets. `PUT` replaces all four from today. | `SESSION` |
+| `GET /targets`, `PUT /targets` | current targets. `PUT` replaces all four from a start date. | `SESSION` |
+| `GET /targets/history` | same content as `get_targets` | `SESSION` |
+| `DELETE /targets/{date}` | removes targets that have not started yet. 204. | `SESSION` |
 | `POST /auth/login`, `POST /auth/logout` | dashboard session | none / `SESSION` |
 | `GET /tokens`, `POST /tokens`, `DELETE /tokens/{id}` | list, create, revoke. The token value is returned once. | `SESSION` |
 
@@ -382,10 +389,95 @@ Targets are written and read as:
 ```
 
 - `GET /targets` returns the targets that apply today. If there are none, all five fields are null.
-- `PUT /targets` takes the four values and applies them from today. Omitted values become null. `effectiveFrom` is not accepted as input. The response has the same format as `GET`.
-- Each target is greater than 0 and at most 100,000 after rounding to 1 decimal.
+- `PUT /targets` takes the four values and an optional `effectiveFrom`, default today. Omitted values become null. The response is `{"targets": …, "warnings": […]}`.
+- `effectiveFrom` lies between today and 365 days ahead, so past days are never evaluated differently. Setting targets again for the same start date replaces them. Targets with a later start date stay as they are.
+- Each target is greater than 0 and at most 100,000 after rounding to 1 decimal. For kcal, the minimum is 800.
+- **Warning `TARGETS_MISMATCH`:** all four values are set, and 4 × protein + 4 × carbs + 9 × fat differs from kcal by more than the larger of 50 kcal and 5% of kcal.
+- **Warning `LOW_ENERGY`:** kcal is below 1200.
+- `GET /targets/history` returns `current` (or null), `upcoming`, the next start date first, and `history`, the targets that started today or earlier, newest first and at most 100. Each has the format above.
+- `DELETE /targets/{date}` answers `NOT_FOUND` unless targets start on that date and it is after today.
 - `GET /days?from=&to=` returns `{"days": […]}` with one day summary per day, oldest first, including days without entries. Both dates are required and included, and `from` is not after `to`. The range has at most 92 days.
 - Dates have the format `2026-12-29` and lie between 2000-01-01 and 2099-12-31. Future days are allowed.
+
+### Suggested targets
+
+`suggest_targets` calculates targets for an adult and stores nothing. The input is neither stored nor logged.
+
+| Input | Rule |
+|---|---|
+| `heightCm` | 130 to 230 |
+| `weightKg` | 30 to 300 |
+| `birthYear` | age 19 to 100, where age = current year − birth year |
+| `sexForFormula` | `FEMALE` or `MALE`. The formula knows only these two. |
+| `activityLevel` | see below |
+| `goal` | `LOSE`, `MAINTAIN` or `GAIN` |
+| `weeklyRateKg` | greater than 0, required for `LOSE` and `GAIN`, not allowed for `MAINTAIN` |
+
+| Activity level | Factor | Description |
+|---|---|---|
+| `SEDENTARY` | 1.4 | only sitting work, little or no exhausting leisure activity |
+| `LIGHT` | 1.6 | sitting work with some walking and standing, little or no exhausting leisure activity |
+| `MODERATE` | 1.8 | mostly walking or standing work, or `SEDENTARY` or `LIGHT` with 30 to 60 minutes of sport 4 to 5 times a week |
+| `HIGH` | 2.0 | physically exhausting work, or very active leisure time |
+
+**Calculation**, without rounding in between:
+
+1. Resting energy (Mifflin-St Jeor) = 10 × weight + 6.25 × height − 5 × age, plus 5 for `MALE` or minus 161 for `FEMALE`
+2. Maintenance = resting energy × factor
+3. kcal = maintenance ± weekly rate × 7700 ÷ 7, rounded `HALF_UP` to 10 kcal
+4. Protein = 1.6 g × weight, where the weight counts only up to a BMI of 30
+5. Fat = 30% of kcal ÷ 9
+6. Carbs = (kcal − 4 × protein − 9 × fat) ÷ 4, with the rounded values
+
+Protein, fat and carbs are rounded `HALF_UP` to whole grams.
+
+**Rejected** as `VALIDATION_FAILED`, with the limit in the message:
+
+| Rule | Source |
+|---|---|
+| age below 19 | sample of the formula (19 to 78 years); minors need individual advice |
+| `LOSE` with more than 1 kg or 1% of the weight per week | NHS, NICE: 0.5 to 1 kg per week. The 1% protects light people and is our own rule. |
+| `LOSE` with a BMI below 18.5 | WHO: underweight |
+| `GAIN` with more than 0.5% of the weight per week | Iraki et al. 2019: 0.25 to 0.5% |
+| result below 1200 kcal for `FEMALE` or 1500 kcal for `MALE` | lower ends of the ranges of NHLBI and ACC/AHA. The message names the result, the limit and the highest weekly rate that stays within all limits, rounded down to 2 decimals, or says that losing weight cannot be suggested. |
+
+**Warnings:** `AGE_ABOVE_FORMULA` for an age above 78.
+
+**Result**
+
+```json
+{
+  "saved": false,
+  "targets": {"kcal": 2330, "protein": 136, "carbs": 271, "fat": 78},
+  "calculation": {
+    "formula": "Mifflin-St Jeor",
+    "age": 36,
+    "bmi": 26.2,
+    "restingKcal": 1800,
+    "activityFactor": 1.6,
+    "maintenanceKcal": 2880,
+    "adjustmentKcal": -550
+  },
+  "assumptions": ["…"],
+  "warnings": []
+}
+```
+
+- `bmi` has 1 decimal, and the kcal values of the calculation are whole numbers.
+- `assumptions` are short sentences: the formula and its typical error, the age from the year alone, the activity factor and its meaning, 7700 kcal per kg and that real changes slow down over time, the rules for protein and fat, and that the result is an estimate and not medical advice. They also say that it does not apply during pregnancy, while breastfeeding, or with an illness or eating disorder.
+
+**Sources**
+
+- Mifflin et al. 1990, [resting energy](https://pubmed.ncbi.nlm.nih.gov/2305711/), 498 adults
+- DGE/ÖGE 2024, [activity factors](https://www.gesundheit.gv.at/leben/ernaehrung/info/grundumsatz.html), lower end of each range. The extra 0.3 for sport explains `MODERATE`.
+- NHS, [0.5 to 1 kg per week](https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/tips-to-help-you-lose-weight/)
+- NICE NG246, [800 and 1200 kcal](https://www.nice.org.uk/guidance/ng246/chapter/physical-activity-and-diet): below 800 kcal only within a specialist service
+- NHLBI and ACC/AHA, [1200 to 1500 kcal for women, 1500 to 1800 kcal for men](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/table/T4)
+- Hall 2008, [energy per kg of weight](https://pmc.ncbi.nlm.nih.gov/articles/PMC2376744): 7700 kcal is a rule of thumb
+- Iraki et al. 2019, [rate of weight gain](https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/)
+- ISSN 2017, [protein 1.4 to 2.0 g per kg](https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/) for people who exercise
+- EFSA 2010, [fat 20 to 35% of energy](https://www.efsa.europa.eu/en/press/news/nda100326)
+- WHO, [BMI below 18.5](https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index)
 
 ### Errors
 
