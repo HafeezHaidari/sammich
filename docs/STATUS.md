@@ -13,13 +13,13 @@ Milestone 3: authentication, then the MCP server
 | 010 MCP server | merged |
 | 011 Suggest and plan targets | merged |
 | 012 Memory limit and setup for the test with Claude | merged |
-| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | moved to the home device, needs task 015 |
+| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | after task 015, on the home device |
 | 014 Dashboard with login and today screen (milestone 6, not blocked) | in progress in its own worktree |
-| 015 Deployment on the home device with Tailscale Funnel | needs facts about the device |
+| 015 Universal deployment and backups | handed over |
 
 ## Next
 
-Milestone 4: deployment on the home device, and backups
+Milestone 4: universal deployment and backups, then the installation on the user's home device
 
 ## Milestones
 
@@ -44,8 +44,11 @@ Task 012, 2026-12-30, limits of 512 MB (app) and 256 MB (database), arm64: 215 a
 
 ## Needed from the user
 
-- Facts about the home device: system, processor, memory, Docker, Tailscale
-- Later: a Tailscale account, and task 013, the test with Claude, about 15 minutes
+Nothing now. After task 015:
+
+- a Tailscale account, and the installation on the home device with the steps from its report
+- task 013, the test with Claude, about 15 minutes
+- later the decision to make the repository and the images public, so that others can install Sammich
 
 ## Open problems
 

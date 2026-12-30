@@ -531,6 +531,22 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 
+## Deployment
+
+Sammich runs on any 64-bit machine (`linux/amd64`, `linux/arm64`) with Docker and Compose, 1 GB of memory and an HTTPS address on port 443. It assumes no device, distribution, hosting company or tunnel.
+
+```text
+Internet ──► HTTPS: Tailscale Funnel (container) or any reverse proxy or tunnel
+                 └──► app ──► db
+                               └── backup ──► folder ──► second device
+```
+
+- The folder `deploy/` is complete without the rest of the repository.
+- The app itself speaks only HTTP and is published only on `127.0.0.1`. Whatever is in front of it ends HTTPS and must append to or replace `X-Forwarded-For`.
+- Everything specific to an installation is in `.env`.
+- All containers start again by themselves after a reboot.
+- Backups are made every night and copied to a second device. A restore is part of the normal tools and is tested.
+
 ## Security
 
 Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.

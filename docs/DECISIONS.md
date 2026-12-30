@@ -4,7 +4,7 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 
 ## Open
 
-- **Details of the home device:** system, processor, memory, Docker and Tailscale are not known yet. The deployment task waits for them.
+None at the moment.
 
 ## 2026-12-29: Autonomous mode
 
@@ -28,6 +28,15 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The user's own domain is not used.** Funnel supports only names below `ts.net`. The address is entered once per client, so its name matters little. If a nicer address is wanted later, only `SAMMICH_PUBLIC_URL`, the proxy settings and the addresses in the clients change.
 - **Funnel is officially a beta.** Clients depend only on an HTTPS address, so another tunnel or proxy can replace it.
 - **The test with Claude runs on the home device, not on the Mac.** On 2026-12-30, Cloudflare handed out temporary addresses without publishing them in DNS, not even for its own test page. On macOS, Funnel needs the command-line variant of Tailscale. The test on the device also covers a part of milestone 4.
+
+## 2026-12-30: Deployment
+
+- **The setup is universal and knows nothing about the user's own device.** Requested by the user, because Sammich is meant for every self-hoster. Before, the deployment task was going to be written for one device.
+- **Tailscale runs as a container next to the app.** The host then needs only Docker, and the setup is the same everywhere. It works without extra rights.
+- **Funnel is recommended, not required.** Caddy, nginx, Traefik and Cloudflare Tunnel are documented with their settings.
+- **`deploy/` has its own Compose file.** Users should not need the source code. A script compares it with the one for development.
+- **While the repository is private, images are sent over SSH.** Nobody else can download them yet. Publishing them is the user's decision, together with making the repository public.
+- **Backups are plain dumps in a folder.** Every storage works with that, and another computer can fetch them. They are not encrypted, which the guide says.
 
 ## 2026-12-30: Dashboard
 
