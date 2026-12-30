@@ -9,9 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** Compares the migrated database with the section "Data model" in docs/ARCHITECTURE.md. */
 @Import(TestcontainersConfiguration.class)
@@ -27,7 +29,7 @@ class DatabaseSchemaTests {
 			.queryForList("SELECT tablename FROM pg_tables WHERE schemaname = 'public'", String.class);
 
 		assertThat(tables).containsExactlyInAnyOrder("access_token", "product", "meal_log", "meal_entry", "targets",
-				"flyway_schema_history");
+				"oauth_app", "oauth_request", "oauth_code", "flyway_schema_history");
 	}
 
 	@Test
@@ -108,6 +110,50 @@ class DatabaseSchemaTests {
 				carbs numeric(7,1), null
 				fat numeric(7,1), null
 				""");
+	}
+
+	@Test
+	void oauthColumns() {
+		assertThat(columnsOf("oauth_app")).isEqualTo("""
+				id uuid
+				name text, null
+				secret_hash text, null
+				redirect_uris text[]
+				created_at timestamp with time zone
+				connected_at timestamp with time zone, null
+				""");
+		assertThat(columnsOf("oauth_request")).isEqualTo("""
+				id uuid
+				app_id uuid
+				redirect_uri text
+				state text, null
+				code_challenge text
+				resource text
+				created_at timestamp with time zone
+				expires_at timestamp with time zone
+				""");
+		assertThat(columnsOf("oauth_code")).isEqualTo("""
+				code_hash text
+				app_id uuid
+				redirect_uri text
+				code_challenge text
+				resource text
+				expires_at timestamp with time zone
+				access_token_id uuid, null
+				""");
+	}
+
+	@Test
+	void appHasUpToTenAddresses() {
+		String insert = """
+				INSERT INTO oauth_app (id, redirect_uris, created_at)
+				VALUES (gen_random_uuid(), array_fill('https://app.example.org/'::text, ARRAY[?]), now())""";
+
+		assertThat(this.jdbcTemplate.update(insert, 10)).isEqualTo(1);
+		this.jdbcTemplate.update("DELETE FROM oauth_app");
+		assertThatExceptionOfType(DataIntegrityViolationException.class)
+			.isThrownBy(() -> this.jdbcTemplate.update(insert, 11))
+			.withMessageContaining("oauth_app_redirect_uris_count");
 	}
 
 	@Test

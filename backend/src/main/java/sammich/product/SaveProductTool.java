@@ -16,12 +16,13 @@ import static sammich.mcp.InputSchema.constant;
 import static sammich.mcp.InputSchema.number;
 import static sammich.mcp.InputSchema.positiveNumber;
 import static sammich.mcp.InputSchema.text;
+import static sammich.mcp.InputSchema.uuid;
 
 @Component
 class SaveProductTool implements McpTool {
 
 	private static final Tool DEFINITION = InputSchema.object()
-		.optional("productId", text("ID of the product to replace. Omitted for a new product.", "uuid"))
+		.optional("productId", uuid("ID of the product to replace. Omitted for a new product."))
 		.required("name", text("Product name without the brand.", 1, 200))
 		.optional("brand", text("Brand or manufacturer.", 0, 200))
 		.required("basis",

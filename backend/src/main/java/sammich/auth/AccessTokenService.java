@@ -1,6 +1,5 @@
 package sammich.auth;
 
-import java.security.SecureRandom;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -10,8 +9,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,21 +30,20 @@ class AccessTokenService {
 
 	static final Duration SESSION_DURATION = Duration.ofDays(180);
 
+	/** For apps that connect with OAuth. Afterwards, they ask again. */
+	static final Duration APP_DURATION = Duration.ofDays(365);
+
 	private static final Logger logger = LoggerFactory.getLogger(AccessTokenService.class);
 
 	private static final Duration LAST_USED_INTERVAL = Duration.ofMinutes(5);
 
 	private static final int MAX_LABEL_LENGTH = 100;
 
-	private static final int RANDOM_BYTES = 32;
-
 	private static final String PREFIX = "sammich_";
 
 	private static final Pattern FORMAT = Pattern.compile(PREFIX + "[A-Za-z0-9_-]{43}");
 
 	private static final String VALID = "revoked_at IS NULL AND (expires_at IS NULL OR expires_at > :now)";
-
-	private final SecureRandom random = new SecureRandom();
 
 	private final OwnerPassword ownerPassword;
 
@@ -93,6 +89,12 @@ class AccessTokenService {
 		return insert(input.kind(), Texts.trim(input.label()), now(), null);
 	}
 
+	/** Creates the token of an app that the owner has allowed. It may do the same as one entered by hand. */
+	CreatedToken createForApp(String label) {
+		Instant now = now();
+		return insert(TokenKind.CLAUDE, label, now, now.plus(APP_DURATION));
+	}
+
 	/** Starts a session, or returns nothing if the password is wrong. */
 	Optional<CreatedToken> login(String password) {
 		if (!this.ownerPassword.matches(password)) {
@@ -114,13 +116,17 @@ class AccessTokenService {
 	}
 
 	void revoke(UUID id) {
-		int revoked = this.jdbcClient.sql("UPDATE access_token SET revoked_at = :now WHERE id = :id AND " + VALID)
-			.param("now", timestamp(now()))
-			.param("id", id)
-			.update();
-		if (revoked == 0) {
+		if (!revokeIfValid(id)) {
 			throw new NotFoundException("Token not found.");
 		}
+	}
+
+	/** Tells whether the token was valid until now. */
+	boolean revokeIfValid(UUID id) {
+		return this.jdbcClient.sql("UPDATE access_token SET revoked_at = :now WHERE id = :id AND " + VALID)
+			.param("now", timestamp(now()))
+			.param("id", id)
+			.update() == 1;
 	}
 
 	/**
@@ -135,7 +141,7 @@ class AccessTokenService {
 		Optional<AccessToken> found = this.jdbcClient.sql("""
 				SELECT id, kind, label, created_at, last_used_at, expires_at FROM access_token
 				WHERE token_hash = :hash AND %s""".formatted(VALID))
-			.param("hash", hash(token))
+			.param("hash", Secrets.hash(token))
 			.param("now", timestamp(now))
 			.query(AccessTokenService::toAccessToken)
 			.optional();
@@ -164,9 +170,7 @@ class AccessTokenService {
 	}
 
 	private CreatedToken insert(TokenKind kind, String label, Instant createdAt, Instant expiresAt) {
-		byte[] bytes = new byte[RANDOM_BYTES];
-		this.random.nextBytes(bytes);
-		String token = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+		String token = PREFIX + Secrets.random();
 		AccessToken accessToken = new AccessToken(UUID.randomUUID(), kind, label, createdAt, null, expiresAt);
 		this.jdbcClient.sql("""
 				INSERT INTO access_token (id, kind, label, token_hash, created_at, expires_at)
@@ -174,20 +178,20 @@ class AccessTokenService {
 			.param("id", accessToken.id())
 			.param("kind", kind.name())
 			.param("label", label)
-			.param("hash", hash(token))
+			.param("hash", Secrets.hash(token))
 			.param("createdAt", timestamp(createdAt))
 			.param("expiresAt", (expiresAt != null) ? timestamp(expiresAt) : null)
 			.update();
 		return new CreatedToken(token, accessToken);
 	}
 
-	/** PostgreSQL stores microseconds. */
 	private Instant now() {
-		return this.clock.instant().truncatedTo(ChronoUnit.MICROS);
+		return now(this.clock);
 	}
 
-	private static String hash(String token) {
-		return HexFormat.of().formatHex(Sha256.hash(token));
+	/** PostgreSQL stores microseconds. */
+	static Instant now(Clock clock) {
+		return clock.instant().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	private static AccessToken toAccessToken(ResultSet row, int rowNumber) throws SQLException {
@@ -201,7 +205,7 @@ class AccessTokenService {
 		return (time != null) ? time.toInstant() : null;
 	}
 
-	private static OffsetDateTime timestamp(Instant instant) {
+	static OffsetDateTime timestamp(Instant instant) {
 		return instant.atOffset(ZoneOffset.UTC);
 	}
 

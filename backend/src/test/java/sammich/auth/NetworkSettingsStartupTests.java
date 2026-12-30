@@ -43,6 +43,14 @@ class NetworkSettingsStartupTests {
 	}
 
 	@ParameterizedTest
+	@ValueSource(strings = { "", " ", ",", "*", "null", "https://app.example.com,", "https://app.example.com/",
+			"https://app.example.com https://x.example.com", "http://app.example.com", "https://*.example.com", "app.example.com",
+			"${missing}" })
+	void invalidOriginsStopStartup(String origins, CapturedOutput output) {
+		assertStartupFails("SAMMICH_ALLOWED_ORIGINS", origins, output);
+	}
+
+	@ParameterizedTest
 	@CsvSource({ "https://sammich.example.com, https://sammich.example.com",
 			"HTTPS://Sammich.Example.com:443, https://sammich.example.com",
 			"https://sammich.example.com:8443, https://sammich.example.com:8443",
@@ -55,7 +63,8 @@ class NetworkSettingsStartupTests {
 	}
 
 	@Test
-	void bothAreOptional() {
+	void allAreOptional() {
+		assertThat(AllowedOrigins.additionalOrigins(new MockEnvironment())).isEmpty();
 		assertThat(AllowedOrigins.publicOrigin(new MockEnvironment())).isEmpty();
 		assertThat(TrustedProxies.read(new MockEnvironment())).isEmpty();
 	}

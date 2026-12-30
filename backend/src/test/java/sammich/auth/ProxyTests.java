@@ -7,7 +7,8 @@ import org.springframework.test.context.TestPropertySource;
 
 /** The tests themselves are the trusted proxy. The public address is set too. */
 @TestPropertySource(properties = { "SAMMICH_TRUSTED_PROXIES=127.0.0.1, ::1",
-		"SAMMICH_PUBLIC_URL=https://Sammich.example.com:443" })
+		"SAMMICH_PUBLIC_URL=https://Sammich.example.com:443",
+		"SAMMICH_ALLOWED_ORIGINS=https://Chat.example.net, http://localhost:6274" })
 class ProxyTests extends AuthTests {
 
 	private HttpResponse<String> login(String forwardedFor) {
@@ -41,11 +42,25 @@ class ProxyTests extends AuthTests {
 	}
 
 	@Test
+	void ownerCanAllowOrigins() {
+		String claude = credential(TokenKind.CLAUDE);
+
+		for (String origin : new String[] { "https://chat.example.net", "http://localhost:6274", "https://claude.ai" }) {
+			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 400,
+					"VALIDATION_FAILED");
+		}
+		for (String origin : new String[] { "http://chat.example.net", "http://localhost", "http://localhost:6275",
+				"https://x.chat.example.net" }) {
+			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");
+		}
+	}
+
+	@Test
 	void publicAddressIsAllowedOrigin() {
 		String claude = credential(TokenKind.CLAUDE);
 
 		assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", "https://sammich.example.com"), "POST", "{}")),
-				406, "REQUEST_NOT_SUPPORTED");
+				400, "VALIDATION_FAILED");
 		for (String origin : new String[] { "http://sammich.example.com", "https://sammich.example.com:8443",
 				"https://www.sammich.example.com", "https://sammich.example.com.example.org", "https://example.com" }) {
 			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");

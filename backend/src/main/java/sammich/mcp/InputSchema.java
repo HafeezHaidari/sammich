@@ -12,6 +12,11 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 /**
  * JSON schema of an object. It only informs the client. The services check the input, so that MCP
  * and REST have the same rules and errors.
+ * <p>
+ * Many apps pass the schema on to their model unchanged, and some models refuse a tool with a keyword
+ * they do not know. So limits and formats are part of the descriptions, and only these keywords are
+ * used: type, description, properties, required, additionalProperties, items, enum, minLength,
+ * maxLength, and minItems with the value 1.
  */
 public final class InputSchema {
 
@@ -61,13 +66,13 @@ public final class InputSchema {
 		return property;
 	}
 
-	/** @param format name of a JSON schema format, or null if none fits */
-	public static Map<String, Object> text(String description, String format) {
-		Map<String, Object> property = property("string", description);
-		if (format != null) {
-			property.put("format", format);
-		}
-		return property;
+	/** A text whose format only the description tells. */
+	public static Map<String, Object> text(String description) {
+		return property("string", description);
+	}
+
+	public static Map<String, Object> uuid(String description) {
+		return property("string", description + " A UUID.");
 	}
 
 	public static Map<String, Object> constant(String description, Class<? extends Enum<?>> type) {
@@ -78,36 +83,26 @@ public final class InputSchema {
 
 	/** A number from 0. */
 	public static Map<String, Object> number(String description) {
-		Map<String, Object> property = property("number", description);
-		property.put("minimum", 0);
-		return property;
+		return property("number", description + " At least 0.");
 	}
 
 	/** A number from 0 to the maximum. */
 	public static Map<String, Object> number(String description, String maximum) {
-		Map<String, Object> property = number(description);
-		property.put("maximum", new BigDecimal(maximum));
-		return property;
+		return number(description, BigDecimal.ZERO, new BigDecimal(maximum));
 	}
 
 	/** A number from the minimum to the maximum. */
 	public static Map<String, Object> number(String description, BigDecimal minimum, BigDecimal maximum) {
-		Map<String, Object> property = property("number", description);
-		property.put("minimum", minimum);
-		property.put("maximum", maximum);
-		return property;
+		return property("number",
+				description + " From " + minimum.toPlainString() + " to " + maximum.toPlainString() + ".");
 	}
 
 	public static Map<String, Object> positiveNumber(String description) {
-		Map<String, Object> property = property("number", description);
-		property.put("exclusiveMinimum", 0);
-		return property;
+		return property("number", description + " Greater than 0.");
 	}
 
 	public static Map<String, Object> positiveNumber(String description, String maximum) {
-		Map<String, Object> property = positiveNumber(description);
-		property.put("maximum", new BigDecimal(maximum));
-		return property;
+		return property("number", description + " Greater than 0, at most " + maximum + ".");
 	}
 
 	/** A whole number whose limits only the description tells. */
@@ -116,16 +111,13 @@ public final class InputSchema {
 	}
 
 	public static Map<String, Object> integer(String description, int minimum, int maximum) {
-		Map<String, Object> property = property("integer", description);
-		property.put("minimum", minimum);
-		property.put("maximum", maximum);
-		return property;
+		return property("integer", description + " From " + minimum + " to " + maximum + ".");
 	}
 
-	public static Map<String, Object> array(String description, int minItems, int maxItems, InputSchema items) {
-		Map<String, Object> property = property("array", description);
-		property.put("minItems", minItems);
-		property.put("maxItems", maxItems);
+	/** At least one element. */
+	public static Map<String, Object> array(String description, int maxItems, InputSchema items) {
+		Map<String, Object> property = property("array", description + " 1 to " + maxItems + " items.");
+		property.put("minItems", 1);
 		property.put("items", items.toMap());
 		return property;
 	}

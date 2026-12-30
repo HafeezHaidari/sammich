@@ -81,6 +81,19 @@ public final class JsonFields {
 		return value.stringValue();
 	}
 
+	/** Returns null if the field is missing, null or neither true nor false. */
+	public Boolean bool(String field) {
+		JsonNode value = value(field);
+		if (value == null) {
+			return null;
+		}
+		if (!value.isBoolean()) {
+			addError(field, "must be true or false");
+			return null;
+		}
+		return value.booleanValue();
+	}
+
 	/** Returns null if the field is missing, null or not a number. */
 	public BigDecimal number(String field) {
 		JsonNode value = value(field);

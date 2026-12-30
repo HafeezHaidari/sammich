@@ -12,6 +12,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import sammich.common.ApiException;
 import sammich.common.ErrorCode;
+import sammich.common.UnauthorizedException;
 
 /** Answers from filters in the same format as errors from controllers. */
 @Component
@@ -20,13 +21,18 @@ class SecurityErrors {
 
 	private final HandlerExceptionResolver resolver;
 
-	SecurityErrors(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+	private final OAuthAddresses addresses;
+
+	SecurityErrors(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
+			OAuthAddresses addresses) {
 		this.resolver = resolver;
+		this.addresses = addresses;
 	}
 
-	/** Does not tell why there is no valid credential. */
+	/** Does not tell why there is no valid credential. Only for /mcp, apps learn how to get one. */
 	void unauthorized(HttpServletRequest request, HttpServletResponse response) {
-		send(request, response, new ApiException(ErrorCode.UNAUTHORIZED, "A valid credential is required.", Map.of()));
+		send(request, response, new UnauthorizedException("A valid credential is required.",
+				Permissions.isMcp(request) ? this.addresses.challenge() : "Bearer"));
 	}
 
 	void forbidden(HttpServletRequest request, HttpServletResponse response) {

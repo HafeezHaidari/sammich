@@ -15,13 +15,13 @@ import sammich.mcp.InputSchema;
 import sammich.mcp.McpTool;
 
 import static sammich.mcp.InputSchema.positiveNumber;
-import static sammich.mcp.InputSchema.text;
+import static sammich.mcp.InputSchema.uuid;
 
 @Component
 class UpdateEntryTool implements McpTool {
 
 	private static final Tool DEFINITION = InputSchema.object()
-		.required("entryId", text("ID of the entry, from log_meal or get_day.", "uuid"))
+		.required("entryId", uuid("ID of the entry, from log_meal or get_day."))
 		.optional("amount", positiveNumber(
 				"New amount, in the given unit. Only for entries with a product. It must result in 0.01 to 10,000 g or ml."))
 		.optional("unit", LogMealTool.unit())

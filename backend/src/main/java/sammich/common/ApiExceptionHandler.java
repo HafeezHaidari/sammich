@@ -59,7 +59,8 @@ class ApiExceptionHandler implements ErrorController {
 		HttpHeaders headers = new HttpHeaders();
 		if (status == HttpStatus.UNAUTHORIZED) {
 			// HTTP requires this header. Browsers do not open a login window for "Bearer".
-			headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+			headers.set(HttpHeaders.WWW_AUTHENTICATE,
+					(ex instanceof UnauthorizedException unauthorized) ? unauthorized.getChallenge() : "Bearer");
 		}
 		if (ex instanceof RateLimitedException rateLimited) {
 			headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(rateLimited.getRetryAfterSeconds()));

@@ -23,8 +23,7 @@ class GetDayTool implements McpTool {
 
 	private static final Tool DEFINITION = InputSchema.object()
 		.optional("date", text(
-				"Day in the format 2026-12-29, from 2000-01-01 to 2099-12-31. Omitted for today in the user's timezone.",
-				"date"))
+				"Day in the format 2026-12-29, from 2000-01-01 to 2099-12-31. Omitted for today in the user's timezone."))
 		.tool("get_day", "Get day", """
 				Returns everything logged on a day, with the ID of each entry, and the totals of the day.
 

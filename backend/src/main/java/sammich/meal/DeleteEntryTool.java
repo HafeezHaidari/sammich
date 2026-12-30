@@ -13,13 +13,13 @@ import sammich.mcp.Hints;
 import sammich.mcp.InputSchema;
 import sammich.mcp.McpTool;
 
-import static sammich.mcp.InputSchema.text;
+import static sammich.mcp.InputSchema.uuid;
 
 @Component
 class DeleteEntryTool implements McpTool {
 
 	private static final Tool DEFINITION = InputSchema.object()
-		.required("entryId", text("ID of the entry, from log_meal or get_day.", "uuid"))
+		.required("entryId", uuid("ID of the entry, from log_meal or get_day."))
 		.tool("delete_entry", "Delete entry", """
 				Deletes one logged entry permanently. Other entries of the same meal stay.
 

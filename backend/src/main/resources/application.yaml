@@ -95,12 +95,23 @@ management:
       show-components: never
 
 # These loggers would write product names, values and credentials. ApiExceptionHandler logs errors without them.
+# The levels also apply if somebody sets DEBUG for everything.
 logging:
   level:
+    # Whole products.
+    org.hibernate.orm.core: info
     # Text of database errors.
     org.hibernate.orm.jdbc.error: "off"
     # Request line of malformed requests, including the search query.
     org.apache.coyote.http11.Http11Processor: warn
+    # Everything that a client sends, with credentials.
+    org.apache.coyote: info
+    # Addresses with their query, and every answer with codes and tokens.
+    org.springframework.web: info
+    org.springframework.security.web: info
+    # Values of SQL statements.
+    org.springframework.jdbc.core.StatementCreatorUtils: info
+    org.postgresql: info
     # Content of malformed cookies and query parameters.
     org.apache.tomcat.util.http: warn
     # Messages that cannot be read, with their content.

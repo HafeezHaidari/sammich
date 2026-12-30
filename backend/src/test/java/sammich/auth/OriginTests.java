@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The requests lack the media types of the protocol, so an allowed one ends with 406. Nothing exists
+ * The body of the requests is not a message, so an allowed one ends with 400. Nothing exists
  * below the endpoint, so there it ends with 404. See also {@link ProxyTests}.
  */
 class OriginTests extends AuthTests {
@@ -26,9 +26,10 @@ class OriginTests extends AuthTests {
 	@Test
 	void missingAndAllowedOriginsPass() {
 		for (String path : new String[] { "/mcp", "/mcp/x" }) {
-			for (String origin : new String[] { null, "https://claude.ai", "https://claude.com" }) {
+			for (String origin : new String[] { null, "https://claude.ai", "https://claude.com",
+					"https://chatgpt.com", "https://gemini.google.com" }) {
 				if (path.equals("/mcp")) {
-					assertProblem(mcp(path, origin), 406, "REQUEST_NOT_SUPPORTED");
+					assertProblem(mcp(path, origin), 400, "VALIDATION_FAILED");
 				}
 				else {
 					assertProblem(mcp(path, origin), 404, "NOT_FOUND");
@@ -40,7 +41,7 @@ class OriginTests extends AuthTests {
 	@ParameterizedTest
 	@ValueSource(strings = { "https://example.com", "null", "", "https://claude.ai:8443", "https://claude.ai:443",
 			"http://claude.ai", "https://www.claude.ai", "https://claude.ai.example.com", "https://notclaude.ai",
-			"https://claude.ai/", "https://claude.ai https://example.com", "https://sammich.example.com" })
+			"https://claude.ai/", "https://chat.openai.com", "http://chatgpt.com", "https://google.com", "https://claude.ai https://example.com", "https://sammich.example.com" })
 	void otherOriginsAreForbidden(String origin) {
 		assertProblem(mcp("/mcp", origin), 403, "FORBIDDEN");
 		assertProblem(mcp("/mcp/x", origin), 403, "FORBIDDEN");

@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
@@ -90,15 +91,34 @@ class McpConfiguration {
 		if (contentType == null || !contentType.equalsTypeAndSubtype(MediaType.APPLICATION_JSON)) {
 			throw new HttpMediaTypeNotSupportedException(contentType, List.of(MediaType.APPLICATION_JSON));
 		}
-		// The protocol demands both, and the transport would answer 400.
-		if (!request.headers().accept().containsAll(List.of(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM))) {
+		if (!acceptsJson(request)) {
 			throw new HttpMediaTypeNotAcceptableException(List.of(MediaType.APPLICATION_JSON));
 		}
-		ServerResponse response = transport.handle(request);
+		// The transport insists on both types of the protocol, although it always answers with JSON.
+		// It reads the body from the original request.
+		ServerResponse response = transport.handle(ServerRequest.from(request)
+			.headers((headers) -> headers.setAccept(List.of(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM)))
+			.build());
 		if (response.statusCode().isError()) {
 			throw new ResponseStatusException(response.statusCode());
 		}
 		return response;
+	}
+
+	/** Without the header, everything is accepted. Otherwise the most specific matching entry decides. */
+	private static boolean acceptsJson(ServerRequest request) {
+		List<MediaType> accepted;
+		try {
+			accepted = request.headers().accept();
+		}
+		catch (InvalidMediaTypeException ex) {
+			return false;
+		}
+		return accepted.isEmpty() || accepted.stream()
+			.filter((type) -> type.includes(MediaType.APPLICATION_JSON))
+			.max(Comparator.comparing((type) -> type.isWildcardType() ? 0 : type.isWildcardSubtype() ? 1 : 2))
+			.filter((type) -> type.getQualityValue() > 0)
+			.isPresent();
 	}
 
 }

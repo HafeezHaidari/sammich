@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import io.modelcontextprotocol.spec.McpSchema.InitializeResult;
 import io.modelcontextprotocol.spec.McpSchema.Tool;
@@ -70,11 +71,18 @@ class ToolListTests extends McpTests {
 		}
 	}
 
+	/** See {@link InputSchema}. At least one large provider refuses or does not document every other keyword. */
+	private static final Set<String> KEYWORDS = Set.of("type", "description", "properties", "required",
+			"additionalProperties", "items", "enum", "minLength", "maxLength", "minItems");
+
 	private static void checkObject(JsonNode schema) {
+		assertThat(KEYWORDS).containsAll(schema.propertyNames());
 		assertThat(schema.path("additionalProperties").isBoolean()).isTrue();
 		assertThat(schema.path("additionalProperties").booleanValue()).isFalse();
 		assertThat(schema.path("required").isArray()).isTrue();
 		for (JsonNode property : schema.path("properties")) {
+			assertThat(KEYWORDS).containsAll(property.propertyNames());
+			assertThat(property.path("minItems").asInt(1)).isEqualTo(1);
 			assertThat(property.path("description").asString()).isNotBlank();
 			assertThat(property.path("type").asString()).isNotBlank();
 			if (property.has("properties")) {
