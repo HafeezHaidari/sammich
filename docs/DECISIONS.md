@@ -19,6 +19,14 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 ## 2026-12-30: GitHub
 
 - **Private repository `HafeezHaidari/sammich`**, approved by the user. The overseer pushes `main` and milestone tags; workers never push. Making it public remains the user's decision.
+- **The overseer pushes a task branch when CI has to check it before the merge.**
+- **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
+
+## 2026-12-30: Database
+
+- **Product search uses word similarity with threshold 0.5.** Measured in task 002: with the defaults, "Skir Natur" does not find "Skyr Natur (Example Dairy)", because the brand lowers the score.
+- **Database error details stay out of all logs.** They contain product names and meal values. Implemented with the first service task.
+- **`numeric` columns reject `NaN`**, because a single one would spoil every sum.
 
 ## 2026-12-29: Product and process
 

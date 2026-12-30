@@ -9,8 +9,8 @@ Milestone 1: scaffold, Docker Compose, CI, database schema
 | Task | State |
 |---|---|
 | 001 Backend scaffold and Docker Compose | merged |
-| 002 Database schema | handed over |
-| 003 CI and multi-arch image | not written |
+| 002 Database schema | merged |
+| 003 CI and multi-arch image | handed over |
 
 ## Next
 
@@ -52,6 +52,7 @@ Expected later:
 
 - Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
+- Constraint errors can put row data into logs. Fix with the first task of milestone 2, see "Security" in `ARCHITECTURE.md`.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.

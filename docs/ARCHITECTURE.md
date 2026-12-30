@@ -34,7 +34,9 @@ IDs are UUIDs. Timestamps are `timestamptz`. Nutrition values and amounts are `n
 | `serving_size` | numeric(8,2), null | in g or ml, > 0 |
 | `created_at`, `updated_at` | timestamptz | |
 
-Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Search uses a trigram index (`pg_trgm`) on `lower(name || ' ' || coalesce(brand, ''))`; queries must use the same expression.
+Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Search uses a trigram index (`pg_trgm`) on `lower(name || ' ' || coalesce(brand, ''))`; queries must use the same expression. They compare with word similarity (`<%`) and a threshold of 0.5, because a brand lowers the plain similarity.
+
+Names and brands are trimmed before saving, and an empty brand is stored as null.
 
 ### `meal_log`
 
@@ -74,7 +76,7 @@ A check constraint enforces that an entry is either complete with product, basis
 | `effective_from` | date | primary key |
 | `kcal`, `protein`, `carbs`, `fat` | numeric(7,1), null | > 0 when set |
 
-The targets for a day are the row with the latest `effective_from` on or before that day.
+The targets for a day are the row with the latest `effective_from` on or before that day. A row with four null values removes all targets from that day on.
 
 ### `access_token`
 
@@ -291,7 +293,10 @@ Implemented in milestone 3, before the app is reachable from the internet. Until
 - **Forwarded headers** are trusted only from configured proxies.
 - **`/mcp`** rejects requests with an unknown `Origin`.
 - **Exceptions without authentication:** static dashboard files, `POST /auth/login`, and the health check on the management port, which is never published.
-- **Logs** contain no bodies, names, values, tokens or authorization headers.
+- **Logs** contain no bodies, names, values, tokens or authorization headers. PostgreSQL adds row data to constraint errors, so:
+  - input is validated before writing
+  - the JDBC driver runs with `logServerErrorDetail=false`
+  - PostgreSQL runs with `log_error_verbosity=terse`
 
 ## Configuration
 
