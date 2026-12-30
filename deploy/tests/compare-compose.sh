@@ -6,14 +6,14 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 services() {
-	docker compose --env-file /dev/null --file "$1" --project-directory . config --no-interpolate | sed "s#$PWD/##" \
+	docker compose --env-file /dev/null --file "$1" --project-directory . config --no-interpolate | sed "s#$PWD/##; s#$PWD\$#.#" \
 		| awk '/^[a-z]/ { inside = /^services:/; next } /^  [a-z]/ { wanted = /^  (app|db):/ } inside && wanted'
 }
 
 # "<" is the root, ">" is deploy/.
 # shellcheck disable=SC2016 # The variables are part of the text.
 readonly intended='<     build:
-<       context: backend
+<       context: .
 <       dockerfile: Dockerfile
 >     image: ${SAMMICH_IMAGE:-ghcr.io/hafeezhaidari/sammich}:${SAMMICH_VERSION:?Set SAMMICH_VERSION in .env, see .env.example}
 <       - ${SAMMICH_HTTP_BIND:-127.0.0.1}:${SAMMICH_HTTP_PORT:-8080}:8080

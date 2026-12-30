@@ -27,14 +27,14 @@ esac
 
 # The commit, and the time if there are changes that are not committed.
 version=dev-$(git rev-parse --short=10 HEAD)
-[[ -z $(git status --porcelain -- backend) ]] || version+=-$(date -u +%Y%m%d%H%M%S)
+[[ -z $(git status --porcelain -- backend dashboard Dockerfile .dockerignore) ]] || version+=-$(date -u +%Y%m%d%H%M%S)
 readonly image=ghcr.io/hafeezhaidari/sammich:$version
 # Another name here, so that an image for a foreign processor never replaces one of this machine.
 readonly temporary=sammich-send-$arch:$version
 
 echo "Building $version for $arch ..."
 trap 'docker image rm "$temporary" > /dev/null 2>&1 || true' EXIT
-docker buildx build --quiet --load --platform "linux/$arch" --provenance=false --tag "$temporary" backend > /dev/null
+docker buildx build --quiet --load --platform "linux/$arch" --provenance=false --tag "$temporary" . > /dev/null
 echo "Sending it to $target ..."
 docker save "$temporary" | gzip -1 | ssh -- "$target" "gunzip | docker load --quiet \
 	&& docker tag '$temporary' '$image' && docker image rm '$temporary'" > /dev/null
