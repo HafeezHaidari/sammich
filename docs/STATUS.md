@@ -16,12 +16,14 @@ Sammich runs on the user's home device and works with Claude. Tasks 018 and 019 
 | 017 Changes without a clear answer, log limits, checks in CI | merged |
 | 018 iOS widget (milestone 5) | written, ready for a worker |
 | 019 Page for tokens in the dashboard (milestone 6) | written, ready for a worker |
+| 020 New design of the dashboard (milestone 6) | written, starts after 018 and 019 are merged |
 
 Whether a worker has started one shows in `git worktree list`.
 
 ## Next
 
 - **Tasks 018 and 019**, at the same time. Their files do not overlap.
+- **Task 020:** the new design, requested by the user. Only after both are merged.
 - **After that, not written yet:** guides for Shortcuts on iOS and HTTP Shortcuts on Android (rest of milestone 5), then history, installation and offline use of the dashboard (rest of milestone 6).
 - **User:** update the installation, copy of the backups on a second device, restart of the device. See `HANDOVER.md`.
 
@@ -85,4 +87,5 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - Android widget: minimal Kotlin app in `clients/android-widget/`, reads `GET /api/v1/summary/today` with a read-only token and opens the PWA
 - Meal templates stored on the server
+- Water and meal types, which the design in `design/aerocal/` shows. Both need the backend and MCP tools first.
 - Translations

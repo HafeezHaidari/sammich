@@ -588,6 +588,14 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Serving:** `sammich.dashboard` lists the files of the export at startup, so no other file can be reached. Files with a hash in their name are cached for a year, all others are checked before every use. Unknown paths outside of `/api/` and `/mcp` show the 404 page of the dashboard. Only these files are compressed, because answers of the API can contain a token. A new page `src/app/example/page.tsx` is served at `/example` without changes in the backend. `sammich.dashboard.location` can point to a local build; without the files, the backend works without a dashboard.
 
+**Design** follows `docs/design/aerocal/`: colours, fonts, shapes and spacing of `DESIGN.md`, components from `components/`, and the pictures in `screens/`. Where they differ from this document, this document applies.
+
+- **Only what Sammich has is shown.** Water, activity, streaks, greetings by name, profile, notifications, planned meals, meal types, "Log meal", "Meals", "Trends", e-mail, "Forgot password", "Keep me signed in" and "Create an account" are left out, without placeholders. The name is Sammich, never Lumis.
+- **Both modes** use the values for `light` and `dark` in `DESIGN.md`. Exceptions for contrast: borders of inputs and secondary buttons use `outline`, and `aqua` and `aero-mint` only colour bars and icons, never text.
+- **States that the design does not have** (over a target, old data, errors, warnings, estimates, dialogs) use its colours and components. Over a target uses `error`, always with text and an icon.
+- **Fonts, icons and pictures come from Sammich itself.** Nothing is loaded from another server. Icons are inline SVG.
+- **Navigation:** Today, Targets, Tokens. From 40 rem on in the bar at the top, below that at the bottom of the screen. It never covers content or the control with the focus.
+
 **Rules for its code**
 
 1. Only `src/lib/api.ts` sends requests. Every failure is an `ApiError` with a `kind`.

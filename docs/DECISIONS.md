@@ -52,6 +52,17 @@ Settled during task 015:
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
 
+## 2026-12-30: New design
+
+Requested by the user: the dashboard gets the design of the project "AeroCal Calorie Tracker" in Google Stitch.
+
+- **A copy is in `docs/design/aerocal/`**, because workers cannot reach the project in Stitch. The portrait of the invented user was removed. If the design changes in Stitch, the copy has to be renewed.
+- **Only the look is adopted, not the invented features.** The design shows water, activity, streaks, meal types, planned meals and accounts with e-mail. None of them exists in the data model, and accounts are out of scope for v1. Showing them without a function would be misleading. Water and meal types are candidates for after v1.
+- **No Tailwind and no icon font.** The HTML of Stitch is a reference and no source code: it loads scripts and fonts from other servers, which the Content Security Policy blocks for good reason. CSS Modules stay.
+- **Fonts are part of the repository.** Alata, Instrument Sans and Spline Sans Mono have the SIL Open Font License, which allows that.
+- **Some colours of the design are too weak** for borders and text (1.7:1 for borders of inputs, 3.7:1 and 4.1:1 for text). The dashboard uses stronger ones of the same palette there.
+- **018 and 019 are merged first.** 019 changes the same files, and the widget gets the new colours afterwards.
+
 ## 2026-12-30: Test with Claude, widget and tokens
 
 **The test with Claude (013) passed** on the real installation, also over mobile data. No problem was reported. Its log confirmed what was assumed:

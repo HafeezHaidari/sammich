@@ -1,0 +1,36 @@
+<!-- VARIANT: Text -->
+<div class="flex flex-wrap items-start gap-gutter-lg">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-80">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Full name</span>
+        <input type="text" placeholder="Maya Lin" aria-describedby="input-field-text-1-hint" class="w-full px-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
+        <span id="input-field-text-1-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Used to personalize your daily greeting.</span>
+      </label>
+    </div>
+
+<!-- VARIANT: With Icon -->
+<div class="flex flex-wrap items-start gap-gutter-lg">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-80">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Email</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant pointer-events-none flex items-center">
+            <span class="material-symbols-outlined text-title-md">mail</span>
+          </span>
+          <input type="email" placeholder="maya@lumis.app" inputmode="email" class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
+        </div>
+        <span id="input-field-icon-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Enter the email linked to your Lumis account.</span>
+      </label>
+
+      <!-- COMPONENT: input-field-password -->
+      <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs w-80">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Password</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant pointer-events-none flex items-center">
+            <span class="material-symbols-outlined text-title-md">lock</span>
+          </span>
+          <input type="password" placeholder="Enter your password" autocomplete="current-password" class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
+        </div>
+        <span id="input-field-password-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Minimum 8 characters.</span>
+      </label>
+    </div>

@@ -7,6 +7,7 @@ Snapshot of 2026-12-30 after the merge of task 017 and the test with Claude. Rea
 - **Milestones 1 to 3** are done and tagged. **4** is installed, but its last checks are open. **6** has the today screen, editing and targets. **5** starts with task 018.
 - **Last tasks:** 013 (test with Claude on the real installation, no problem reported) and 017 (changes without a clear answer, log limits, checks in CI), reviewed and merged.
 - **Next tasks:** [018](tasks/018-ios-widget.md), the iOS widget, and [019](tasks/019-dashboard-tokens.md), the page for tokens. Both handed to the user for two workers at the same time. "iOS widget" and "Tokens page" in `ARCHITECTURE.md` describe what is not built yet.
+- **Then:** [020](tasks/020-new-design.md), the new design. Hand it over only when 018 and 019 are merged, because the files overlap. "Design" in `ARCHITECTURE.md` describes what is not built yet. The source is the project "AeroCal Calorie Tracker" in Google Stitch. Its MCP server is set up on the user's Mac only for `claude` started in the home folder.
 - **After that:** see "Next" in `STATUS.md`
 - **Open branches and worktrees:** none when 018 and 019 were written. The workers create `task/018-ios-widget` and `task/019-dashboard-tokens`.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, and `pre-cleanup`, the state before the cleanup of this handover

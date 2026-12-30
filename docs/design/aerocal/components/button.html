@@ -1,0 +1,75 @@
+<!-- VARIANT: Primary -->
+<div class="flex flex-wrap items-center gap-gutter-md">
+      <div class="flex flex-col items-center gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Default</span>
+        <!-- COMPONENT: button-primary -->
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow focus-visible:ring-offset-2 active:scale-95 transition-transform duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to Lumis</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button
+          data-component-id="button-primary-disabled"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-highest text-light-on-surface-variant opacity-60 cursor-not-allowed"
+        >
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to Lumis</span>
+        </button>
+      </div>
+    </div>
+
+<!-- VARIANT: Secondary -->
+<div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-secondary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow transition-colors duration-state-change ease-state-change"
+      >
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Add 250 ml</span>
+      </button>
+    </div>
+
+<!-- VARIANT: Icon -->
+<div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Notifications"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow transition-colors duration-state-change ease-state-change"
+      >
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+      </button>
+    </div>
+
+<!-- VARIANT: With Icon -->
+<div class="flex flex-wrap items-center gap-gutter-md">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow transition-colors duration-state-change ease-state-change"
+      >
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Log meal</span>
+      </button>
+    </div>
