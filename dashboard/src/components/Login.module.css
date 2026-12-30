@@ -1,0 +1,32 @@
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  /* Below 16 px, Safari on the iPhone zooms in when the field gets the focus. */
+  font: inherit;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--over);
+}
+
+.error {
+  color: var(--over);
+}
+
+.form button {
+  margin-top: 0.5rem;
+}

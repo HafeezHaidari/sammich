@@ -1,0 +1,4 @@
+# The .gitignore in the root covers node_modules, .next and out.
+/next-env.d.ts
+/test-results/
+/playwright-report/

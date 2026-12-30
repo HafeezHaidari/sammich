@@ -1,0 +1,68 @@
+.page {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.header,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.header time,
+.footer {
+  color: var(--text-muted);
+}
+
+.columns,
+.values {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+/* In rem, so that enlarged text keeps one column for longer. */
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 0.75rem;
+  background: var(--warning-surface);
+}
+
+.message + .message {
+  margin-top: 0.75rem;
+}
+
+.retry {
+  justify-self: start;
+}
+
+.old {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 0.375rem;
+  background: var(--warning-surface);
+  color: var(--text);
+}
