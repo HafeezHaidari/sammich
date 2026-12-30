@@ -15,23 +15,44 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+
+import sammich.auth.Credential;
+import sammich.auth.TokenKind;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Base for REST tests. They send real HTTP requests to the application with a PostgreSQL
  * container. The tables are emptied before each test.
+ * <p>
+ * By default, every request counts as authenticated and allowed, without a stored token. This needs
+ * no query and also covers requests that cannot exist with real permissions, for example unknown
+ * paths. Tests of the real rules set {@link #REAL_SECURITY}.
  */
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, RestTests.AuthenticatedByDefault.class })
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "management.server.port=0")
 public abstract class RestTests {
+
+	/** Property for tests in which requests need a real credential. */
+	public static final String REAL_SECURITY = "sammich.test.real-security=true";
+
+	protected static final String OWNER_PASSWORD = TestcontainersConfiguration.OWNER_PASSWORD;
 
 	private static HttpClient client;
 
@@ -151,6 +172,23 @@ public abstract class RestTests {
 		assertThat(problem.path("status").intValue()).isEqualTo(status);
 		assertThat(response.body()).doesNotContain("Exception", "sammich.", "org.", "java.", "SQL", "insert into");
 		return problem;
+	}
+
+	/** Handles all requests before the application's own filter chain. */
+	@TestConfiguration(proxyBeanMethods = false)
+	@ConditionalOnProperty(name = "sammich.test.real-security", havingValue = "false", matchIfMissing = true)
+	static class AuthenticatedByDefault {
+
+		@Bean
+		@Order(Ordered.HIGHEST_PRECEDENCE)
+		SecurityFilterChain authenticatedByDefault(HttpSecurity http) {
+			return http.securityMatcher((RequestMatcher) (request) -> true)
+				.csrf(AbstractHttpConfigurer::disable)
+				.anonymous((anonymous) -> anonymous.principal(new Credential(null, TokenKind.SESSION)))
+				.authorizeHttpRequests((requests) -> requests.anyRequest().permitAll())
+				.build();
+		}
+
 	}
 
 }

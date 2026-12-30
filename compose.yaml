@@ -10,6 +10,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sammich
       SAMMICH_DB_PASSWORD: ${SAMMICH_DB_PASSWORD:?Set SAMMICH_DB_PASSWORD in .env, see .env.example}
+      SAMMICH_OWNER_PASSWORD: ${SAMMICH_OWNER_PASSWORD:?Set SAMMICH_OWNER_PASSWORD in .env, see .env.example}
       # Without a value Compose passes the variable on only if it is set, so the application's default applies.
       SAMMICH_TIMEZONE:
     ports:

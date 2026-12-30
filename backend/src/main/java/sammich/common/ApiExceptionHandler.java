@@ -50,12 +50,19 @@ class ApiExceptionHandler implements ErrorController {
 	ResponseEntity<ProblemDetail> handle(ApiException ex) {
 		HttpStatus status = switch (ex.getCode()) {
 			case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
+			case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+			case FORBIDDEN -> HttpStatus.FORBIDDEN;
 			case NOT_FOUND -> HttpStatus.NOT_FOUND;
 			case REQUEST_NOT_SUPPORTED -> HttpStatus.METHOD_NOT_ALLOWED;
 			case DUPLICATE_PRODUCT, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
 			case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
 		};
-		return problem(ex.getCode(), status, ex.getMessage(), ex.getProperties(), HttpHeaders.EMPTY);
+		HttpHeaders headers = new HttpHeaders();
+		if (status == HttpStatus.UNAUTHORIZED) {
+			// HTTP requires this header. Browsers do not open a login window for "Bearer".
+			headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+		}
+		return problem(ex.getCode(), status, ex.getMessage(), ex.getProperties(), headers);
 	}
 
 	/** A path variable or query parameter has the wrong type. */

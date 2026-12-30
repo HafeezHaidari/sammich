@@ -57,11 +57,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Generate database password
+      - name: Generate passwords
         run: |
-          password=$(openssl rand -hex 32)
-          echo "::add-mask::$password"
-          printf 'SAMMICH_DB_PASSWORD=%s\n' "$password" > .env
+          db_password=$(openssl rand -hex 32)
+          owner_password=$(openssl rand -hex 32)
+          echo "::add-mask::$db_password"
+          echo "::add-mask::$owner_password"
+          printf 'SAMMICH_DB_PASSWORD=%s\nSAMMICH_OWNER_PASSWORD=%s\n' "$db_password" "$owner_password" > .env
 
       - name: Start the stack
         # Shorter than the job timeout, so the logs are still printed if startup hangs.

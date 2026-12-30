@@ -63,9 +63,11 @@ public class MealService {
 	 * Stores all items or nothing. The key is claimed before the products are read, so a replay does
 	 * not depend on them, and an error afterwards releases the key again. The isolation level lets a
 	 * call that waited for another one with the same key see its result.
+	 *
+	 * @param accessTokenId ID of the credential that logs the meal
 	 */
 	@Transactional(isolation = Isolation.READ_COMMITTED)
-	public LogResult log(MealInput input) {
+	public LogResult log(MealInput input, UUID accessTokenId) {
 		// PostgreSQL stores microseconds and would round up, possibly into the next day.
 		Instant now = this.clock.instant().truncatedTo(ChronoUnit.MICROS);
 		List<InvalidField> errors = new ArrayList<>();
@@ -74,7 +76,7 @@ public class MealService {
 
 		UUID id = UUID.randomUUID();
 		String hash = RequestHash.of(input.items(), requestedTime);
-		if (!this.logs.insertLog(id, input.idempotencyKey(), hash, now)) {
+		if (!this.logs.insertLog(id, input.idempotencyKey(), hash, accessTokenId, now)) {
 			return replay(this.logs.findByKey(input.idempotencyKey()), hash, requestedTime);
 		}
 
@@ -87,6 +89,12 @@ public class MealService {
 		}
 		UUID duplicate = this.logs.findDuplicate(id, hash, now.minus(DUPLICATE_WINDOW)).orElse(null);
 		return new LogResult.Logged(id, false, duplicate, this.entries.findEntriesOfMeal(id), this.days.summary(day));
+	}
+
+	/** Logs without a credential. Not public, so that REST and MCP cannot forget theirs. */
+	@Transactional(isolation = Isolation.READ_COMMITTED)
+	LogResult log(MealInput input) {
+		return log(input, null);
 	}
 
 	private LogResult replay(StoredLog original, String hash, Instant requestedTime) {

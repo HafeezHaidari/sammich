@@ -8,11 +8,13 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
+import sammich.auth.Credential;
 import sammich.common.ApiException;
 import sammich.common.ErrorCode;
 import sammich.common.InvalidField;
@@ -32,8 +34,8 @@ class MealController {
 	}
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-	ResponseEntity<LogResult.Logged> log(InputStream body) {
-		return switch (this.meals.log(readInput(body))) {
+	ResponseEntity<LogResult.Logged> log(InputStream body, @AuthenticationPrincipal Credential credential) {
+		return switch (this.meals.log(readInput(body), credential.id())) {
 			case LogResult.Logged logged ->
 				ResponseEntity.status(logged.replayed() ? HttpStatus.OK : HttpStatus.CREATED).body(logged);
 			case LogResult.KeyConflict conflict -> throw new ApiException(ErrorCode.IDEMPOTENCY_CONFLICT,
