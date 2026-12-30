@@ -18,7 +18,6 @@ import sammich.auth.Credential;
 import sammich.common.ApiException;
 import sammich.common.ErrorCode;
 import sammich.common.ExceptionDescription;
-import sammich.common.JsonFields;
 import sammich.common.NotFoundException;
 import sammich.common.ValidationException;
 
