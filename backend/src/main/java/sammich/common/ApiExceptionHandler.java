@@ -52,7 +52,7 @@ class ApiExceptionHandler implements ErrorController {
 			case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
 			case NOT_FOUND -> HttpStatus.NOT_FOUND;
 			case REQUEST_NOT_SUPPORTED -> HttpStatus.METHOD_NOT_ALLOWED;
-			case DUPLICATE_PRODUCT -> HttpStatus.CONFLICT;
+			case DUPLICATE_PRODUCT, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
 			case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
 		};
 		return problem(ex.getCode(), status, ex.getMessage(), ex.getProperties(), HttpHeaders.EMPTY);

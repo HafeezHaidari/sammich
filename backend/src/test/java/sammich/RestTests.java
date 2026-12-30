@@ -123,6 +123,16 @@ public abstract class RestTests {
 				kcal, protein, carbs, fat);
 	}
 
+	/** Creates a product through REST and returns its ID. Null for the serving size means unknown. */
+	protected UUID createProduct(String name, String basis, String kcal, String protein, String carbs, String fat,
+			String servingSize) {
+		HttpResponse<String> response = post("/api/v1/products", """
+				{"name": "%s", "brand": "Example Dairy", "basis": "%s", "kcal": %s, "protein": %s, "carbs": %s, \
+				"fat": %s, "servingSize": %s}""".formatted(name, basis, kcal, protein, carbs, fat, servingSize));
+		assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+		return UUID.fromString(json(response).path("product").path("id").asString());
+	}
+
 	/** Checks status, content type and code of an error, and returns its body. */
 	protected JsonNode assertProblem(HttpResponse<String> response, int status, String code) {
 		assertThat(response.statusCode()).as(response.body()).isEqualTo(status);

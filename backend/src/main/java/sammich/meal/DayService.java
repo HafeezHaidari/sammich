@@ -20,7 +20,8 @@ import sammich.meal.DayQueries.DayTotals;
 @Service
 public class DayService {
 
-	private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
+	/** The first day that can be read, so nothing may be logged before it. */
+	static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
 
 	private static final LocalDate MAX_DATE = LocalDate.of(2099, 12, 31);
 
