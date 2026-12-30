@@ -1,0 +1,85 @@
+{
+  "Alert": {
+    "page": "https://scriptable.app/docs/reference/alert/",
+    "new": true,
+    "methods": ["addAction", "addCancelAction", "addDestructiveAction", "addSecureTextField", "addTextField", "present", "presentAlert", "presentSheet", "textFieldValue"],
+    "properties": ["message", "title"]
+  },
+  "Color": {
+    "page": "https://scriptable.app/docs/reference/color/",
+    "new": true,
+    "static": ["black", "blue", "brown", "clear", "cyan", "darkGray", "dynamic", "gray", "green", "lightGray", "magenta", "orange", "purple", "red", "white", "yellow"],
+    "readOnly": ["alpha", "blue", "green", "hex", "red"]
+  },
+  "config": {
+    "page": "https://scriptable.app/docs/reference/config/",
+    "static": ["runsFromHomeScreen", "runsInAccessoryWidget", "runsInActionExtension", "runsInApp", "runsInNotification", "runsInWidget", "runsWithSiri", "widgetFamily"]
+  },
+  "console": {
+    "page": "https://scriptable.app/docs/reference/console/",
+    "static": ["error", "log", "logError", "warn"]
+  },
+  "Device": {
+    "page": "https://scriptable.app/docs/reference/device/",
+    "static": ["batteryLevel", "isCharging", "isDischarging", "isFaceDown", "isFaceUp", "isFullyCharged", "isInLandscapeLeft", "isInLandscapeRight", "isInPortrait", "isInPortraitUpsideDown", "isPad", "isPhone", "isUsingDarkAppearance", "language", "locale", "model", "name", "preferredLanguages", "screenBrightness", "screenResolution", "screenScale", "screenSize", "setScreenBrightness", "systemName", "systemVersion", "volume"]
+  },
+  "FileManager": {
+    "page": "https://scriptable.app/docs/reference/filemanager/",
+    "static": ["iCloud", "local"],
+    "methods": ["addTag", "allExtendedAttributes", "allFileBookmarks", "allTags", "bookmarkedPath", "bookmarkExists", "cacheDirectory", "copy", "createDirectory", "creationDate", "documentsDirectory", "downloadFileFromiCloud", "fileExists", "fileExtension", "fileName", "fileSize", "getUTI", "isDirectory", "isFileDownloaded", "isFileStoredIniCloud", "joinPath", "libraryDirectory", "listContents", "modificationDate", "move", "read", "readExtendedAttribute", "readImage", "readString", "remove", "removeExtendedAttribute", "removeTag", "temporaryDirectory", "write", "writeExtendedAttribute", "writeImage", "writeString"]
+  },
+  "Font": {
+    "page": "https://scriptable.app/docs/reference/font/",
+    "new": true,
+    "static": ["blackMonospacedSystemFont", "blackRoundedSystemFont", "blackSystemFont", "body", "boldMonospacedSystemFont", "boldRoundedSystemFont", "boldSystemFont", "callout", "caption1", "caption2", "footnote", "headline", "heavyMonospacedSystemFont", "heavyRoundedSystemFont", "heavySystemFont", "italicSystemFont", "largeTitle", "lightMonospacedSystemFont", "lightRoundedSystemFont", "lightSystemFont", "mediumMonospacedSystemFont", "mediumRoundedSystemFont", "mediumSystemFont", "regularMonospacedSystemFont", "regularRoundedSystemFont", "regularSystemFont", "semiboldMonospacedSystemFont", "semiboldRoundedSystemFont", "semiboldSystemFont", "subheadline", "systemFont", "thinMonospacedSystemFont", "thinRoundedSystemFont", "thinSystemFont", "title1", "title2", "title3", "ultraLightMonospacedSystemFont", "ultraLightRoundedSystemFont", "ultraLightSystemFont"]
+  },
+  "Keychain": {
+    "page": "https://scriptable.app/docs/reference/keychain/",
+    "static": ["contains", "get", "remove", "set"]
+  },
+  "ListWidget": {
+    "page": "https://scriptable.app/docs/reference/listwidget/",
+    "new": true,
+    "methods": ["addDate", "addImage", "addSpacer", "addStack", "addProgress", "addButton", "addRefreshButton", "addToggle", "addText", "presentAccessoryCircular", "presentAccessoryInline", "presentAccessoryRectangular", "presentExtraLarge", "presentExtraLargePortrait", "presentLarge", "presentMedium", "presentSmall", "setPadding", "useDefaultPadding"],
+    "properties": ["addAccessoryWidgetBackground", "backgroundColor", "backgroundGradient", "backgroundImage", "backgroundStyle", "refreshAfterDate", "spacing", "url"]
+  },
+  "Request": {
+    "page": "https://scriptable.app/docs/reference/request/",
+    "new": true,
+    "methods": ["addFileDataToMultipart", "addFileToMultipart", "addImageToMultipart", "addParameterToMultipart", "load", "loadImage", "loadJSON", "loadString"],
+    "properties": ["allowInsecureRequest", "body", "headers", "method", "onRedirect", "timeoutInterval", "url"],
+    "readOnly": ["response"]
+  },
+  "Script": {
+    "page": "https://scriptable.app/docs/reference/script/",
+    "static": ["complete", "name", "setShortcutOutput", "setWidget"]
+  },
+  "Size": {
+    "page": "https://scriptable.app/docs/reference/size/",
+    "new": true,
+    "properties": ["height", "width"]
+  },
+  "UUID": {
+    "page": "https://scriptable.app/docs/reference/uuid/",
+    "static": ["string"]
+  },
+  "WidgetSpacer": {
+    "page": "https://scriptable.app/docs/reference/widgetspacer/",
+    "properties": ["length"]
+  },
+  "WidgetStack": {
+    "page": "https://scriptable.app/docs/reference/widgetstack/",
+    "methods": ["addDate", "addImage", "addSpacer", "addStack", "addProgress", "addButton", "addRefreshButton", "addToggle", "setAction", "addText", "bottomAlignContent", "centerAlignContent", "layoutHorizontally", "layoutVertically", "setPadding", "topAlignContent", "useDefaultPadding"],
+    "properties": ["backgroundColor", "backgroundGradient", "backgroundImage", "borderColor", "borderWidth", "cornerRadius", "size", "spacing", "url"]
+  },
+  "WidgetText": {
+    "page": "https://scriptable.app/docs/reference/widgettext/",
+    "methods": ["centerAlignText", "leftAlignText", "rightAlignText"],
+    "properties": ["font", "lineLimit", "minimumScaleFactor", "shadowColor", "shadowOffset", "shadowRadius", "text", "textColor", "textOpacity", "url"]
+  },
+  "TextField": {
+    "page": "https://scriptable.app/docs/reference/textfield/",
+    "methods": ["centerAlignText", "leftAlignText", "rightAlignText", "setDecimalPadKeyboard", "setDefaultKeyboard", "setEmailAddressKeyboard", "setNumberPadKeyboard", "setNumbersAndPunctuationKeyboard", "setPhonePadKeyboard", "setTwitterKeyboard", "setURLKeyboard", "setWebSearchKeyboard"],
+    "properties": ["font", "isSecure", "placeholder", "text", "textColor"]
+  }
+}
