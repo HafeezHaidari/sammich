@@ -59,13 +59,21 @@ final class Permissions {
 	/** Tells whether the request needs no credential: logging in, and reading static files. */
 	static boolean isOpen(HttpServletRequest request) {
 		if (PROTECTED.matches(request)) {
-			return method(request).equals(POST) && LOGIN.matches(request);
+			return isLogin(request);
 		}
 		return method(request).equals(GET);
 	}
 
+	static boolean isLogin(HttpServletRequest request) {
+		return method(request).equals(POST) && LOGIN.matches(request);
+	}
+
+	static boolean isMcp(HttpServletRequest request) {
+		return MCP.matches(request);
+	}
+
 	static boolean isAllowed(TokenKind kind, HttpServletRequest request) {
-		if (MCP.matches(request)) {
+		if (isMcp(request)) {
 			return kind == CLAUDE;
 		}
 		return RULES.stream()

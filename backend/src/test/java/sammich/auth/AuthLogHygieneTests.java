@@ -85,6 +85,36 @@ class AuthLogHygieneTests extends AuthTests {
 					hashOf(widget));
 	}
 
+	/** Only the address of the blocked client is logged, once. */
+	@Test
+	void rejectedRequestsLeaveNothingButAddressInLog(CapturedOutput output) {
+		String claude = credential(TokenKind.CLAUDE);
+		String widget = credential(TokenKind.WIDGET);
+		String large = "{\"password\": \"" + PASSWORD + " ".repeat(70_000) + "\"}";
+
+		assertProblem(post(LOGIN, large), 413, "REQUEST_TOO_LARGE");
+		assertProblem(send(withJson(bearer("/mcp", claude), "POST", large)), 413, "REQUEST_TOO_LARGE");
+		assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", "https://" + LABEL + ".example.com"), "POST",
+				large)), 403, "FORBIDDEN");
+		for (int i = 0; i < 5; i++) {
+			assertUnauthorized(post(LOGIN, "{\"password\": \"" + PASSWORD + "\"}"));
+			assertUnauthorized(send(bearer(TODAY + "?" + LABEL, TOKEN).GET()));
+		}
+		for (int i = 0; i < 3; i++) {
+			assertRateLimited(post(LOGIN, "{\"password\": \"" + PASSWORD + "\"}"), 900);
+			assertRateLimited(send(bearer(TODAY + "?" + LABEL, TOKEN).GET()), 900);
+			assertRateLimited(send(session(TODAY, TOKEN).GET()), 900);
+		}
+
+		assertThat(output.getAll().lines().filter((line) -> line.contains("Blocked "))).singleElement()
+			.asString()
+			.matches(".*Blocked (127\\.0\\.0\\.1|0:0:0:0:0:0:0:0/64) after too many failed attempts");
+		assertThat(output.getAll()).doesNotContainIgnoringCase(PASSWORD)
+			.doesNotContainIgnoringCase(LABEL)
+			.doesNotContainIgnoringCase(TOKEN)
+			.doesNotContain("sammich_", LOGIN, TODAY, "/mcp", hashOf(claude), hashOf(widget));
+	}
+
 	/** A failed write of the last use is reported, but without details. */
 	@Test
 	void failedWriteOfLastUseIsLoggedWithoutDetails(CapturedOutput output) {

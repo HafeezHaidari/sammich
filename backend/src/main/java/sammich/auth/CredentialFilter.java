@@ -15,6 +15,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import sammich.common.RateLimitedException;
+
 /**
  * Makes the valid credential of a request its principal. Without one the request continues, and the
  * permissions decide. Not a bean, because Spring Boot would also register it outside of the
@@ -24,27 +26,35 @@ class CredentialFilter extends OncePerRequestFilter {
 
 	private final RequestCredentials credentials;
 
+	private final RateLimiter rateLimiter;
+
+	private final ClientAddress clientAddress;
+
 	private final SecurityErrors errors;
 
-	CredentialFilter(RequestCredentials credentials, SecurityErrors errors) {
+	CredentialFilter(RequestCredentials credentials, RateLimiter rateLimiter, ClientAddress clientAddress,
+			SecurityErrors errors) {
 		this.credentials = credentials;
+		this.rateLimiter = rateLimiter;
+		this.clientAddress = clientAddress;
 		this.errors = errors;
-	}
-
-	/** Static files and logging in work with an invalid credential, and need no database query. */
-	@Override
-	protected boolean shouldNotFilter(HttpServletRequest request) {
-		return Permissions.isOpen(request);
 	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
-		Optional<Credential> credential;
+		Optional<Credential> credential = Optional.empty();
 		try {
-			credential = this.credentials.find(request);
+			if (Permissions.isLogin(request)) {
+				// Before the body is read, so that a blocked address causes no work.
+				this.rateLimiter.throwIfBlocked(this.clientAddress.of(request));
+			}
+			// Static files and logging in work with an invalid credential, and need no database query.
+			if (!Permissions.isOpen(request)) {
+				credential = this.credentials.find(request);
+			}
 		}
-		catch (DataAccessException ex) {
+		catch (DataAccessException | RateLimitedException ex) {
 			this.errors.send(request, response, ex);
 			return;
 		}

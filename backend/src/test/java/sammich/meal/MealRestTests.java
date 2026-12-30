@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.util.Collections;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import sammich.RestTests;
 import sammich.TestClock;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 @Import(TestClock.Configuration.class)
 class MealRestTests extends RestTests {
@@ -117,6 +119,21 @@ class MealRestTests extends RestTests {
 		JsonNode meal = logged(KEY, item(createSkyr(), servings, "SERVING"));
 
 		assertThat(storedEntry(entryId(meal, 0))).startsWith(amount + " G |").contains("| " + kcal + " ");
+	}
+
+	@Test
+	void limitsServingsTo20Decimals() {
+		UUID skyr = createSkyr();
+
+		JsonNode meal = logged(KEY, item(skyr, "0.33333333333333333333", "SERVING"));
+
+		assertThat(storedEntry(entryId(meal, 0))).startsWith("50.00 G |").contains("| 31.50 ");
+		assertInvalid(log("example-key-2", item(skyr, "0.333333333333333333333", "SERVING")), "items[0].amount");
+		assertTimeout(Duration.ofSeconds(2), () -> {
+			for (String amount : List.of("1e1000000000", "1e-1000000000")) {
+				assertInvalid(log("example-key-2", item(skyr, amount, "SERVING")), "items[0].amount");
+			}
+		});
 	}
 
 	@Test

@@ -2,8 +2,8 @@
 
 Sammich is an open-source, self-hosted nutrition tracker for one user.
 
-> **Early development.** There is nothing useful to run yet, and there is no authentication.
-> Do not expose Sammich to the internet.
+> **In development.** Sammich has authentication, but there is no release yet.
+> Do not expose it to the internet permanently before the first release.
 
 ## Start
 
@@ -35,6 +35,14 @@ You need JDK 25 and a running Docker. In `backend/`:
 
 - `./mvnw verify` builds the project and runs all tests.
 - `./mvnw spring-boot:test-run` starts the app with a throwaway database.
+
+The owner password of `spring-boot:test-run` is random and not shown. To log in, set your own with at least 12 characters in the same terminal first:
+
+```bash
+read -rs SAMMICH_OWNER_PASSWORD && export SAMMICH_OWNER_PASSWORD
+```
+
+The command waits for the password without showing it. Do not use the password of a real installation.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 

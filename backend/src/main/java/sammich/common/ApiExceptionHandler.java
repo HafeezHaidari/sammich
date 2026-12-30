@@ -55,12 +55,17 @@ class ApiExceptionHandler implements ErrorController {
 			case NOT_FOUND -> HttpStatus.NOT_FOUND;
 			case REQUEST_NOT_SUPPORTED -> HttpStatus.METHOD_NOT_ALLOWED;
 			case DUPLICATE_PRODUCT, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
+			case REQUEST_TOO_LARGE -> HttpStatus.CONTENT_TOO_LARGE;
+			case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
 			case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
 		};
 		HttpHeaders headers = new HttpHeaders();
 		if (status == HttpStatus.UNAUTHORIZED) {
 			// HTTP requires this header. Browsers do not open a login window for "Bearer".
 			headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+		}
+		if (ex instanceof RateLimitedException rateLimited) {
+			headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(rateLimited.getRetryAfterSeconds()));
 		}
 		return problem(ex.getCode(), status, ex.getMessage(), ex.getProperties(), headers);
 	}
@@ -108,6 +113,7 @@ class ApiExceptionHandler implements ErrorController {
 					Map.of(), headers);
 			case 406 -> problem(ErrorCode.REQUEST_NOT_SUPPORTED, status, "Responses are only available as JSON.",
 					Map.of(), headers);
+			case 413 -> problem(ErrorCode.REQUEST_TOO_LARGE, status, "The request is too large.", Map.of(), headers);
 			case 415 -> problem(ErrorCode.REQUEST_NOT_SUPPORTED, status, "The request body must be sent as JSON.",
 					Map.of(), headers);
 			default -> status.is4xxClientError()

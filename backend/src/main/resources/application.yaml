@@ -28,6 +28,8 @@ spring:
 server:
   port: 8080
   shutdown: graceful
+  # Without this, Spring Boot trusts forwarded headers on some platforms. Only ClientAddress may read one.
+  forward-headers-strategy: none
 
 # The management port must never be published.
 management:

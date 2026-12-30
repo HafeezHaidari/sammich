@@ -14,10 +14,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.firewall.RequestRejectedHandler;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
+
+import sammich.common.RateLimitedException;
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication
@@ -25,7 +28,8 @@ class SecurityConfiguration {
 
 	/** Applies to every request, also on the management port. */
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, RequestCredentials credentials, SecurityErrors errors) {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, RequestCredentials credentials, RateLimiter rateLimiter,
+			ClientAddress clientAddress, AllowedOrigins origins, SecurityErrors errors) {
 		return http.sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			// CredentialFilter protects requests with a cookie instead.
 			.csrf(AbstractHttpConfigurer::disable)
@@ -33,7 +37,11 @@ class SecurityConfiguration {
 			.httpBasic(AbstractHttpConfigurer::disable)
 			.logout(AbstractHttpConfigurer::disable)
 			.requestCache(AbstractHttpConfigurer::disable)
-			.addFilterBefore(new CredentialFilter(credentials, errors), AnonymousAuthenticationFilter.class)
+			.addFilterBefore(new CredentialFilter(credentials, rateLimiter, clientAddress, errors),
+					AnonymousAuthenticationFilter.class)
+			// These run only for allowed requests, in this order.
+			.addFilterAfter(new OriginFilter(origins, errors), AuthorizationFilter.class)
+			.addFilterAfter(new BodySizeFilter(errors), OriginFilter.class)
 			.authorizeHttpRequests((requests) -> requests
 				// Only the server starts these, for a request that was already checked.
 				.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC)
@@ -69,8 +77,8 @@ class SecurityConfiguration {
 					errors.unauthorized(request, response);
 				}
 			}
-			catch (DataAccessException databaseError) {
-				errors.send(request, response, databaseError);
+			catch (DataAccessException | RateLimitedException findError) {
+				errors.send(request, response, findError);
 			}
 		};
 	}
