@@ -24,11 +24,10 @@ None at the moment.
 
 ## 2026-12-30: Hosting
 
-- **A device in the user's home, reachable through Tailscale Funnel.** Decided by the user. It costs nothing per month, needs no open port at the router, and the connection is decrypted only on the device itself.
-- **The user's own domain is not used.** Funnel supports only names below `ts.net`. The address is entered once per client, so its name matters little. If a nicer address is wanted later, only `SAMMICH_PUBLIC_URL`, the proxy settings and the addresses in the clients change.
+- **A device at home, reachable through Tailscale Funnel.** Decided by the user for the own installation. It costs nothing per month, needs no open port at the router, and the connection is decrypted only on the device itself.
+- **An own domain is not needed.** Funnel supports only names below `ts.net`. The address is entered once per client, so its name matters little. If a nicer address is wanted later, only `SAMMICH_PUBLIC_URL`, the proxy settings and the addresses in the clients change.
 - **Funnel is officially a beta.** Clients depend only on an HTTPS address, so another tunnel or proxy can replace it.
-- **The device is called "Box 4" by the user.** Named only in the handover request of 2026-12-30. System, processor and memory are not known, and the setup does not need them. Nothing in the repository may depend on it.
-- **The test with Claude runs on the home device, not on the Mac.** On 2026-12-30, Cloudflare handed out temporary addresses without publishing them in DNS, not even for its own test page. On macOS, Funnel needs the command-line variant of Tailscale. The test on the device also covers a part of milestone 4.
+- **The test with Claude runs on the permanent installation, not on a computer for development.** On 2026-12-30, Cloudflare handed out temporary addresses without publishing them in DNS, not even for its own test page. On macOS, Funnel needs the command-line variant of Tailscale. The test on the device also covers a part of milestone 4.
 
 ## 2026-12-30: Deployment
 
@@ -51,6 +50,22 @@ Settled during task 015:
 
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
+
+## 2026-12-30: Second handover
+
+- **Details of the user's installation are only in `local/INSTANCE.md`,** which Git ignores. Requested by the user. They were removed from this file and others, which is why some entries here are shorter than they were. The history was not rewritten; the local file lists the old places.
+- **Activity data is planned for after v1, together with `log_weight`.** Requested by the user. The phone pushes the totals of a day with a write-only token, a repeated sync replaces them, and activity never changes targets or what remains. So `log_weight` and the comparison of the weight trend with the intake move from milestone 7 to after v1.
+- **020 was merged, 021 was not.** The contract allowed an app 5 redirect addresses. Google names 6 for Gemini on [its page](https://developers.google.com/connected-apps/mcp/oauth), so criterion 4 failed. The mistake was in the contract, not in the work. The migration of 021 contains this limit and could not be edited after a merge.
+- **An app can register up to 10 addresses,** and **the oldest waiting app makes room** when 100 are waiting. Refusing new ones let a stranger block all new connections for a day with 100 registrations from 10 addresses.
+- **The tag of this cleanup is `pre-cleanup-2`,** because `pre-cleanup` is the state before the first one. A tag that was pushed is not moved.
+
+## 2026-12-30: Third handover
+
+- **The correction of 021 is a task of its own, 022,** on the same branch and in the same worktree, because the migration must be right before the merge.
+- **If all 100 waiting apps are in use, the 503 says 10 minutes instead of a day.** By then, their requests have ended, so space is free again.
+- **An app that is removed while it asks counts as unknown.** Replacing waiting apps makes this possible at any time. Before, it could only happen at the end of their day.
+- **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
+- **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
 
 ## 2026-12-30: Any AI model
 
@@ -91,7 +106,7 @@ Settled for tasks 018 and 019:
 - **The widget stops after the first 401 or 403.** Otherwise a revoked token would block the login at home, because all devices there share one address.
 - **The widget always shows the time of its data.** iOS can leave it unchanged for hours, so "new" cannot be promised.
 - **The dashboard gets a page for tokens before the history.** The widget and Shortcuts need a token on the phone, and copying it from the page there is easier and safer than sending it from the server.
-- **In an unprivileged LXC container, Compose must not use `devices:`.** The user's installation runs in one. Bind mounts with `volumes:` work.
+- **In an unprivileged LXC container, Compose must not use `devices:`.** Docker cannot create device nodes there. Bind mounts with `volumes:` work.
 
 ## 2026-12-30: Review of task 016
 

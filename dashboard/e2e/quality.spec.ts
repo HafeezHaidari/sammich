@@ -1,8 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
 import https from "node:https";
+import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { checkAccessibility } from "./accessibility";
-import { acceptCopying, addDays, expect, FULL_DAY, loseAnswer, openEntry, openTargets, openToday, openTokens, TARGETS, test } from "./fixtures";
+import { acceptCopying, addDays, expect, FULL_DAY, loseAnswer, openEntry, openTargets, openToday, openTokens, tabKey, TARGETS, test } from "./fixtures";
 import { ownerPassword } from "./stack";
 import { STATES } from "./states";
 
@@ -12,10 +13,6 @@ for (const { name, show } of STATES) {
     await checkAccessibility(page);
   });
 }
-
-/** Like Safari, WebKit on macOS reaches buttons only with this combination. */
-const tabKey = (browserName: string) =>
-  browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 
 /** Presses Tab until the control has the focus, because the parts of a date field differ between browsers. */
 async function tabTo(page: Page, key: string, control: Locator): Promise<void> {
@@ -40,18 +37,25 @@ test("everything works with the keyboard", async ({ page, api, browserName }) =>
   await expect(page.getByLabel("Owner password")).toBeFocused();
   await page.keyboard.type(ownerPassword());
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   // The controls below the day do not exist before.
   await expect(page.getByText("As of")).toBeVisible();
 
-  for (const name of ["Today", "Targets", "Tokens"]) {
+  // The bar with the links comes before the heading.
+  const logout = page.getByRole("button", { name: "Log out" });
+  await page.keyboard.press(`Shift+${tab}`);
+  await expect(logout).toBeFocused();
+  expect(await logout.evaluate((button) => getComputedStyle(button).outlineStyle)).toBe("solid");
+  for (const name of ["Tokens", "Targets", "Today"]) {
+    await page.keyboard.press(`Shift+${tab}`);
+    await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+  }
+  for (const name of ["Targets", "Tokens"]) {
     await page.keyboard.press(tab);
     await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
   }
   await page.keyboard.press(tab);
-  const logout = page.getByRole("button", { name: "Log out" });
   await expect(logout).toBeFocused();
-  expect(await logout.evaluate((button) => getComputedStyle(button).outlineStyle)).toBe("solid");
   await page.keyboard.press(tab);
   await expect(page.getByRole("link", { name: "Set targets" })).toBeFocused();
   await page.keyboard.press(tab);
@@ -113,7 +117,7 @@ test("editing and deleting work with the keyboard", async ({ page, api, browserN
   await tabTo(page, tab, dialog.getByRole("button", { name: "Yes, delete" }));
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   await expect(page.getByRole("listitem")).toHaveCount(1);
   expect((await api.today()).entries).toMatchObject([{ name: "Banana" }]);
 });
@@ -243,7 +247,12 @@ test("no violation of the policy, error in the console or request to another ori
       problems.push(`${message.type()} ${message.text()}`);
     }
   });
-  page.on("request", (request) => origins.add(new URL(request.url()).origin));
+  const loaded = new Set<string>();
+  page.on("request", (request) => {
+    origins.add(new URL(request.url()).origin);
+    // Without the hash that Next.js puts into the name.
+    loaded.add(path.basename(new URL(request.url()).pathname).replace(/\..*(?=\.)/, ""));
+  });
 
   await api.setTargets(TARGETS);
   await api.log(...FULL_DAY);
@@ -293,6 +302,9 @@ test("no violation of the policy, error in the console or request to another ori
 
   expect(problems).toEqual([]);
   expect([...origins]).toEqual([baseURL]);
+  for (const file of ["alata_latin.woff2", "instrument_sans_latin.woff2", "spline_sans_mono_latin.woff2", "layers.webp"]) {
+    expect([...loaded]).toContain(file);
+  }
 
   // Proves that the checks above would notice a violation.
   await page.evaluate(() => {

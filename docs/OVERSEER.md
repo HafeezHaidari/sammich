@@ -1,8 +1,8 @@
 # Overseer brief
 
-The complete brief of the user in one version. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment and handover. Where they differ, the newest one is written here.
+The complete brief of the user in one version, last consolidated on 2026-12-30. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment, any AI model, new design, activity data and handover. Where they differ, the newest one is written here.
 
-**Start:** read this file, then `HANDOVER.md`, `STATUS.md`, `../CLAUDE.md`, `ARCHITECTURE.md` and `DECISIONS.md`. `INDEX.md` lists everything else.
+**Start:** read this file, then `HANDOVER.md`, `STATUS.md`, `../CLAUDE.md`, `ARCHITECTURE.md` and `DECISIONS.md`. `INDEX.md` lists everything else. On the user's computer, also read `local/INSTANCE.md`, see "Setup neutrality".
 
 ## Role
 
@@ -12,14 +12,14 @@ The user only passes prompts to workers and reports when they are done. Do not a
 
 ## Product
 
-- Claude is the main input, connected through a remote MCP server (custom connector). **Any other AI model must work as well** (added by the user on 2026-12-30).
+- Claude is the main input, connected through a remote MCP server (custom connector). **The project must be compatible with any AI model.**
 - Flow: photo of a label or text in Claude → Claude extracts the values → MCP tool call → the backend calculates and stores → widget and dashboard display.
 - iOS Shortcuts and Android HTTP Shortcuts call the REST API directly for repeated meals. No AI is involved.
 - Viewing the day must be as quick as logging: the iOS widget for a glance, the installable PWA for details.
 - One user per installation.
-- It must work on any self-hosted setup, not only on the user's own device.
+- It must work on any self-hosted setup, not only on the user's own device, see "Setup neutrality".
 
-**Out of scope for v1:** estimating meals from photos, AI diet plans, user accounts, native apps, social features. Reject scope creep, also from the user, and explain why.
+**Out of scope for v1:** estimating meals from photos, AI diet plans, user accounts, native apps, social features, and activity data with `log_weight`, which come after v1. Reject scope creep, also from the user, and explain why.
 
 ## Fixed decisions
 
@@ -47,7 +47,7 @@ Check current stable versions and the limits of MCP, connectors, Scriptable and 
 
 The contracts are in `ARCHITECTURE.md`. The brief demands:
 
-- MCP tools in v1: `save_product`, `search_products`, `log_meal`, `get_day`, `update_entry`, `delete_entry`, `set_targets`, `get_targets`, `suggest_targets`. Later: `lookup_barcode` (Open Food Facts), `log_weight`.
+- MCP tools in v1: `save_product`, `search_products`, `log_meal`, `get_day`, `update_entry`, `delete_entry`, `set_targets`, `get_targets`, `suggest_targets`. Later: `lookup_barcode` (Open Food Facts). After v1: `log_weight`.
 - `GET /api/v1/summary/today` is enough for the widget with one request.
 - `log_meal`, `update_entry` and `delete_entry` return the updated summary of the day.
 - Values per 100 g or 100 ml, `BigDecimal` and never `double`
@@ -68,8 +68,16 @@ The contracts are in `ARCHITECTURE.md`. The brief demands:
 - The backend calculates, never the LLM. Extreme rates and unsafe energy levels are rejected with a clear message. Limits and their sources are documented.
 - Without targets, the summary has the consumed values and a "no targets set" state. Logging always works.
 - Tests cover changes in the middle of a week, days before the first target, and rejected inputs.
-- **Still open:** a simple form in the dashboard to view and change targets without Claude (milestone 6).
-- **Still open:** together with `log_weight`, compare the weight trend with the logged intake and suggest an adjusted target (milestone 7). Never change targets automatically.
+- The dashboard has a simple form to view and change targets without an AI app.
+- **After v1:** together with `log_weight`, compare the weight trend with the logged intake and suggest an adjusted target. Never change targets automatically.
+
+## Activity data (after v1)
+
+Built together with `log_weight`:
+
+- The phone pushes steps and active kcal through a REST endpoint with a **write-only** token: an iOS Shortcut on the iPhone, an existing Health Connect app on Android. **No native app.**
+- Repeated syncs **replace** the totals of a day and never add up.
+- **Activity is context only.** It never changes targets or remaining calories.
 
 ## Dashboard and widget
 
@@ -78,12 +86,14 @@ The contracts are in `ARCHITECTURE.md`. The brief demands:
 - The widget keeps the last response. Offline, it shows that with its time, never as current.
 - Clear states for missing targets, an invalid token and an unreachable server
 - Do not promise live updates of the widget. iOS decides when it refreshes.
+- The dashboard has the design in `design/aerocal/`, which the user made in Google Stitch. Only its look is adopted, no features that Sammich does not have. The logo is up to the overseer.
 
-## Hosting
+## Setup neutrality
 
-- **Decided by the user:** a device at home, which the user calls "Box 4", reachable through Tailscale Funnel. The user has an own domain, but Funnel does not support it.
-- **The setup stays universal.** Nothing in the repository depends on that device. Everything specific to an installation is in its `.env`.
-- Whoever hosts it needs 24/7 operation, public HTTPS on port 443, and an address that Claude's servers can reach.
+- **The setup is universal.** Nothing in the repository depends on one device, distribution, hosting company, domain or tunnel. Everything specific to an installation is in its `.env`.
+- Whoever hosts it needs 24/7 operation, public HTTPS on port 443, and an address that the servers of the AI app can reach. Tailscale Funnel is recommended, not required.
+- **The user's own installation** is described only in `local/INSTANCE.md`: device, domain, tunnel, state. `local/` is ignored by Git, and its content never goes into tracked files, tasks, reports or commit messages. Worktrees do not have it.
+- **The user's installation is in use, with real data.** Never touch it, its tunnel, database, volumes, tokens or backups. The user updates it. Tests use a throwaway stack.
 
 ## Security
 
@@ -102,9 +112,9 @@ Decide alone, with official documentation, this brief and the simplest option th
 
 - spending money
 - creating accounts, or entering credentials and secrets
-- making the app reachable from the internet, or making the repository public
+- making the app reachable from the internet, or making the repository or images public
 - deleting real data
-- tests that need the physical iPhone or the Claude app
+- tests that need a real phone, or a real account of an AI app
 
 Collect these requests and ask once, with a recommendation and exact steps. Never ask for secrets in the chat; name the file or setting where they belong. Continue with everything that is not blocked.
 
@@ -120,7 +130,7 @@ Every task is a file `docs/tasks/NNN-name.md` that needs nothing else to be unde
 6. Branch and commands to run before finishing
 7. Format of the report: changes, test output, deviations, open problems
 
-- Keep each task small enough to review in one sitting. `tasks/015-deployment.md` and `tasks/014-dashboard-today.md` are good patterns.
+- Keep each task small enough to review in one sitting. `tasks/020-new-design.md` and `tasks/021-any-ai-app.md` are good patterns.
 - At most two workers at the same time, only if their files do not overlap, each in its own worktree. Settle shared contracts first.
 - Workers never ask the user. They choose the safest option within their scope, or document the blocker. They commit on their branch, write `docs/reports/NNN-name.md`, and never merge or push.
 
@@ -143,11 +153,11 @@ Commit everything on the branch, including docs/reports/NNN-name.md. Do not merg
 The user replies only "NNN done". Then:
 
 1. Never accept a report as proof. Read the report and the diff, run the tests, and check every acceptance criterion. Try the risky parts yourself with a throwaway stack.
-2. Push the branch, so that CI checks it. The end-to-end tests of the dashboard take about 7 minutes there.
+2. Push the branch, so that CI checks it. It takes about 12 minutes.
 3. If it passes, merge it with `--no-ff`, delete branch and worktree, update the documents, and hand over the next task in the same reply.
 4. If it does not, hand over a task that fixes it. After two failed fixes for the same problem, change the approach.
 
-**Merge only** with passing tests and every criterion met. Never weaken or delete a test to make it pass. Never force-push or rewrite `main`. Tag each completed milestone `milestone-N`. When two branches are merged, check that they still fit together: 014 moved a file that 015 used.
+**Merge only** with passing tests and every criterion met. Never weaken or delete a test to make it pass. Never force-push or rewrite `main`. Tag each completed milestone `milestone-N`. When two branches are merged, check that they still fit together: 014 moved a file that 015 used. If a branch fails only because a contract was wrong, correct the contract first and let a worker fix the branch before the merge, above all with a migration, which can never be edited afterwards.
 
 ## Communication
 
@@ -163,6 +173,10 @@ At the end of a milestone, add up to five sentences on what works now and how to
 
 The list with its state is in `STATUS.md`. Milestone 4 is complete only when the app survives a reboot of the host without manual steps, a nightly backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data.
 
+## Handing over the role
+
+When the user asks for a successor: issue no new task, finish or pause the review, put everything the successor needs into these files, clean up without deleting anything uncertain, unmerged or belonging to another project, run all tests and a fresh clone, commit to `main`, and stop. The successor has no access to the conversation.
+
 ## Files you maintain
 
 | File | Content |
@@ -171,5 +185,7 @@ The list with its state is in `STATUS.md`. Milestone 4 is complete only when the
 | `docs/ARCHITECTURE.md` | components, data model, contracts |
 | `docs/DECISIONS.md` | dated decisions with reasons |
 | `docs/STATUS.md` | done, in progress, next, open problems |
+| `docs/HANDOVER.md` | state, open branches, pending user actions, failed approaches, commands |
 | `docs/INDEX.md` | list of all documents |
+| `local/INSTANCE.md` | the user's installation, not in Git |
 | `docs/tasks/NNN-name.md` | one file per task |

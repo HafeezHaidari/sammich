@@ -1,32 +1,188 @@
-.form {
+.page {
   display: grid;
-  gap: 0.5rem;
+  align-content: center;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(1.5rem, env(safe-area-inset-top)) var(--edge-right) max(1.5rem, env(safe-area-inset-bottom))
+    var(--edge-left);
 }
 
-.form label {
-  font-weight: 600;
+.showcase {
+  display: none;
 }
 
-.input {
+/* Only decoration. As a background, it is not loaded where it is hidden. */
+.tile,
+.picture {
+  border: 1px solid var(--border);
+  background: url("../images/layers.webp") center / cover;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-lg);
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--control-border);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--text);
-  /* Below 16 px, Safari on the iPhone zooms in when the field gets the focus. */
-  font: inherit;
+  max-width: 24rem;
 }
 
-.input[aria-invalid="true"] {
-  border-color: var(--over);
+.header {
+  display: grid;
+  justify-items: center;
+  text-align: center;
 }
 
-.error {
-  color: var(--over);
+.tile {
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: var(--space-md);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-.form button {
-  margin-top: 0.5rem;
+.box {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.password {
+  position: relative;
+  color: var(--text-muted);
+}
+
+.password input {
+  padding-inline: 2.75rem 3rem;
+}
+
+.lock {
+  position: absolute;
+  top: calc(50% - 0.625rem);
+  left: 0.875rem;
+  pointer-events: none;
+}
+
+.show {
+  position: absolute;
+  top: calc(50% - 1.375rem);
+  right: 0.125rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted);
+}
+
+.box button[type="submit"] {
+  min-height: 3rem;
+  width: 100%;
+}
+
+.arrow {
+  display: none;
+}
+
+/* In rem, so that enlarged text keeps the small layout for longer. */
+@media (min-width: 64rem) {
+  .page {
+    grid-template-columns: minmax(0, 31rem) minmax(0, 28rem);
+    align-items: center;
+    justify-content: center;
+    gap: 3.5rem;
+  }
+
+  .showcase,
+  .panel {
+    padding: var(--space-xl);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .showcase {
+    display: grid;
+    gap: var(--space-lg);
+    min-width: 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  .panel {
+    max-width: none;
+    box-shadow: var(--shadow-raised);
+  }
+
+  .picture {
+    height: 16rem;
+    border-radius: var(--radius-inner);
+  }
+
+  .claim {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-heading);
+    font-size: 2.125rem;
+    line-height: 1.2;
+    letter-spacing: -0.0125rem;
+    text-wrap: balance;
+  }
+
+  .explanation {
+    color: var(--text-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    gap: var(--space-xs);
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .calories {
+    color: var(--accent);
+  }
+
+  .protein {
+    color: var(--protein);
+  }
+
+  .carbs {
+    color: var(--carbs);
+  }
+
+  .fat {
+    color: var(--fat);
+  }
+
+  .header {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .tile,
+  .small {
+    display: none;
+  }
+
+  /* The panel around it is the card here. */
+  .box {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .arrow {
+    display: block;
+  }
 }

@@ -1,6 +1,8 @@
 # Test with the Claude app
 
-Task 013. Takes about 15 minutes, after the [installation](self-hosting.md) on the home device with its public address. Do it before the first real meal: use invented data only, and remove it at the end.
+> **History.** Passed on 2026-12-30. The steps still work for another installation, and step 1 also shows what other AI apps send.
+
+Task 013. Takes about 15 minutes, after the [installation](self-hosting.md) with its public address. Do it before the first real meal: use invented data only, and remove it at the end.
 
 ## 1. Record what Claude sends (server, optional)
 
@@ -49,7 +51,7 @@ Start a new chat, tap **+**, and turn on Sammich under **Connectors**. When Clau
 
 ## 4. Report
 
-Tell the overseer "013 done", with whatever failed or felt wrong or slow. If you did step 1, add the output of this command. It contains no meals and no token:
+Report whatever failed or felt wrong or slow. If you did step 1, look at the output of this command. It contains no meals and no token:
 
 ```bash
 docker compose logs --no-log-prefix app | grep '^access .*path=/mcp' | tail -n 20

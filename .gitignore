@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *.key
+# Notes about one installation, see docs/OVERSEER.md
+/local/
 
 # Database dumps and backups
 *.dump

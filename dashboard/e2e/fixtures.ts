@@ -150,6 +150,9 @@ export async function openToday(page: Page): Promise<void> {
   await expect(page.getByText("As of")).toBeVisible();
 }
 
+/** The card for the calories and the macronutrients. */
+export const dailyStack = (page: Page) => page.getByRole("region", { name: "Daily stack" });
+
 /** Opens the targets, logs in and waits for them. */
 export async function openTargets(page: Page): Promise<void> {
   await page.goto("/targets");
@@ -254,5 +257,28 @@ export async function acceptCopying(page: Page): Promise<void> {
 export async function refuseCopying(page: Page): Promise<void> {
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () => Promise.reject(new DOMException("Refused", "NotAllowedError"));
+  });
+}
+
+/** Like Safari, WebKit on macOS reaches buttons only with this combination. */
+export const tabKey = (browserName: string) =>
+  browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+
+/** Invented: long without a place to break, long with spaces, from right to left, and with other characters. */
+const DIFFICULT_NAMES = [
+  "W".repeat(200),
+  "Homemade casserole with many vegetables ".repeat(5).trim(),
+  "حساء العدس مع الخبز الطازج ".repeat(8).slice(0, 199) + "ة",
+  "Żurek z białą kiełbasą",
+];
+
+/** Entries with difficult names. The first two have the largest values the API accepts, so the day has five digits. */
+export function difficultDay(count: number): Item[] {
+  return Array.from({ length: count }, (_, index) => {
+    const name = `${DIFFICULT_NAMES[index % DIFFICULT_NAMES.length]}`;
+    const time = `${String(index % 24).padStart(2, "0")}:45`;
+    return index < 2
+      ? { name, time, kcal: 9999.99, protein: 999.99, carbs: 999.99, fat: 999.99 }
+      : { name, time, kcal: 105.25, protein: 1.25, carbs: 27.75, fat: 0.35 };
   });
 }

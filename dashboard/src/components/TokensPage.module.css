@@ -1,6 +1,6 @@
 .columns {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-md);
   align-content: start;
   min-width: 0;
 }
@@ -9,6 +9,7 @@
 @media (min-width: 48rem) {
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
   }
 }
 
@@ -16,11 +17,6 @@
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
 }
 
 /* They get the focus, but are no controls. */
@@ -41,7 +37,8 @@
 
 .kinds legend {
   padding: 0;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .kind {
@@ -122,8 +119,9 @@
 .token {
   padding: 0.75rem;
   border: 1px solid var(--control-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-input);
   background: var(--page);
+  font-family: var(--font-number);
   font-size: 1rem;
   /* Not only at its hyphens. */
   word-break: break-all;
@@ -135,7 +133,7 @@
 .warning {
   padding: 0.75rem 1rem;
   border: 1px solid var(--warning-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-inner);
   background: var(--warning-surface);
 }
 

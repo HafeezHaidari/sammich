@@ -1,5 +1,6 @@
-import type { Progress } from "@/lib/api";
+import type { Day, Progress } from "@/lib/api";
 import { formatNumber, formatPercent, formatWithoutSign } from "@/lib/format";
+import { WarningIcon } from "./Icons";
 import styles from "./Nutrients.module.css";
 
 /** The API sends all three or none of target, remaining and percent. */
@@ -14,74 +15,123 @@ function hasTarget(value: Progress): value is WithTarget {
   return value.target !== null && value.remaining !== null && value.percent !== null;
 }
 
-export function Energy({ kcal }: { kcal: Progress }) {
-  if (!hasTarget(kcal)) {
-    return (
-      <section className={styles.energy} aria-label="Energy">
-        <p className={styles.headline}>
-          <span className={styles.large}>{formatNumber(kcal.consumed)}</span> kcal eaten
-        </p>
-      </section>
-    );
-  }
-  const isOver = kcal.remaining < 0;
+/** The card for the calories and the macronutrients of a day. */
+export function DailyStack({ day }: { day: Pick<Day, "kcal" | "protein" | "carbs" | "fat"> }) {
+  const { kcal, protein, carbs, fat } = day;
   return (
-    <section className={styles.energy} aria-label="Energy">
-      <p className={isOver ? `${styles.headline} ${styles.over}` : styles.headline}>
-        {isOver && <OverIcon />}
-        <span className={styles.large}>{formatWithoutSign(kcal.remaining)}</span> {isOver ? "kcal over" : "kcal left"}
-      </p>
-      <Bar name="Energy" value={kcal} />
-      <p className="muted">
-        {formatNumber(kcal.consumed)} of {formatNumber(kcal.target)} kcal eaten
-      </p>
+    <section className={`card ${styles.stack}`} aria-labelledby="stack">
+      <header className={styles.header}>
+        <div>
+          <h2 id="stack">Daily stack</h2>
+          {hasTarget(kcal) && (
+            <p className="muted">
+              {formatNumber(kcal.consumed)} of {formatNumber(kcal.target)} kcal eaten
+            </p>
+          )}
+        </div>
+        {hasTarget(kcal) && (
+          <p className="chip">
+            {formatPercent(kcal.percent)}
+            <span className={styles.used}>&nbsp;used</span>
+          </p>
+        )}
+      </header>
+      <div className={styles.values}>
+        <Energy kcal={kcal} />
+        <section className={styles.macros} aria-label="Macronutrients">
+          <Macro name="Protein" value={protein} />
+          <Macro name="Carbs" value={carbs} />
+          <Macro name="Fat" value={fat} />
+        </section>
+      </div>
     </section>
   );
 }
 
-export function Macro({ name, value }: { name: string; value: Progress }) {
-  if (!hasTarget(value)) {
+function Energy({ kcal }: { kcal: Progress }) {
+  if (!hasTarget(kcal)) {
     return (
-      <div className={styles.macro}>
-        <h2>{name}</h2>
-        <p>{formatNumber(value.consumed)} g eaten</p>
-      </div>
+      <p className={styles.eaten}>
+        <span className={styles.number}>{formatNumber(kcal.consumed)}</span> <span>kcal eaten</span>
+      </p>
     );
   }
-  const isOver = value.remaining < 0;
+  const isOver = kcal.remaining < 0;
+  const remaining = formatWithoutSign(kcal.remaining);
   return (
-    <div className={styles.macro}>
-      <h2>{name}</h2>
-      <p className={isOver ? styles.over : styles.remaining}>
-        {isOver && <OverIcon />}
-        {formatWithoutSign(value.remaining)} g {isOver ? "over" : "left"}
-      </p>
-      <Bar name={name} value={value} />
-      <p className={`muted ${styles.detail}`}>
-        {formatNumber(value.consumed)} of {formatNumber(value.target)} g eaten
+    <div className={isOver ? `${styles.energy} ${styles.over}` : styles.energy}>
+      <Ring percent={kcal.percent} />
+      <p className={styles.center}>
+        <span className={remaining.length > 5 ? `${styles.number} ${styles.long}` : styles.number}>{remaining}</span>{" "}
+        <span className={styles.unit}>
+          {isOver && <WarningIcon className={styles.warning} />}
+          {isOver ? "kcal over" : "kcal left"}
+        </span>
       </p>
     </div>
   );
 }
 
-/** The element itself stops at 100. */
-function Bar({ name, value }: { name: string; value: WithTarget }) {
+/** With a length of 100, the percentage of the API is the length of the line. Above 100, the ring is full. */
+function Ring({ percent }: { percent: number }) {
+  const filled = Math.min(percent, 100);
+  const circle = { cx: 55, cy: 55, r: 50, fill: "none", stroke: "currentColor", strokeWidth: 10 };
   return (
-    <progress
-      className={value.remaining < 0 ? `${styles.bar} ${styles.barOver}` : styles.bar}
-      max={100}
-      value={value.percent}
-      aria-label={name}
-      aria-valuetext={formatPercent(value.percent)}
-    />
+    <svg
+      className={styles.ring}
+      viewBox="0 0 110 110"
+      role="progressbar"
+      aria-label="Energy"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={filled}
+      aria-valuetext={formatPercent(percent)}
+    >
+      <circle {...circle} className={styles.ringTrack} />
+      {/* A line without a length would still show its round ends as a dot. */}
+      {filled > 0 && (
+        <circle
+          {...circle}
+          pathLength="100"
+          strokeDasharray={`${filled} 100`}
+          strokeLinecap="round"
+          transform="rotate(-90 55 55)"
+        />
+      )}
+    </svg>
   );
 }
 
-function OverIcon() {
+const FILLS = { Protein: styles.protein, Carbs: styles.carbs, Fat: styles.fat };
+
+export function Macro({ name, value }: { name: keyof typeof FILLS; value: Progress }) {
+  if (!hasTarget(value)) {
+    return (
+      <div className={styles.macro}>
+        <h3>{name}</h3>
+        <p className={styles.detail}>{formatNumber(value.consumed)} g eaten</p>
+      </div>
+    );
+  }
+  const isOver = value.remaining < 0;
   return (
-    <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 1 15.5 14.5H.5Z" fill="currentColor" />
-      <path d="M8 6v4M8 11.7v1.3" stroke="var(--surface)" strokeWidth="1.6" />
-    </svg>
+    <div className={isOver ? `${styles.macro} ${styles.over}` : styles.macro}>
+      <h3>{name}</h3>
+      <p className={styles.remaining}>
+        {isOver && <WarningIcon className={styles.warning} />}
+        {formatWithoutSign(value.remaining)} g {isOver ? "over" : "left"}
+      </p>
+      {/* The element itself stops at 100. */}
+      <progress
+        className={`${styles.bar} ${FILLS[name]}`}
+        max={100}
+        value={value.percent}
+        aria-label={name}
+        aria-valuetext={formatPercent(value.percent)}
+      />
+      <p className={styles.detail}>
+        {formatNumber(value.consumed)} of {formatNumber(value.target)} g eaten
+      </p>
+    </div>
   );
 }

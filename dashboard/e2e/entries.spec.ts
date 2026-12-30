@@ -4,6 +4,7 @@ import { checkAccessibility } from "./accessibility";
 import {
   addDays,
   type Api,
+  dailyStack,
   endSessions,
   expect,
   FULL_DAY,
@@ -36,13 +37,14 @@ async function expectScreenToMatch(page: Page, api: Api): Promise<Day> {
   await expect(page.getByRole("listitem")).toHaveText(
     day.entries.map(
       (entry) =>
-        `${time(entry.eatenAt)}${number(entry.kcal)} kcal${entry.name}` +
+        `${entry.name}${time(entry.eatenAt)}` +
         (entry.amount === null ? "" : `${number(entry.amount)} ${entry.basis === "ML" ? "ml" : "g"}`) +
         (entry.estimated ? "Estimate" : "") +
+        `${number(entry.kcal)} kcal` +
         `Protein ${number(entry.protein)} gCarbs ${number(entry.carbs)} gFat ${number(entry.fat)} gEdit`,
     ),
   );
-  await expect(page.getByRole("region", { name: "Energy" })).toContainText(number(day.kcal.consumed));
+  await expect(dailyStack(page)).toContainText(number(day.kcal.consumed));
   await expect(page.getByRole("region", { name: "Macronutrients" })).toContainText(number(day.protein.consumed));
   await expect(page.getByRole("region", { name: "Macronutrients" })).toContainText(number(day.carbs.consumed));
   return day;
@@ -106,7 +108,7 @@ test("a time on another day removes the entry from today and names the day", asy
 
   await expect(page.getByText(`The entry was changed. It is now on ${usDate(yesterday)}.`)).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   await expectScreenToMatch(page, api);
   expect((await api.day(yesterday)).entries).toMatchObject([{ name: "Banana", kcal: 105 }]);
 });
@@ -174,7 +176,7 @@ test("deleting asks first", async ({ page, api, apiRequests }) => {
   await dialog.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page.getByText("The entry was deleted.")).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(4);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   expect((await expectScreenToMatch(page, api)).entryCount).toBe(4);
   expect(changes(apiRequests)).toHaveLength(1);
 });
@@ -376,7 +378,7 @@ test("an entry that no longer exists", async ({ page, api }) => {
   await expect(page.getByText("This entry no longer exists. It was already deleted.")).toBeVisible();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
 
   const other = await openEntry(page, "Banana");
   await api.deleteEntry(banana!.id);
@@ -437,7 +439,7 @@ test("nothing in the background closes the dialog or changes what was typed", as
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("listitem")).toContainText("300 g");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   await expectScreenToMatch(page, api);
 });
 

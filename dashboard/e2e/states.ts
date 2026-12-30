@@ -4,6 +4,7 @@ import {
   addDays,
   type Api,
   blockAddress,
+  difficultDay,
   endSessions,
   expect,
   FULL_DAY,
@@ -49,6 +50,15 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
     show: async (page) => {
       await page.goto("/");
       await expect(page.getByLabel("Owner password")).toBeVisible();
+    },
+  },
+  {
+    name: "login-password-shown",
+    show: async (page) => {
+      await page.goto("/");
+      await page.getByLabel("Owner password").fill("wrong example");
+      await page.getByRole("button", { name: "Show password" }).click();
+      await expect(page.getByRole("button", { name: "Hide password" })).toBeVisible();
     },
   },
   {
@@ -126,6 +136,41 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await api.log(...FULL_DAY);
       await openToday(page);
       await expect(page.getByText("kcal over")).toBeVisible();
+    },
+  },
+  {
+    name: "today-nothing-eaten",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await openToday(page);
+      await expect(page.getByText("2,200 kcal left")).toBeVisible();
+    },
+  },
+  {
+    name: "today-at-target",
+    show: async (page, api) => {
+      await api.setTargets({ kcal: 1000, protein: 50, carbs: 100, fat: 40 });
+      await api.log({ name: "Example day", kcal: 1000, protein: 50, carbs: 100, fat: 40, time: "12:00" });
+      await openToday(page);
+      await expect(page.getByText("0 kcal left", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "today-far-over-target",
+    show: async (page, api) => {
+      await api.setTargets({ kcal: 1000, protein: 50, carbs: 100, fat: 40 });
+      await api.log({ name: "Example day", kcal: 2500, protein: 125, carbs: 250, fat: 100, time: "12:00" });
+      await openToday(page);
+      await expect(page.getByRole("progressbar", { name: "Energy" })).toHaveAttribute("aria-valuetext", "250%");
+    },
+  },
+  {
+    name: "today-difficult-day",
+    show: async (page, api) => {
+      await api.setTargets({ kcal: 100_000, protein: 12_345.5, carbs: 1000, fat: 10_000 });
+      await api.log(...difficultDay(20));
+      await openToday(page);
+      await expect(page.getByRole("listitem")).toHaveCount(20);
     },
   },
   {

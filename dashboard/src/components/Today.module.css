@@ -1,44 +1,23 @@
+.noTargets,
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.footer {
   color: var(--text-muted);
-}
-
-.columns,
-.values {
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-  min-width: 0;
-}
-
-/* In rem, so that enlarged text keeps one column for longer. */
-@media (min-width: 48rem) {
-  .columns {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-}
-
-.card {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
-}
-
-.card a {
-  justify-self: start;
+  font-size: 0.875rem;
 }
 
 .old {
-  padding: 0.125rem 0.5rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--warning-border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-full);
   background: var(--warning-surface);
   color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
 }

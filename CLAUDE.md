@@ -74,6 +74,8 @@ From the repository root: `docker compose up --build -d` starts the stack. It ne
 
 **Security**
 - No secrets, tokens or real meal data in code, tests, logs, commits or reports. Test data is invented.
+- Nothing about a real installation, such as its device, domain or address, in tracked files. It belongs in `local/`, which Git ignores.
+- Never use the MCP connector "Sammich" or a real server for tests. It has real data. Start a throwaway stack.
 - No default credentials. A missing or blank secret stops the application at startup.
 - Never log request bodies, product names, meal values, tokens or `Authorization` headers.
 - Never publish the PostgreSQL port or the management port.

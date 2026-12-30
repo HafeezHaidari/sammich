@@ -2,10 +2,11 @@
   width: min(100% - 2rem, 28rem);
   max-width: none;
   max-height: calc(100dvh - 2rem);
-  padding: 1rem;
+  padding: var(--card-padding);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-raised);
   color: var(--text);
   overflow: auto;
   overscroll-behavior: contain;
@@ -17,7 +18,20 @@
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
+  background: var(--backdrop);
+}
+
+/* Only moves and never fades, so that it can be read and used at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: enter var(--motion-enter);
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(1rem);
+  }
 }
 
 /* Gets the focus, but is no control. */

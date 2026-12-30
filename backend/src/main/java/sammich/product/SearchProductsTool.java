@@ -1,7 +1,5 @@
 package sammich.product;
 
-import java.util.List;
-
 import io.modelcontextprotocol.spec.McpSchema.Tool;
 import org.springframework.stereotype.Component;
 

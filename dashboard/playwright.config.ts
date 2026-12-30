@@ -35,12 +35,10 @@ export default defineConfig({
     trace: "off",
   },
   projects: process.env.SCREENSHOTS
-    ? [
-        {
-          name: "screenshots",
-          testMatch: "screenshots.spec.ts",
-          use: { ...browsers.chromium, viewport: viewports.small, deviceScaleFactor: 2 },
-        },
-      ]
+    ? [viewports.small, viewports.desktop].map((viewport) => ({
+        name: `screenshots-${viewport.width}`,
+        testMatch: "screenshots.spec.ts",
+        use: { ...browsers.chromium, viewport, deviceScaleFactor: 2 },
+      }))
     : tests,
 });

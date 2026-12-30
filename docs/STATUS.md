@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Sammich runs on the user's home device and works with Claude. Tasks 020 and 021 can be worked on at the same time.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Task 022 is written and waits for a worker.
 
 | Task | State |
 |---|---|
@@ -16,17 +16,17 @@ Sammich runs on the user's home device and works with Claude. Tasks 020 and 021 
 | 017 Changes without a clear answer, log limits, checks in CI | merged |
 | 018 iOS widget (milestone 5) | merged, not tested on an iPhone |
 | 019 Page for tokens in the dashboard (milestone 6) | merged |
-| 020 New design of the dashboard (milestone 6) | written, ready for a worker |
-| 021 Connect any AI app, server part | written, ready for a worker |
-
-Whether a worker has started one shows in `git worktree list`.
+| 020 New design of the dashboard (milestone 6) | merged |
+| 021 Connect any AI app, server part | **done by the worker, reviewed, not merged.** Its limits are corrected in 022. |
+| 022 Correct the limits for apps that register | **open**, on the branch of 021 |
 
 ## Next
 
-- **Tasks 020 and 021**, at the same time. Their files do not overlap.
-- **After both, not written yet:** the page `/connect` for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides.
-- **After that, not written yet:** guides for Shortcuts on iOS and HTTP Shortcuts on Android (rest of milestone 5), then history, installation and offline use of the dashboard (rest of milestone 6).
-- **User:** test the widget on the iPhone, update the installation, copy of the backups on a second device, restart of the device. See `HANDOVER.md`.
+1. **[Task 022](tasks/022-oauth-app-limits.md)**, on the branch `task/021-any-ai-app`. Then 021 and 022 are reviewed and merged together, see `HANDOVER.md`, "021 and 022 in detail".
+2. **The page `/connect`** for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides. The section "For the page `/connect`" of report 021 describes the API.
+3. **Rest of milestone 5:** guides for Shortcuts on iOS and HTTP Shortcuts on Android.
+4. **Rest of milestone 6:** history, installation and offline use of the dashboard, tests on the four platforms.
+5. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
 
@@ -35,13 +35,13 @@ Whether a worker has started one shows in `git worktree list`.
 | 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30, tag `milestone-1` |
 | 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
-| 4 | Hosting decision, deployment, backups (task 015) | installed. Open: restart, backup on a second device, restore on the real device |
+| 4 | Hosting decision, deployment, backups (task 015) | works on a real installation. Open there: restart, backup on a second device, check of a restore |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget done, guides open |
-| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing, targets and tokens done |
-| 7 | Barcode lookup, weight and trends. Compare the weight trend with the logged intake and suggest adjusted targets, never change them automatically. | open |
+| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing, targets, tokens and design done |
+| 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | open |
 | 8 | README with setup guides, release | open |
 
-**Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on the real device.
+**Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on a real installation.
 
 **Milestone 6 includes** testing installation, login and the today screen in iOS Safari, Android Chrome, macOS Safari and Linux Chromium. Emulators are fine where no device is available. The README states what was not tested on real hardware.
 
@@ -50,7 +50,7 @@ Whether a worker has started one shows in `git worktree list`.
 - **Memory**, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start, at most 382 and 207 MiB under heavy load (task 012). The dashboard changes little (task 014).
 - **Whole installation:** also the backup container with 2 to 20 MiB and Tailscale with 20 to 61 MiB, the latter only without a login (task 015).
 - **Smallest limit of the app that survives load:** 320 MB.
-- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 149 KB, the same files for all.
+- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 151 KB, the same files for all. Fonts: 74 KB on most pages, 110 KB on the today screen. Picture of the login: 17 KB.
 - **A year of meals:** 756 KB per backup, 12 seconds for a restore.
 
 ## Needed from the user
@@ -66,11 +66,13 @@ See "Pending user actions" in `HANDOVER.md`.
 - ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.
+- A search for one short word with a typo finds nothing: "skir" and "Skyr" have a similarity of 0.40, and the limit is 0.45. With a second word or the right spelling it works.
 - Upcoming targets copy omitted values when they are saved, so a later change of today's targets does not reach them.
 - Requests that are not valid HTTP get Tomcat's own page, and `/error` answers with JSON when it is opened directly.
 
 **Limits that are accepted**
 
+- **After 021 is merged:** links to `/oauth/authorize` with an error can lead to an address that a stranger has registered (open redirect). The standard demands it, and it gives no access. Dynamic registration is deprecated in MCP 2026-07-28 and stays at least 12 months, so metadata documents will be needed one day. A stranger can still block new connections by keeping 100 apps with open requests, which has to be repeated every 10 minutes from 10 addresses. Connected apps are not affected. Apps that run in a browser cannot read the answers, because there is no CORS.
 - Whoever can reach the public address can try passwords, 10 per address in 15 minutes. Guessing from many addresses is limited only by the length of the password.
 - More than 400 slow connections lock others out until they close. Only a proxy with a limit per address prevents this.
 - Own clients can block the login at home, for example a widget with a revoked token. Every client must stop after the first 401.
@@ -80,14 +82,26 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
-- **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account, after the page `/connect` exists. Custom apps in Gemini are limited to the US and English for now.
-- **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
+- **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account, after the page `/connect` exists. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
+- **The new design on real devices:** the safe areas of an iPhone (tested only in Chromium), the navigation while the address bar shrinks, the button that shows the password together with password managers, and high contrast on Windows.
+- **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
 - **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.
 - With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
 - In milestone 5: tapping the widget probably opens Safari instead of the installed PWA, which would need a second login. The Shortcuts guide must say that amounts are sent as numbers, not as text.
 - On real devices: password managers and Face ID, the on-screen keyboard (also over a dialog), the pickers for date and time, the back button of Android with an open dialog, screen readers, Firefox, and a server with amd64.
 
-## Post-v1 candidates
+## After v1
+
+**Planned: activity data together with `log_weight`.** Requested by the user on 2026-12-30.
+
+- The phone pushes steps and active kcal through a REST endpoint. On the iPhone, an iOS Shortcut does it, on Android an existing app for Health Connect. No native app.
+- **Its token can only write.** It needs a kind of its own, because `SHORTCUT` can also read.
+- **A repeated sync replaces the totals of the day** and never adds up, so the endpoint takes a day and its totals, not single activities.
+- **Activity is context only.** It never changes targets or remaining calories, and `suggest_targets` keeps using the activity level that the user describes.
+- `log_weight` is an MCP tool. With it, the weight trend is compared with the logged intake, and an adjusted target can be suggested. Targets never change automatically.
+- To settle before the task: the contract of the endpoint, which day a sync after midnight belongs to in the configured timezone, which apps for Health Connect can send REST requests, and where the dashboard and the summary show activity.
+
+**Candidates**
 
 - Android widget: minimal Kotlin app in `clients/android-widget/`, reads `GET /api/v1/summary/today` with a read-only token and opens the PWA
 - Meal templates stored on the server

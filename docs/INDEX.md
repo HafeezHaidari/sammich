@@ -7,7 +7,8 @@
 | Path | Purpose | Label |
 |---|---|---|
 | `docs/OVERSEER.md` | the complete brief of the user, with roles, rules, review and communication | required |
-| `docs/HANDOVER.md` | snapshot for the successor: state, pending user actions, failed approaches, commands | required |
+| `docs/HANDOVER.md` | snapshot for the successor: state, open branch, pending user actions, failed approaches, commands | required |
+| `local/INSTANCE.md` | the user's installation: device, address, state, where its secrets are. Only on the user's computer, ignored by Git. | required, if it exists |
 | `docs/STATUS.md` | done, in progress, next, measurements, open problems | required |
 | `CLAUDE.md` | conventions, commands and rules for every session | required |
 | `docs/ARCHITECTURE.md` | components, data model, and the binding contracts | required |
@@ -15,10 +16,11 @@
 | `docs/INDEX.md` | this list | required |
 | `README.md` | public start page: install, start, access, memory, development | on demand: what users see |
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
-| `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. Still useful to record what a client sends. |
+| `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. On demand to record what an AI app sends. |
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
-| `docs/HOSTING.md` | comparison of hosting options, superseded | history |
+| `docs/HOSTING.md` | comparison of hosting options | history: superseded by "Hosting" in `DECISIONS.md` and the guide for self-hosting |
+| `docs/guides/connect-ai-apps.md` | connecting ChatGPT, Gemini, Mistral, Claude and others | on demand: AI apps. **Only on the branch `task/021-any-ai-app`.** |
 
 ## Tasks and reports
 
@@ -26,8 +28,8 @@
 
 | Name | Label |
 |---|---|
-| `020-new-design` | **required** until it is merged. New design of the dashboard. No report yet. |
-| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. No report yet. |
+| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. Its report is on its branch. |
+| `022-oauth-app-limits` | **required** until it is merged. Corrects two limits of 021, on the same branch. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -51,5 +53,6 @@
 | `017-unclear-answers-and-checks` | the rule what a form sends when the data may be old, log limits, `scripts` job and split end-to-end tests in CI |
 | `018-ios-widget` | widget for the iPhone. Its report has the checklist for the real device. |
 | `019-dashboard-tokens` | page that creates, lists and revokes tokens |
+| `020-new-design` | the design of the dashboard in both modes, with all differences from the pictures and their reasons. Comparisons in `docs/reports/020/`. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.
