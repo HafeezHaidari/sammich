@@ -83,7 +83,7 @@ The targets for a day are the row with the latest `effective_from` on or before 
 | Column | Type | Rule |
 |---|---|---|
 | `id` | uuid | primary key |
-| `kind` | text | `CLAUDE`, `SHORTCUT`, `WIDGET` or `SESSION` |
+| `kind` | text | `ASSISTANT`, `SHORTCUT`, `WIDGET` or `SESSION` |
 | `label` | text | 1 to 100 characters, for example "iPhone widget" |
 | `token_hash` | text | SHA-256, unique |
 | `created_at` | timestamptz | |
@@ -305,11 +305,11 @@ Base path `/api/v1`. JSON only.
 | `POST /auth/login`, `POST /auth/logout` | dashboard session | none / `SESSION` |
 | `GET /tokens`, `POST /tokens`, `DELETE /tokens/{id}` | list, create, revoke. The token value is returned once. | `SESSION` |
 
-`/mcp` accepts only `CLAUDE` tokens.
+`/mcp` accepts only `ASSISTANT` tokens.
 
 ### Authentication
 
-**Bearer tokens** of the kinds `CLAUDE`, `SHORTCUT` and `WIDGET` are sent as `Authorization: Bearer <token>`. A token is `sammich_` followed by 32 random bytes in Base64 URL format without padding. It does not expire.
+**Bearer tokens** of the kinds `ASSISTANT`, `SHORTCUT` and `WIDGET` are sent as `Authorization: Bearer <token>`. A token is `sammich_` followed by 32 random bytes in Base64 URL format without padding. It does not expire.
 
 **Sessions** use the cookie `__Host-sammich_session` with `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`. A session ends after 180 days, at logout, or when it is revoked. The cookie accepts only sessions, the header only the other kinds. If a request has an `Authorization` header, the cookie is ignored.
 
@@ -338,7 +338,7 @@ An access token in responses, always without its value:
 }
 ```
 
-`kind` is `CLAUDE`, `SHORTCUT` or `WIDGET`. Sessions are created only by logging in and get the label "Dashboard".
+`kind` is `ASSISTANT`, `SHORTCUT` or `WIDGET`. Sessions are created only by logging in and get the label "Dashboard".
 
 - `UNAUTHORIZED` means that there is no valid credential, `FORBIDDEN` that its kind may not do this. The answer does not tell why a credential is invalid.
 - Below `/api/` and `/mcp`, both are decided before anything else, so an unknown path is also `UNAUTHORIZED` without a credential.
@@ -347,8 +347,6 @@ An access token in responses, always without its value:
 - The owner password is compared byte by byte, so an umlaut in another Unicode form does not match.
 
 ### Connecting AI apps
-
-> **The page `/connect` does not exist yet,** see task 023. The server part of OAuth is complete. Until then, only the first way works.
 
 Any app that speaks MCP over HTTPS can connect, whatever model it uses. There are two ways, and both end in an ordinary access token that is listed and can be revoked:
 
@@ -370,7 +368,7 @@ Any app that speaks MCP over HTTPS can connect, whatever model it uses. There ar
 - **Redirects:** an app registers 1 to 10 addresses, `https` or `http` to a loopback address, without user name or fragment. They are compared exactly, except for the port of a loopback address. As long as the app or its address is not valid, the server shows an error and redirects nowhere.
 - **The owner decides every time** on the page `/connect`, after logging in. It shows the name of the app, and more prominently the host the access goes to, because everybody can choose any name. No decision is remembered.
 - **Codes** are valid for 60 seconds, once, for the same app, address, resource and `code_verifier`. A second use revokes the token of the first. `iss` and `state` are part of every answer.
-- **The access token** is of the same kind as one for Claude, labelled with the name and host of the app, and valid for one year. After that, the app gets a 401 and asks again.
+- **The access token** is of the kind `ASSISTANT`, labelled with the name and host of the app, and valid for one year. After that, the app gets a 401 and asks again.
 - **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. When 100 are waiting, a new one replaces the oldest that has neither an open request nor a valid code. Only if there is none, the answer is 503 with `Retry-After: 600`, because requests end after 10 minutes. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
 - **Errors** of `/oauth/register` and `/oauth/token` are `{"error": "…", "error_description": "…"}`, as the standard demands. Limits are 429 or 503 with `Retry-After`.
 - Codes, secrets and tokens are stored only as hashes and are never in logs. Neither are names of apps.
@@ -620,17 +618,18 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - Creating is the only change that must not be repeated blindly. After a missing answer, the page loads the list again and says that a token may have been created that nobody has seen, and that it should be revoked.
 - Revoking asks first and names the client that stops working. Revoking the own session leads to the login.
 
-**Page for agreeing** (`/connect?request=<id>`, task 023)
+**Page for agreeing** (`/connect?request=<id>`)
 
 - An AI app sends the owner here, see "Connecting AI apps". The page loads `GET /connections/{id}` and sends the decision with `POST /connections/{id}`.
 - **It has no navigation and is not in it.** Nothing leads away from the decision by accident.
 - It shows the host as the most prominent text, then the name, which it calls unproven. Both are text, never HTML. Without a name, only the host is shown. For `thisDevice`, it warns that the access goes to a program on this device.
 - It says what the app may do, that the access is valid for one year and can be revoked under Tokens, and that the owner should only allow it after having started this in the app.
 - **"Allow" never gets the focus by itself,** also not after the login, so that a repeated Enter cannot allow anything.
+- **Both buttons do nothing in the first second** after they appear, or after the window comes back to the front. Otherwise the second click of a double click could hit them, for example of one on "Log in".
 - An ID that is missing, repeated or not a UUID is never sent. It gets the same text as a 404: the request does not exist, has expired or was already decided, start again in the app. There is no button to try again then.
 - After the decision, `location.replace` goes to `redirectTo` at once. This address is never shown, stored or logged. A text stays behind for the case that the browser does not leave the page, or that the owner comes back. It never offers the decision again.
-- **A decision is never repeated.** After a missing answer, the page says that the app has to start again. This is harmless, because without its code, the app gets no access.
-- A 401 leads to the login and back to the same request.
+- **A decision is never repeated.** After a missing answer or an error 500, the page says that the app has to start again. This is harmless, because without its code, the app gets no access.
+- After a 403 or 429, surely nothing was stored, so the question stays with the reason. A 401 leads to the login and back to the same request.
 
 **Numbers in forms** accept a comma or a point as decimal separator and at most two decimals. Thousands separators are refused, because `1.234` means different numbers in different languages. All other limits are checked by the server.
 
@@ -662,7 +661,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 5. Values are shown with `src/lib/format.ts`, times in the `timezone` of the day.
 6. CSS Modules, and sizes in `rem`. Inline styles and scripts are blocked. Colours, fonts, radii and spacing are variables in `globals.css`, the only file with colours apart from the logo and the icon. A new colour goes there for both modes, and into the pairs of `colors.test.ts`. The widget has the same values.
 7. Logic is tested with Vitest, screens in `e2e/`. Each new state goes into `e2e/states.ts`, which covers it with accessibility checks and screenshots.
-8. `Screen` is the frame of every page behind the login, except for `/connect`. A new page is added to its `LINKS`, with an icon. Forms use `Field`, `NumberField` and `FormErrors`, dialogs `Dialog` and `Question`.
+8. `Screen` is the frame of every page behind the login, except for `/connect`, which has its own frame with the class `narrow`. A new page is added to its `LINKS`, with an icon. Forms use `Field`, `NumberField` and `FormErrors`, dialogs `Dialog` and `Question`.
 9. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
 10. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key.
 

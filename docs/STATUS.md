@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. The server part for connecting any AI app is merged. The page on which the owner agrees is missing, so only apps with a field for a token can connect so far. Task 023 is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Task 024 is written and waits for a worker.
 
 | Task | State |
 |---|---|
@@ -19,15 +19,15 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 020 New design of the dashboard (milestone 6) | merged |
 | 021 Connect any AI app, server part | merged together with 022 |
 | 022 Correct the limits for apps that register | merged |
-| 023 Page `/connect`, and the kind `CLAUDE` becomes `ASSISTANT` | **open** |
+| 023 Page `/connect`, and the kind `CLAUDE` became `ASSISTANT` | merged |
+| 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | **open** |
 
 ## Next
 
-1. **[Task 023](tasks/023-connect-page.md):** the page `/connect` for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides.
-2. **Test with a real AI app** through OAuth, by the user. Claude is enough, because it offers OAuth too.
-3. **Rest of milestone 5:** guides for Shortcuts on iOS and HTTP Shortcuts on Android.
-4. **Rest of milestone 6:** history, installation and offline use of the dashboard, tests on the four platforms.
-5. **User:** see "Pending user actions" in `HANDOVER.md`.
+1. **[Task 024](tasks/024-quick-logging.md):** guides for Shortcuts on iOS and HTTP Shortcuts on Android. This completes the work on milestone 5, apart from tests on real phones.
+2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
+3. **Rest of milestone 6:** history, installation and offline use of the dashboard, tests on the four platforms.
+4. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
 
@@ -51,7 +51,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 - **Memory**, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start, at most 382 and 207 MiB under heavy load (task 012). The dashboard changes little (task 014).
 - **Whole installation:** also the backup container with 2 to 20 MiB and Tailscale with 20 to 61 MiB, the latter only without a login (task 015).
 - **Smallest limit of the app that survives load:** 320 MB.
-- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 151 KB, the same files for all. Fonts: 74 KB on most pages, 110 KB on the today screen. Picture of the login: 17 KB.
+- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 153 KB, the same files for all. Fonts: 74 KB on most pages, 110 KB on the today screen. Picture of the login: 17 KB.
 - **A year of meals:** 756 KB per backup, 12 seconds for a restore.
 
 ## Needed from the user
@@ -83,8 +83,10 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
-- **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after 023.
-- **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account, after the page `/connect` exists. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
+- **The page `/connect` in Safari:** going back with its real page cache, and an app on the phone that opens instead of a website. The tests can only imitate both.
+- **One end-to-end test failed once** in 023, "stopped server, on the login and on the today screen" in WebKit, while four stacks ran. It passed 16 times in a row afterwards. If it fails in CI, look at its limit of 5 seconds after the restart.
+- **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after the test with a real app.
+- **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
 - **The new design on real devices:** the safe areas of an iPhone (tested only in Chromium), the navigation while the address bar shrinks, the button that shows the password together with password managers, and high contrast on Windows.
 - **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
 - **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.

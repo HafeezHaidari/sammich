@@ -1,43 +1,44 @@
 # Handover
 
-Snapshot of 2026-12-30, after the merge of 021 and 022. 023 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-30, after the merge of 023. 024 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
 - **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget. **6** has the today screen, editing, targets, tokens and the new design.
-- **Last tasks:** [021](tasks/021-any-ai-app.md) and [022](tasks/022-oauth-app-limits.md), the server part for any AI app. Reviewed and merged together.
-- **Current task:** [023](tasks/023-connect-page.md), the page `/connect` and the kind `ASSISTANT`, handed over on 2026-12-30. See "023 in detail".
+- **Last task:** [023](tasks/023-connect-page.md), the page `/connect` and the kind `ASSISTANT`. Reviewed and merged.
+- **Current task:** [024](tasks/024-quick-logging.md), quick logging on both phones, handed over on 2026-12-30. See "024 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 023, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 024, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 023 creates `task/023-connect-page` in `.claude/worktrees/023-connect-page`.
+None, until the worker of 024 creates `task/024-quick-logging` in `.claude/worktrees/024-quick-logging`.
 
-## 023 in detail
+## 024 in detail
 
 **Look at this in the review:**
 
-- The ID from the address must be a UUID before it becomes part of a path. Otherwise a link could send the decision to another endpoint.
-- Nothing may be allowed by accident: focus after the login, repeated Enter, double click, going back.
-- `redirectTo` contains the code. It must not be anywhere in the page, the storage, the console or the history.
-- `V3` renames the kind of all tokens. Try it with a token that was created by `main`.
+- The scripts for Android are tested only against an imitation of the app. Compare the functions they use with its documentation.
+- An amount with a decimal comma must never become another amount.
+- One tap sends at most one `POST`, and nothing repeats a request after a 401.
+- The guide must not claim that something was tried on a phone.
 
-**With the merge**, the overseer replaces `CLAUDE` with `ASSISTANT` in `ARCHITECTURE.md`, removes the note about the missing page there, and checks `local/INSTANCE.md` for commands with the old name. Then the user can update the installation and connect Claude with OAuth as the first real test.
+**After the merge**, ask the user to follow the checklist of the report on the iPhone. A test on Android needs a device that the user may not have.
 
-**Checked for 021 and 022 by the overseer:** both diffs, 1372 backend tests, CI, and a throwaway stack: six addresses of Gemini connect up to `/mcp`, 11 addresses are refused, 6,000 registrations in 10 seconds while the oldest apps connect give no error and no deadlock, a connected app answers within 143 ms meanwhile, and 100 apps with open requests lead to 503 with `Retry-After: 600`. No name, address or ID in the logs. **Not repeated:** the runs of 021 with the official SDK and the MCP Inspector, and its load test.
+**Checked for 023 by the overseer:** the diff, 1373 backend tests, CI, the pictures of ten states, and a throwaway stack: a token created by the earlier `main` works after the update, both scripts refuse `CLAUDE`, and in Chromium an app connected up to `/mcp` after a login with ten more Enter and a double click on "Allow", with one decision. Also a request decided in another tab, a lost connection, a stranger's frame (blocked), and no names or IDs in the logs. **Not repeated:** the 20 runs in a row, and going back with the real cache of Chromium, because the browser did not keep the page in that check.
 
 ## Pending user actions
 
 None of them blocks the next task. The exact commands for the user's device are in `local/INSTANCE.md`.
 
 1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
-2. **Update the installation:** copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`. It brings editing, targets, the tokens page, the new design and limits for the logs.
+2. **Update the installation:** copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`. It brings editing, targets, the tokens page, the new design, limits for the logs, and connecting AI apps with OAuth. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
 3. **Set up the daily copy of the backups** on a second device with [the guide](guides/self-hosting.md#copies-on-a-second-device).
 4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
 5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
-6. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
+6. **Connect Claude with OAuth** after the update, with [the guide](guides/connect-ai-apps.md#claude). It is the first test with a real app. The connector with the token can stay until it works.
+7. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
 
 After 1 to 4: tag `milestone-4`.
 
@@ -94,7 +95,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 13 minutes each. Four parts at once take 7 to 9 minutes: `E2E_STACK=1` to `4`, each browser with `--fully-parallel --shard=1/2` and `2/2`. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
 | root | `docker compose -p sammich-check up --build -d --wait` | the same as a throwaway copy. Do it in a fresh clone with its own `.env` and another `SAMMICH_HTTP_PORT`, and remove it with `docker compose -p sammich-check down --volumes`. |
-| root | `SAMMICH_TOKEN=… scripts/load-test.py load flood logins slow` | load test, only for a throwaway stack. The token has the kind `CLAUDE`. |
+| root | `SAMMICH_TOKEN=… scripts/load-test.py load flood logins slow` | load test, only for a throwaway stack. The token has the kind `ASSISTANT`. |
 | root | `deploy/tests/compare-compose.sh` | compares both Compose files |
 | root | `docker run --rm -v "$PWD:/w:ro" -w /w koalaman/shellcheck:stable deploy/*.sh deploy/tests/*.sh scripts/*.sh` | checks the scripts |
 | `deploy/` | `./sammich.sh help` | everything for a permanent installation |
@@ -103,7 +104,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30:
 
-- **After 021 and 022:** 1372 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
+- **After 023:** 1373 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
 - **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all nine tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.
 - **End-to-end tests** of the same dashboard: 1065 passed, 3 skipped as intended, because only Chromium can simulate the safe areas of an iPhone.
 - **CI:** can fail for reasons outside of the project. On 2026-12-30, a download of the browser took 26 of the 30 minutes that the job has. `gh run rerun <id> --failed` repeats only that job.

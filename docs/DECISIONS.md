@@ -67,8 +67,15 @@ Settled during task 015:
 - **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
 - **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
 
+## 2026-12-30: Quick logging on the phone
+
+- **Guides and scripts to paste instead of files to import.** A shortcut for the iPhone has to be signed with an Apple account, and a link to iCloud would depend on one. A file for Android could contain a token when a user passes it on.
+- **Before the history of the dashboard,** because logging matters more than looking back, and it completes milestone 5.
+- **Errors of `/oauth/authorize` stay JSON for now.** An app that works never shows them. Decide again after the test with a real app.
+
 ## 2026-12-30: Page for agreeing and new name
 
+- **Both buttons of `/connect` wait for one second.** A proposal of the worker, accepted: a double click on "Log in" could otherwise allow a stranger's app.
 - **021 and 022 were merged together.** All criteria of both are met.
 - **`/connect` has no navigation,** although every other page has one. The owner comes from another app and should decide, not look around.
 - **"Allow" never has the focus by itself.** The page can appear right after the login, where a second Enter would otherwise allow a stranger's app.
