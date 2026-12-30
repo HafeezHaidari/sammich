@@ -29,6 +29,8 @@ export function TargetsForm({ targets, onSave }: Props) {
   const [typed, setTyped] = useState<TargetsInput | null>(null);
   /** The last result, with what was typed for it and the targets that were on the screen before. */
   const [saved, setSaved] = useState<{ input: TargetsInput; before: TargetHistory; result: SavedTargets } | null>(null);
+  /** Known at once, unlike `saved`, which changes with the next render. */
+  const storedInput = useRef<TargetsInput | null>(null);
   const [nothingChanged, setNothingChanged] = useState(false);
   const [removing, setRemoving] = useState<TargetsChange | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -48,8 +50,8 @@ export function TargetsForm({ targets, onSave }: Props) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // The second case is a double click on a fast server.
-    if (running.current || isStored) {
+    // The others are a double click or a repeated Enter with a fast server.
+    if (running.current || isStored || storedInput.current === input) {
       return;
     }
     const { targets: change, errors } = readTargets(input);
@@ -71,7 +73,7 @@ export function TargetsForm({ targets, onSave }: Props) {
   async function send(change: TargetsChange) {
     await run(async () => {
       const result = await onSave(change);
-      setTyped(input);
+      storedInput.current = input;
       setSaved({ input, before: targets, result });
     });
   }
