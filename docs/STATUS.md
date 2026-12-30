@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Task 022 is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. The server part for connecting any AI app is merged. The page on which the owner agrees is missing, so only apps with a field for a token can connect so far. Task 023 is written and waits for a worker.
 
 | Task | State |
 |---|---|
@@ -17,13 +17,14 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 018 iOS widget (milestone 5) | merged, not tested on an iPhone |
 | 019 Page for tokens in the dashboard (milestone 6) | merged |
 | 020 New design of the dashboard (milestone 6) | merged |
-| 021 Connect any AI app, server part | **done by the worker, reviewed, not merged.** Its limits are corrected in 022. |
-| 022 Correct the limits for apps that register | **open**, on the branch of 021 |
+| 021 Connect any AI app, server part | merged together with 022 |
+| 022 Correct the limits for apps that register | merged |
+| 023 Page `/connect`, and the kind `CLAUDE` becomes `ASSISTANT` | **open** |
 
 ## Next
 
-1. **[Task 022](tasks/022-oauth-app-limits.md)**, on the branch `task/021-any-ai-app`. Then 021 and 022 are reviewed and merged together, see `HANDOVER.md`, "021 and 022 in detail".
-2. **The page `/connect`** for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides. The section "For the page `/connect`" of report 021 describes the API.
+1. **[Task 023](tasks/023-connect-page.md):** the page `/connect` for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides.
+2. **Test with a real AI app** through OAuth, by the user. Claude is enough, because it offers OAuth too.
 3. **Rest of milestone 5:** guides for Shortcuts on iOS and HTTP Shortcuts on Android.
 4. **Rest of milestone 6:** history, installation and offline use of the dashboard, tests on the four platforms.
 5. **User:** see "Pending user actions" in `HANDOVER.md`.
@@ -72,7 +73,7 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **Limits that are accepted**
 
-- **After 021 is merged:** links to `/oauth/authorize` with an error can lead to an address that a stranger has registered (open redirect). The standard demands it, and it gives no access. Dynamic registration is deprecated in MCP 2026-07-28 and stays at least 12 months, so metadata documents will be needed one day. A stranger can still block new connections by keeping 100 apps with open requests, which has to be repeated every 10 minutes from 10 addresses. Connected apps are not affected. Apps that run in a browser cannot read the answers, because there is no CORS.
+- **AI apps with OAuth:** links to `/oauth/authorize` with an error can lead to an address that a stranger has registered (open redirect). The standard demands it, and it gives no access. Dynamic registration is deprecated in MCP 2026-07-28 and stays at least 12 months, so metadata documents will be needed one day. A stranger can still block new connections by keeping 100 apps with open requests, which has to be repeated every 10 minutes from 10 addresses. With 100 registrations within the seconds between the registration of an app and its request, a stranger can also push that app out, and it has to be added again. Connected apps are not affected. Apps that run in a browser cannot read the answers, because there is no CORS.
 - Whoever can reach the public address can try passwords, 10 per address in 15 minutes. Guessing from many addresses is limited only by the length of the password.
 - More than 400 slow connections lock others out until they close. Only a proxy with a limit per address prevents this.
 - Own clients can block the login at home, for example a widget with a revoked token. Every client must stop after the first 401.
@@ -82,6 +83,7 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
+- **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after 023.
 - **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account, after the page `/connect` exists. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
 - **The new design on real devices:** the safe areas of an iPhone (tested only in Chromium), the navigation while the address bar shrinks, the button that shows the password together with password managers, and high contrast on Windows.
 - **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.

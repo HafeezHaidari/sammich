@@ -20,7 +20,7 @@
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
 | `docs/HOSTING.md` | comparison of hosting options | history: superseded by "Hosting" in `DECISIONS.md` and the guide for self-hosting |
-| `docs/guides/connect-ai-apps.md` | connecting ChatGPT, Gemini, Mistral, Claude and others | on demand: AI apps. **Only on the branch `task/021-any-ai-app`.** |
+| `docs/guides/connect-ai-apps.md` | connecting ChatGPT, Gemini, Mistral, Claude and others | on demand: AI apps and support for the user |
 
 ## Tasks and reports
 
@@ -28,8 +28,7 @@
 
 | Name | Label |
 |---|---|
-| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. Its report is on its branch. |
-| `022-oauth-app-limits` | **required** until it is merged. Corrects two limits of 021, on the same branch. No report yet. |
+| `023-connect-page` | **required** until it is merged. The page on which the owner agrees to an AI app, and the new name of its tokens. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -54,5 +53,7 @@
 | `018-ios-widget` | widget for the iPhone. Its report has the checklist for the real device. |
 | `019-dashboard-tokens` | page that creates, lists and revokes tokens |
 | `020-new-design` | the design of the dashboard in both modes, with all differences from the pictures and their reasons. Comparisons in `docs/reports/020/`. |
+| `021-any-ai-app` | the server part of OAuth, neutral input schemas, `Accept` and `Origin` for every AI app. Its report describes the API for the page `/connect`, the threats, and what each provider needs. |
+| `022-oauth-app-limits` | 10 redirect addresses, and the oldest waiting app makes room. Its report explains the order of the locks. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

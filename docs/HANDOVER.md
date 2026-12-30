@@ -1,35 +1,32 @@
 # Handover
 
-Snapshot of 2026-12-30 for the next overseer, after the third handover. 020 is merged, 022 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-30, after the merge of 021 and 022. 023 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
 - **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget. **6** has the today screen, editing, targets, tokens and the new design.
-- **Last task:** [020](tasks/020-new-design.md), the new design. Reviewed and merged.
-- **Current task:** [022](tasks/022-oauth-app-limits.md), handed over on 2026-12-30. It corrects two limits of [021](tasks/021-any-ai-app.md) on the same branch, see "021 and 022 in detail".
+- **Last tasks:** [021](tasks/021-any-ai-app.md) and [022](tasks/022-oauth-app-limits.md), the server part for any AI app. Reviewed and merged together.
+- **Current task:** [023](tasks/023-connect-page.md), the page `/connect` and the kind `ASSISTANT`, handed over on 2026-12-30. See "023 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 022, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 023, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-| Branch | Worktree | State |
-|---|---|---|
-| `task/021-any-ai-app`, on GitHub only up to `dd72f76` | `.claude/worktrees/021-any-ai-app` | 021 is complete there, up to `dd72f76`. Then `main` was merged into it, so that the worker of 022 has the current documents. **Keep both.** The reports of 021 and 022 are only there. |
+None, until the worker of 023 creates `task/023-connect-page` in `.claude/worktrees/023-connect-page`.
 
-## 021 and 022 in detail
+## 023 in detail
 
-**021 was checked by the overseer:** report, the code of the login and of `/mcp`, the migration and the settings, `./mvnw verify` with 1362 tests, `compare-compose.sh`, and CI, where all jobs passed. **Not repeated:** the runs with the official SDK and the MCP Inspector, the flood and the load test, which the report describes.
+**Look at this in the review:**
 
-**Why it is not merged:** criterion 4 failed. Google names 6 redirect addresses for Gemini, and the contract allowed 5. That was a mistake of the overseer. `ARCHITECTURE.md` is corrected, and 022 brings the code in line with it. `V2__add_oauth.sql` can be edited only until the merge.
+- The ID from the address must be a UUID before it becomes part of a path. Otherwise a link could send the decision to another endpoint.
+- Nothing may be allowed by accident: focus after the login, repeated Enter, double click, going back.
+- `redirectTo` contains the code. It must not be anywhere in the page, the storage, the console or the history.
+- `V3` renames the kind of all tokens. Try it with a token that was created by `main`.
 
-**Look at this in the review of 022:**
+**With the merge**, the overseer replaces `CLAUDE` with `ASSISTANT` in `ARCHITECTURE.md`, removes the note about the missing page there, and checks `local/INSTANCE.md` for commands with the old name. Then the user can update the installation and connect Claude with OAuth as the first real test.
 
-- Replacing waiting apps makes a race possible that hardly existed before: an app is removed between being found and storing its request. That must be a 400, never a 500 and never a link to a request that does not exist.
-- The order of locks. 021 had a deadlock there.
-- Nothing but the constraint for the number of addresses changed in the migration.
-
-**With the merge**, the overseer updates `ARCHITECTURE.md` with the section "For the architecture document" of report 021: three tables (now 1 to 10 addresses), `SAMMICH_ALLOWED_ORIGINS`, the format of the errors, the exceptions without a login. The note "OAuth is not in `main` yet" gets shorter, and `INDEX.md` gets the guide and moves 021 and 022 to the finished tasks.
+**Checked for 021 and 022 by the overseer:** both diffs, 1372 backend tests, CI, and a throwaway stack: six addresses of Gemini connect up to `/mcp`, 11 addresses are refused, 6,000 registrations in 10 seconds while the oldest apps connect give no error and no deadlock, a connected app answers within 143 ms meanwhile, and 100 apps with open requests lead to 503 with `Retry-After: 600`. No name, address or ID in the logs. **Not repeated:** the runs of 021 with the official SDK and the MCP Inspector, and its load test.
 
 ## Pending user actions
 
@@ -106,7 +103,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30:
 
-- **Third handover:** on `main` 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget, `compare-compose.sh` and `shellcheck`. On the branch of 021, 1362 backend tests. The end-to-end tests ran only in CI.
+- **After 021 and 022:** 1372 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
 - **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all nine tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.
 - **End-to-end tests** of the same dashboard: 1065 passed, 3 skipped as intended, because only Chromium can simulate the safe areas of an iPhone.
 - **CI:** can fail for reasons outside of the project. On 2026-12-30, a download of the browser took 26 of the 30 minutes that the job has. `gh run rerun <id> --failed` repeats only that job.
@@ -117,7 +114,6 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Cleanup candidates**, kept because other projects might use them, because they are needed again soon, or because they are history:
 
-- The branch and worktree of 021, only after the merge of 022
 - Docker images: `cloudflare/cloudflared:2026.12.2`, `debian:trixie`, `debian:bookworm`, `debian:13-slim`, `koalaman/shellcheck`
 - Docker images that development needs: `postgres:18`, `eclipse-temurin:25-jdk` and `25-jre`, `node:24-slim`, `testcontainers/ryuk`
 - Docker's build cache, which is shared by all projects. All other images and containers belong to other projects.

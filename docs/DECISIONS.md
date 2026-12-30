@@ -67,6 +67,15 @@ Settled during task 015:
 - **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
 - **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
 
+## 2026-12-30: Page for agreeing and new name
+
+- **021 and 022 were merged together.** All criteria of both are met.
+- **`/connect` has no navigation,** although every other page has one. The owner comes from another app and should decide, not look around.
+- **"Allow" never has the focus by itself.** The page can appear right after the login, where a second Enter would otherwise allow a stranger's app.
+- **A decision without an answer is not repeated.** The app starts again. The lost code gives no access, because only the app could use it.
+- **`CLAUDE` gets no alias.** The only installation gets the scripts together with the server, and a second name would have to be explained forever. Existing tokens are renamed by the migration and keep working. An update that fails restores the database too, so the older version never meets the new name.
+- **The page and the name are one task,** because both change the dashboard and its tests, so two workers would touch the same files.
+
 ## 2026-12-30: Any AI model
 
 Requested by the user: the project must work with any AI model.
