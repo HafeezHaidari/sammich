@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: sammich
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sammich
+    username: sammich
+    # Required. DatabasePasswordCheck stops the application if it is missing or blank.
+    password: ${SAMMICH_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  lifecycle:
+    # Shorter than stop_grace_period in compose.yaml.
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+
+# The management port must never be published.
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
