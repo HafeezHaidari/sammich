@@ -42,6 +42,15 @@ export function compose(...args: string[]): string {
   });
 }
 
+/** Removes containers, data and the image. "--rmi local" of Compose does not find the image reliably. */
+export function removeStack(): void {
+  compose("down", "--volumes");
+  const image = `${PROJECT}-app`;
+  if (execFileSync("docker", ["image", "ls", "--quiet", image], { encoding: "utf8" }).trim() !== "") {
+    execFileSync("docker", ["image", "rm", image], { stdio: "ignore" });
+  }
+}
+
 export function sql(statement: string): void {
   compose("exec", "-T", "db", "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "sammich", "-d", "sammich", "-c", statement);
 }

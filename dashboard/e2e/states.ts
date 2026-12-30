@@ -134,7 +134,7 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await page.context().setOffline(true);
       await page.getByRole("button", { name: "Log out" }).click();
       await expect(page.getByText("You are still logged in.")).toBeVisible();
-      await expect(page.getByRole("alert")).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
     },
   },
   {
