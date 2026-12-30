@@ -330,7 +330,8 @@ class OAuthAttackTests extends OAuthTests {
 			"[\"http://app.example.org/\"]", "[\"http://192.168.0.2/\"]", "[\"https://app.example.org/#x\"]",
 			"[\"https://user@app.example.org/\"]", "[\"https://app.example.org/\", \"javascript:alert(1)\"]",
 			"[\"https://a.example/1\", \"https://a.example/2\", \"https://a.example/3\", \"https://a.example/4\", "
-					+ "\"https://a.example/5\", \"https://a.example/6\"]" })
+					+ "\"https://a.example/5\", \"https://a.example/6\", \"https://a.example/7\", \"https://a.example/8\", "
+					+ "\"https://a.example/9\", \"https://a.example/10\", \"https://a.example/11\"]" })
 	void unsafeAddressesCannotBeRegistered(String redirectUris) {
 		assertOAuthError(post(REGISTER, "{\"redirect_uris\": " + redirectUris + "}"), 400, "invalid_redirect_uri");
 		assertOAuthError(post(REGISTER, "{}"), 400, "invalid_redirect_uri");

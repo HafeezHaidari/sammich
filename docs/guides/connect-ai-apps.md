@@ -31,7 +31,7 @@ Taken from the official pages on 2026-12-30. **Only the way with a token in Clau
 | [Claude](#claude) | token, or OAuth | every plan. Free plans have one custom connector. |
 | [Mistral](#mistral) | token, or OAuth | you must be the administrator, which you are in your own account |
 | [ChatGPT](#chatgpt) | only OAuth | the help page names only the plans Business, Enterprise and Edu. In the browser. |
-| [Gemini](#gemini) | only OAuth | 18 or older, in the USA, personal account, English. **Will probably not work yet**, see below. |
+| [Gemini](#gemini) | only OAuth | 18 or older, in the USA, personal account, English. **Nobody has tested it with Sammich**, see below. |
 | [Other apps](#other-apps) | token, or OAuth | depends on the app |
 | [Local models](#local-models) | token | an app with MCP |
 
@@ -89,7 +89,7 @@ Only with OAuth, so **not usable yet**.
 4. In a chat, type `@` and choose Sammich.
 
 - **Conditions:** 18 or older, in the USA, a personal Google account, **History** on, and only in English.
-- **Known problem:** users report that Gemini registers with six addresses at once. Sammich accepts at most five and would refuse that.
+- **Not tested:** Sammich accepts the six addresses that Gemini registers at once, but it was not tested with Gemini. In the report of a user linked below, another server accepted all six too, but Gemini never exchanged the code, so the connection failed.
 
 Sources: [Custom apps for Gemini](https://support.google.com/gemini/answer/17209137?hl=en), [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405), not confirmed by Google.
 
@@ -138,7 +138,7 @@ A model alone cannot use Sammich. It needs an app with MCP, and a model that can
 | 403, "forbidden" | The token has another kind than `CLAUDE`, or the app runs in a browser, see [Other apps](#other-apps). |
 | "Not found" instead of a page for agreeing | This is the page for agreeing, which comes with a later version. Use a token. |
 | "Too many registrations" | Wait one hour. |
-| "Too many apps are waiting" | Many apps registered without finishing. Try again the next day. Connected apps are not affected. |
-| "is not a registered app" | An app that is not connected within a day is forgotten. Remove Sammich in the app and add it again. |
+| "Too many apps are waiting" | Many apps are just asking for access. Try again in 10 minutes. Connected apps are not affected. |
+| "is not a registered app" | An app that is not connected within a day is forgotten, and earlier if many others register. Remove Sammich in the app and add it again. |
 
 **Disconnect:** revoke the access under **Tokens** in the dashboard, and remove Sammich in the app. Revoking works at once, whatever the app does.

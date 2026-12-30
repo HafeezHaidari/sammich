@@ -42,7 +42,7 @@ import sammich.common.ValidationException;
 @RestController
 class OAuthController {
 
-	private static final int MAX_REDIRECT_URIS = 5;
+	private static final int MAX_REDIRECT_URIS = 10;
 
 	private static final int MAX_NAME_LENGTH = 100;
 
@@ -249,8 +249,7 @@ class OAuthController {
 		String issuer = this.addresses.issuer();
 		OAuthParameters target = OAuthParameters.ofQuery(request, TARGET_PARAMETERS);
 		OAuthApp app = this.apps.findAfterCleaningUp(target.get("client_id"))
-			.orElseThrow(() -> new ValidationException(List.of(new InvalidField("client_id",
-					"is not a registered app. Remove the connection in the app and add it again."))));
+			.orElseThrow(OAuthController::unknownApp);
 		String redirectUri = target.get("redirect_uri");
 		RedirectAddress address = (redirectUri != null) ? RedirectAddress.parse(redirectUri) : null;
 		if (address == null || !app.mayUse(address)) {
@@ -263,7 +262,8 @@ class OAuthController {
 		String location;
 		try {
 			check(parameters);
-			UUID id = this.connections.add(app, redirectUri, state, parameters.get("code_challenge"));
+			UUID id = this.connections.add(app, redirectUri, state, parameters.get("code_challenge"))
+				.orElseThrow(OAuthController::unknownApp);
 			location = issuer + "/connect?request=" + id;
 		}
 		catch (OAuthException ex) {
@@ -274,6 +274,11 @@ class OAuthController {
 			.cacheControl(noStore())
 			.header("Referrer-Policy", "no-referrer")
 			.build();
+	}
+
+	private static ValidationException unknownApp() {
+		return new ValidationException(List.of(new InvalidField("client_id",
+				"is not a registered app. Remove the connection in the app and add it again.")));
 	}
 
 	/** The scope is not checked: there is only one, the owner agrees to it, and the answer to the app names it. */

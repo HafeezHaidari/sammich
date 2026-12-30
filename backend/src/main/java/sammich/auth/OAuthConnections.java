@@ -83,14 +83,16 @@ class OAuthConnections {
 			UUID accessTokenId) {
 	}
 
-	/** Stores a request that was already checked, and returns its ID. */
-	UUID add(OAuthApp app, String redirectUri, String state, String codeChallenge) {
+	/** Stores a request that was already checked. Returns its ID, or nothing if the app was removed in the meantime. */
+	Optional<UUID> add(OAuthApp app, String redirectUri, String state, String codeChallenge) {
 		UUID id = UUID.randomUUID();
 		Instant now = AccessTokenService.now(this.clock);
-		this.jdbcClient.sql("""
+		// Waits if the app is just being removed. After that, it is not found. Otherwise, the lock keeps it.
+		int stored = this.jdbcClient.sql("""
 				INSERT INTO oauth_request (id, app_id, redirect_uri, state, code_challenge, resource, created_at,
 				    expires_at)
-				VALUES (:id, :appId, :redirectUri, :state, :codeChallenge, :resource, :now, :expiresAt)""")
+				SELECT :id, id, :redirectUri, :state, :codeChallenge, :resource, :now, :expiresAt
+				FROM oauth_app WHERE id = :appId FOR KEY SHARE""")
 			.param("id", id)
 			.param("appId", app.id())
 			.param("redirectUri", redirectUri)
@@ -100,15 +102,20 @@ class OAuthConnections {
 			.param("now", AccessTokenService.timestamp(now))
 			.param("expiresAt", AccessTokenService.timestamp(now.plus(REQUEST_LIFETIME)))
 			.update();
+		if (stored == 0) {
+			return Optional.empty();
+		}
 		this.jdbcClient.sql("""
 				DELETE FROM oauth_request WHERE id IN (
-				    SELECT id FROM oauth_request WHERE app_id = :appId AND id <> :id
-				    ORDER BY created_at DESC, id OFFSET :others)""")
+				    SELECT id FROM oauth_request WHERE id IN (
+				        SELECT id FROM oauth_request WHERE app_id = :appId AND id <> :id
+				        ORDER BY created_at DESC, id OFFSET :others)
+				    FOR UPDATE SKIP LOCKED)""")
 			.param("appId", app.id())
 			.param("id", id)
 			.param("others", MAX_REQUESTS_PER_APP - 1)
 			.update();
-		return id;
+		return Optional.of(id);
 	}
 
 	Request get(UUID id) {
@@ -126,6 +133,9 @@ class OAuthConnections {
 	String decide(UUID id, boolean allow) {
 		return this.transaction.execute((status) -> {
 			Request request = get(id);
+			if (!this.apps.keep(request.appId())) {
+				throw requestNotFound();
+			}
 			// Of two simultaneous decisions, only one deletes the row.
 			if (this.jdbcClient.sql("DELETE FROM oauth_request WHERE id = :id").param("id", id).update() == 0) {
 				throw requestNotFound();
@@ -171,6 +181,8 @@ class OAuthConnections {
 		// Nothing is thrown inside, because that would undo the revocation.
 		return this.transaction.execute((status) -> {
 			String hash = Secrets.hash(exchange.code());
+			// If the app was removed, its codes are gone too, and the code is not found.
+			this.apps.keep(exchange.app().id());
 			// The lock lets a second exchange wait until the first one has stored its token.
 			Optional<Code> found = this.jdbcClient.sql("SELECT * FROM oauth_code WHERE code_hash = :hash FOR UPDATE")
 				.param("hash", hash)

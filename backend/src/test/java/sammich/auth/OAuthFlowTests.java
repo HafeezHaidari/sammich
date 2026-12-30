@@ -118,6 +118,48 @@ class OAuthFlowTests extends OAuthTests {
 		assertThat(mcp(accessToken(response)).statusCode()).isEqualTo(200);
 	}
 
+	/** Google names these for Gemini, and an app has to register all of them at once. */
+	@Test
+	void geminiConnectsWithEachOfItsSixAddresses() {
+		List<String> addresses = new ArrayList<>();
+		for (String host : List.of("oauth-redirect", "oauth-redirect-sandbox", "oauth-redirect-test")) {
+			for (String path : List.of("r", "a")) {
+				addresses.add("https://" + host + ".googleusercontent.com/" + path
+						+ "/user_bound_custom-mcp-1-sammich_example_com");
+			}
+		}
+		JsonNode app = json(registered("""
+				{"client_name": "Gemini", "redirect_uris": ["%s"], "token_endpoint_auth_method": "client_secret_post"}"""
+			.formatted(String.join("\", \"", addresses))));
+		String clientId = app.path("client_id").asString();
+		assertThat(app.path("redirect_uris").size()).isEqualTo(6);
+
+		for (String address : addresses) {
+			Map<String, String> request = with(authorization(clientId, address), "resource", null);
+			String code = answer(allow(requestId(request)), address).get("code");
+			Map<String, String> exchange = with(exchange(clientId, address, code), "resource", null);
+			String token = accessToken(token(with(exchange, "client_secret", app.path("client_secret").asString())));
+			assertThat(mcp(token).statusCode()).as(address).isEqualTo(200);
+		}
+	}
+
+	@Test
+	void appRegistersUpToTenAddresses() {
+		List<String> addresses = new ArrayList<>();
+		for (int i = 1; i <= 10; i++) {
+			addresses.add("https://app.example.org/" + i);
+		}
+		String metadata = "{\"redirect_uris\": [\"%s\"], \"token_endpoint_auth_method\": \"none\"}";
+		String clientId = json(registered(metadata.formatted(String.join("\", \"", addresses)))).path("client_id")
+			.asString();
+		requestId(authorization(clientId, "https://app.example.org/10"));
+
+		addresses.add("https://app.example.org/11");
+		assertOAuthError(post(REGISTER, metadata.formatted(String.join("\", \"", addresses))), 400,
+				"invalid_redirect_uri");
+		assertThat(count("oauth_app")).isEqualTo(1);
+	}
+
 	static String basic(String id, String secret) {
 		return "Basic " + Base64.getEncoder()
 			.encodeToString((encode(id) + ":" + encode(secret)).getBytes(StandardCharsets.UTF_8));

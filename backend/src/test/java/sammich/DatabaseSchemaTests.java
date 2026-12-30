@@ -9,9 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** Compares the migrated database with the section "Data model" in docs/ARCHITECTURE.md. */
 @Import(TestcontainersConfiguration.class)
@@ -139,6 +141,19 @@ class DatabaseSchemaTests {
 				expires_at timestamp with time zone
 				access_token_id uuid, null
 				""");
+	}
+
+	@Test
+	void appHasUpToTenAddresses() {
+		String insert = """
+				INSERT INTO oauth_app (id, redirect_uris, created_at)
+				VALUES (gen_random_uuid(), array_fill('https://app.example.org/'::text, ARRAY[?]), now())""";
+
+		assertThat(this.jdbcTemplate.update(insert, 10)).isEqualTo(1);
+		this.jdbcTemplate.update("DELETE FROM oauth_app");
+		assertThatExceptionOfType(DataIntegrityViolationException.class)
+			.isThrownBy(() -> this.jdbcTemplate.update(insert, 11))
+			.withMessageContaining("oauth_app_redirect_uris_count");
 	}
 
 	@Test

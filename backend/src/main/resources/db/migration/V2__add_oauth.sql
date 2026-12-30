@@ -13,7 +13,7 @@ CREATE TABLE oauth_app (
     CONSTRAINT oauth_app_pk PRIMARY KEY (id),
     CONSTRAINT oauth_app_name_length CHECK (char_length(name) BETWEEN 1 AND 100),
     CONSTRAINT oauth_app_secret_hash_format CHECK (secret_hash ~ '^[0-9a-f]{64}$'),
-    CONSTRAINT oauth_app_redirect_uris_count CHECK (cardinality(redirect_uris) BETWEEN 1 AND 5)
+    CONSTRAINT oauth_app_redirect_uris_count CHECK (cardinality(redirect_uris) BETWEEN 1 AND 10)
 );
 
 -- Waits for the decision of the owner, and is deleted with it.
