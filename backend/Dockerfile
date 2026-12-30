@@ -30,7 +30,7 @@ ENV MALLOC_ARENA_MAX=2
 
 EXPOSE 8080
 
-# Every area has a limit, so that the total stays below 512 MB, see "Memory" in README.md:
+# Every large area has a limit, so that the total stays below 512 MB:
 # - The heap gets 40% of the container's limit, the areas below need the rest.
 # - The serial collector needs almost no memory itself. G1 needs about 50 MB and one thread per core.
 # - Only the first compiler. The second one needs much memory for a short time, and one user needs no peak speed.

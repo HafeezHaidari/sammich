@@ -31,7 +31,7 @@ The script asks for the owner password and prints the token. It is shown only on
 
 ## Memory
 
-Containers have fixed limits without swap: 512 MB for the app and 256 MB for the database. A server with 1 GB is enough for both. `SAMMICH_APP_MEMORY` in `.env` changes the limit of the app, for example `768m`. Its heap gets 40% of the limit. With less than 320 MB, the app is killed under load.
+Containers have fixed limits without swap: 512 MB for the app and 256 MB for the database. A server with 1 GB should be enough to run both, but not to build the image. That was calculated, not tested. `SAMMICH_APP_MEMORY` in `.env` changes the limit of the app, for example `768m`. Its heap gets 40% of the limit. With less than 320 MB, the app is killed under load.
 
 `scripts/load-test.py` checks a **throwaway** stack under load. It stores thousands of invented meals, so never use it with real data.
 
