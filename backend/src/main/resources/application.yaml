@@ -6,6 +6,10 @@ spring:
     username: sammich
     # Required. DatabasePasswordCheck stops the application if it is missing or blank.
     password: ${SAMMICH_DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        # PostgreSQL adds row data to constraint errors. This keeps it out of exceptions and logs.
+        logServerErrorDetail: "false"
   jpa:
     hibernate:
       ddl-auto: validate
@@ -34,3 +38,11 @@ management:
     health:
       show-details: never
       show-components: never
+
+# These loggers would write product names and values. ApiExceptionHandler logs errors without them.
+logging:
+  level:
+    # Text of database errors.
+    org.hibernate.orm.jdbc.error: "off"
+    # Request line of malformed requests, including the search query.
+    org.apache.coyote.http11.Http11Processor: warn

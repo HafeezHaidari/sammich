@@ -33,6 +33,9 @@ services:
   db:
     image: postgres:18
     restart: unless-stopped
+    # Failed statements must not leave product names or values in the log. "terse" removes the row
+    # data of constraint errors, the second setting the text of the statement.
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic"]
     environment:
       POSTGRES_DB: sammich
       POSTGRES_USER: sammich

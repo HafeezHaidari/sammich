@@ -1,0 +1,109 @@
+package sammich;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.charset.StandardCharsets;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Base for REST tests. They send real HTTP requests to the application with a PostgreSQL
+ * container. The tables are emptied before each test.
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "management.server.port=0")
+public abstract class RestTests {
+
+	private static HttpClient client;
+
+	@LocalServerPort
+	protected int port;
+
+	@Autowired
+	protected JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private JsonMapper jsonMapper;
+
+	@BeforeAll
+	static void openClient() {
+		client = HttpClient.newHttpClient();
+	}
+
+	@AfterAll
+	static void closeClient() {
+		client.close();
+	}
+
+	@BeforeEach
+	void emptyTables() {
+		this.jdbcTemplate.execute("TRUNCATE meal_entry, meal_log, product, targets, access_token");
+	}
+
+	protected HttpResponse<String> get(String path) {
+		return send(request(path).GET());
+	}
+
+	protected HttpResponse<String> post(String path, String json) {
+		return send(request(path).header("Content-Type", "application/json").POST(BodyPublishers.ofString(json)));
+	}
+
+	protected HttpResponse<String> put(String path, String json) {
+		return send(request(path).header("Content-Type", "application/json").PUT(BodyPublishers.ofString(json)));
+	}
+
+	protected HttpRequest.Builder request(String path) {
+		return HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + path));
+	}
+
+	protected HttpResponse<String> send(HttpRequest.Builder request) {
+		try {
+			return client.send(request.build(), BodyHandlers.ofString());
+		}
+		catch (IOException ex) {
+			throw new IllegalStateException(ex);
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(ex);
+		}
+	}
+
+	protected JsonNode json(HttpResponse<String> response) {
+		return this.jsonMapper.readTree(response.body());
+	}
+
+	protected static String encode(String queryParameter) {
+		return URLEncoder.encode(queryParameter, StandardCharsets.UTF_8);
+	}
+
+	/** Checks status, content type and code of an error, and returns its body. */
+	protected JsonNode assertProblem(HttpResponse<String> response, int status, String code) {
+		assertThat(response.statusCode()).as(response.body()).isEqualTo(status);
+		assertThat(response.headers().firstValue("Content-Type")).hasValue("application/problem+json");
+		JsonNode problem = json(response);
+		assertThat(problem.path("code").asString()).isEqualTo(code);
+		assertThat(problem.path("status").intValue()).isEqualTo(status);
+		assertThat(response.body()).doesNotContain("Exception", "sammich.", "org.", "java.", "SQL", "insert into");
+		return problem;
+	}
+
+}
