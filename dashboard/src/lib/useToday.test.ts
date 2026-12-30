@@ -286,3 +286,50 @@ describe("change", () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("isUpToDate", () => {
+  const send = (result: Awaited<ReturnType<typeof start>>["result"], error?: unknown) =>
+    act(() => result.current.change(() => (error ? Promise.reject(error) : Promise.resolve())).catch(() => {}));
+
+  it("is false after a failed refresh until the next one works", async () => {
+    const { result } = await start();
+    expect(result.current.isUpToDate).toBe(true);
+    load.mockRejectedValueOnce(new ApiError("unreachable"));
+    await act(async () => result.current.refresh());
+    expect(result.current.isUpToDate).toBe(false);
+    await act(async () => result.current.refresh());
+    expect(result.current.isUpToDate).toBe(true);
+  });
+
+  it.each([new ApiError("unreachable"), new ApiError("server", 500), new Error("unknown")])(
+    "is false after a change without a clear answer: %s",
+    async (error) => {
+      const { result } = await start();
+      await send(result, error);
+      expect(result.current.isUpToDate).toBe(false);
+
+      let wasOld!: boolean;
+      await act(async () => {
+        wasOld = result.current.refreshIfOld();
+      });
+      expect(wasOld).toBe(true);
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(result.current.isUpToDate).toBe(true);
+    },
+  );
+
+  it("stays true after a change that was refused", async () => {
+    const { result } = await start();
+    await send(result, new ApiError("invalid", 400));
+    expect(result.current.isUpToDate).toBe(true);
+    expect(result.current.refreshIfOld()).toBe(false);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("is false between a change and the new data", async () => {
+    const { result } = await start();
+    load.mockReturnValue(new Promise(() => {}));
+    await send(result);
+    expect(result.current.isUpToDate).toBe(false);
+  });
+});

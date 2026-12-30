@@ -1,8 +1,8 @@
 "use client";
 
 import { type FormEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
-import { ApiError, type Entry, type EntryChanges } from "@/lib/api";
-import { changesOf, inputOf } from "@/lib/entryForm";
+import type { Entry, EntryChanges } from "@/lib/api";
+import { changesOfEdited, type EntryInput, inputOf } from "@/lib/entryForm";
 import { isOtherTimezone } from "@/lib/format";
 import { useSubmit } from "@/lib/useSubmit";
 import { Dialog, type DialogHandle, Question } from "./Dialog";
@@ -22,7 +22,12 @@ const LABELS = {
 interface Props {
   /** Gets the focus if the button that opened the dialog is gone. */
   fallback: RefObject<HTMLElement | null>;
+  /** The entry when the dialog was opened. */
   entry: Entry;
+  /** The entry in the data of the screen, which can be newer. Missing if it is not there any more. */
+  latest: Entry | undefined;
+  /** Whether the data of the screen may be compared with. */
+  isUpToDate: boolean;
   timezone: string;
   /** Both fail only if the dialog should stay open and show why. */
   onSave: (changes: EntryChanges) => Promise<void>;
@@ -31,11 +36,13 @@ interface Props {
 }
 
 /** The inputs keep their own text, so nothing that happens around the dialog can change it. */
-export function EntryDialog({ fallback, entry, timezone, onSave, onDelete, onClose }: Props) {
+export function EntryDialog(props: Props) {
+  const { fallback, entry, latest, isUpToDate, timezone, onSave, onDelete, onClose } = props;
   const dialog = useRef<DialogHandle>(null);
   const form = useRef<HTMLFormElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
-  const uncertain = useRef<EntryChanges>({});
+  /** Names of the fields the user has edited, also if they have their first value again. */
+  const edited = useRef(new Set<string>());
   const [initial] = useState(() => inputOf(entry, timezone));
   const [asking, setAsking] = useState(false);
   const { busy, fields, other, error, run, reject, reset, running } = useSubmit(form, LABELS);
@@ -55,18 +62,10 @@ export function EntryDialog({ fallback, entry, timezone, onSave, onDelete, onClo
       return;
     }
     const data = new FormData(event.currentTarget);
-    const text = (name: string) => String(data.get(name) ?? "");
-    const input = {
-      amount: text("amount"),
-      description: text("estimate.description"),
-      kcal: text("estimate.kcal"),
-      protein: text("estimate.protein"),
-      carbs: text("estimate.carbs"),
-      fat: text("estimate.fat"),
-      date: text("date"),
-      time: text("time"),
-    };
-    const { changes, errors } = changesOf(entry, timezone, input, uncertain.current);
+    const input: Partial<EntryInput> = Object.fromEntries(
+      [...edited.current].map((name) => [name.replace("estimate.", ""), String(data.get(name) ?? "")]),
+    );
+    const { changes, errors } = changesOfEdited(latest, entry, timezone, input, isUpToDate);
     if (Object.keys(errors).length > 0) {
       reject(errors);
       return;
@@ -75,18 +74,7 @@ export function EntryDialog({ fallback, entry, timezone, onSave, onDelete, onClo
       dialog.current?.close();
       return;
     }
-    const saved = await run(async () => {
-      try {
-        await onSave(changes);
-      } catch (failure) {
-        // Without a clear answer, nobody knows whether they were stored.
-        if (failure instanceof ApiError && (failure.kind === "unreachable" || failure.kind === "server")) {
-          uncertain.current = { ...uncertain.current, ...changes };
-        }
-        throw failure;
-      }
-    });
-    if (saved) {
+    if (await run(() => onSave(changes))) {
       dialog.current?.close();
     }
   }
@@ -107,7 +95,17 @@ export function EntryDialog({ fallback, entry, timezone, onSave, onDelete, onClo
   return (
     <Dialog ref={dialog} title={entry.name} fallback={fallback} running={running} onClose={onClose}>
       {/* POST and no history, so that the browser never keeps the values. Hidden while asking, so that they stay. */}
-      <form ref={form} className={styles.form} method="post" autoComplete="off" noValidate hidden={asking} onSubmit={save}>
+      <form
+        ref={form}
+        className={styles.form}
+        method="post"
+        autoComplete="off"
+        noValidate
+        hidden={asking}
+        // Unlike "onChange", React also calls this if the same value was pasted.
+        onInput={(event) => edited.current.add((event.target as HTMLInputElement).name)}
+        onSubmit={save}
+      >
         {entry.amount !== null ? (
           <NumberField
             label={`Amount in ${entry.basis === "ML" ? "ml" : "g"}`}

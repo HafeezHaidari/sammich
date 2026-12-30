@@ -208,3 +208,16 @@ export async function blockAddress(page: Page): Promise<void> {
     expect(response.status()).toBe(401);
   }
 }
+
+/** The next change of an entry or of targets reaches the server and is stored, but its answer gets lost. */
+export async function loseAnswer(page: Page): Promise<void> {
+  let isLost = false;
+  await page.route(/\/api\/v1\/(entries\/|targets(\/\d|$))/, async (route) => {
+    if (isLost) {
+      return route.fallback();
+    }
+    isLost = true;
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort();
+  });
+}

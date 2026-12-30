@@ -37,20 +37,19 @@ export function inputOf(entry: Entry, timezone: string): EntryInput {
  * Returns only what the user changed. The API sends rounded values and the form shows minutes, so sending the others
  * back would lose decimals and seconds.
  *
- * @param uncertain changes of an earlier attempt that may have been stored although it failed. They are sent again,
- *     also if the user has restored the first value.
+ * @param always what to send also if it equals the entry
  */
 export function changesOf(
   entry: Entry,
   timezone: string,
   input: EntryInput,
-  uncertain: EntryChanges,
+  always: Partial<Record<keyof EntryChanges, unknown>>,
 ): { changes: EntryChanges; errors: FieldErrors } {
   const changes: EntryChanges = {};
   const errors: FieldErrors = {};
   if (entry.amount !== null) {
     const amount = requireNumber("amount", input.amount ?? "", errors);
-    if (amount !== entry.amount || uncertain.amount !== undefined) {
+    if (amount !== entry.amount || always.amount !== undefined) {
       changes.amount = amount;
     }
   } else {
@@ -59,15 +58,40 @@ export function changesOf(
       estimate[name] = requireNumber(`estimate.${name}`, input[name] ?? "", errors);
     }
     const isChanged = estimate.description !== entry.name || VALUES.some((name) => estimate[name] !== entry[name]);
-    if (isChanged || uncertain.estimate !== undefined) {
+    if (isChanged || always.estimate !== undefined) {
       changes.estimate = estimate;
     }
   }
   const before = inputOf(entry, timezone);
   if (input.date === "" || input.time === "") {
     errors.eatenAt = "Enter a date and a time.";
-  } else if (input.date !== before.date || input.time !== before.time || uncertain.eatenAt !== undefined) {
+  } else if (input.date !== before.date || input.time !== before.time || always.eatenAt !== undefined) {
     changes.eatenAt = `${input.date}T${input.time}`;
   }
   return { changes, errors };
+}
+
+/**
+ * Like `changesOf`, for a form in which the user has edited only some fields. The others follow the newest data.
+ *
+ * @param latest the entry in the data of the screen. Missing if it is not there any more.
+ * @param shown the entry when the form was opened
+ * @param edited the fields the user has edited, also if they have their first value again
+ * @param isUpToDate whether the data of the screen may be compared with. If not, everything edited is sent.
+ */
+export function changesOfEdited(
+  latest: Entry | undefined,
+  shown: Entry,
+  timezone: string,
+  edited: Partial<EntryInput>,
+  isUpToDate: boolean,
+): { changes: EntryChanges; errors: FieldErrors } {
+  const entry = latest ?? shown;
+  const always: Partial<Record<keyof EntryChanges, true>> = {};
+  if (latest === undefined || !isUpToDate) {
+    for (const name of Object.keys(edited)) {
+      always[name === "amount" ? "amount" : name === "date" || name === "time" ? "eatenAt" : "estimate"] = true;
+    }
+  }
+  return changesOf(entry, timezone, { ...inputOf(entry, timezone), ...edited }, always);
 }

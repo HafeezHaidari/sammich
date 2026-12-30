@@ -4,6 +4,7 @@ import {
   type Api,
   endSessions,
   expect,
+  loseAnswer,
   openTargets,
   openToday,
   returnToTab,
@@ -359,4 +360,146 @@ test("the login leads back to the targets", async ({ page, api, apiRequests }) =
   await submitPassword(page, ownerPassword());
   await expect(page).toHaveURL(/\/targets$/);
   await expectForm(page, "2200", "150", "240", "70");
+});
+
+test("a first value is sent again after a change without an answer", async ({ page, api, apiRequests }) => {
+  await api.setTargets(TARGETS);
+  await openTargets(page);
+  await loseAnswer(page);
+  await fill(page, { Protein: "160" });
+  await saveButton(page).click();
+  await expect(form(page).getByRole("alert")).toContainText("Sammich cannot be reached.");
+  // The page finds out by itself that it was stored, and the input stays.
+  await expect(current(page)).toContainText("160 g");
+  await expectForm(page, "2200", "160", "240", "70");
+  await expectScreenToMatch(page, api);
+
+  await fill(page, { Protein: "150" });
+  await saveButton(page).dblclick();
+  await expect(page.getByText("The targets were saved.")).toBeVisible();
+  await expect(current(page)).toContainText("150 g");
+  expect(writes(apiRequests)).toHaveLength(2);
+  expect((await expectScreenToMatch(page, api)).current).toMatchObject(TARGETS);
+
+  // Now everything is up to date again.
+  await fill(page, { Protein: "150" });
+  await saveButton(page).click();
+  await expect(page.getByText("Nothing was changed.")).toBeVisible();
+  expect(writes(apiRequests)).toHaveLength(2);
+});
+
+test("a first value is sent again also if the targets cannot be loaded", async ({ page, api, apiRequests }) => {
+  await api.setTargets(TARGETS);
+  await openTargets(page);
+  await loseAnswer(page);
+  await withoutRefresh(page, async () => {
+    await fill(page, { Protein: "160" });
+    await saveButton(page).click();
+    await expect(page.getByText("You see old data.")).toBeVisible();
+    await expectForm(page, "2200", "160", "240", "70");
+    await expect(current(page)).toContainText("150 g");
+    expect((await api.targets()).current).toMatchObject({ protein: 160 });
+
+    await fill(page, { Protein: "150" });
+    await saveButton(page).focus();
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press("Enter");
+    }
+    await expect(page.getByText("The targets were saved.")).toBeVisible();
+    await expect(page.getByText("Your change was saved, but you see old data.")).toBeVisible();
+    await expect(page.getByText("Nothing was changed.")).toBeHidden();
+    expect((await api.targets()).current).toMatchObject(TARGETS);
+    expect(writes(apiRequests)).toHaveLength(2);
+
+    // An attempt without an answer must not look like the one before it.
+    await loseAnswer(page);
+    await fill(page, { Protein: "170" });
+    await saveButton(page).click();
+    await expect(page.getByText(/You see old data\./)).toBeVisible();
+    await expect(page.getByText("The targets were saved.")).toBeHidden();
+  });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(current(page)).toContainText("170 g");
+  await expect(page.getByText("You see old data.")).toBeHidden();
+  await expectScreenToMatch(page, api);
+});
+
+for (const canLoad of [true, false]) {
+  test(`emptied fields remove targets saved without an answer, ${canLoad ? "" : "not "}loaded again`, async ({
+    page,
+    api,
+  }) => {
+    await openTargets(page);
+    await loseAnswer(page);
+    const removeAll = async () => {
+      await fill(page, { Energy: "2200", Protein: "150", Carbs: "240", Fat: "70" });
+      await saveButton(page).click();
+      await expect(form(page).getByRole("alert")).toContainText("Sammich cannot be reached.");
+      await expect(canLoad ? current(page).getByText("150 g") : page.getByText("You see old data.")).toBeVisible();
+      expect((await api.targets()).current).toMatchObject(TARGETS);
+
+      await fill(page, { Energy: "", Protein: "", Carbs: "", Fat: "" });
+      await saveButton(page).click();
+      const dialog = page.getByRole("dialog", { name: "Remove all targets?" });
+      await expect(dialog).toContainText("no targets from today on");
+      await dialog.getByRole("button", { name: "Yes, remove" }).click();
+      await expect(page.getByText("The targets were removed.")).toBeVisible();
+    };
+    if (canLoad) {
+      await removeAll();
+    } else {
+      await withoutRefresh(page, removeAll);
+      await page.getByRole("button", { name: "Try again" }).click();
+      await expect(page.getByText("you see old data.")).toBeHidden();
+    }
+    const targets = await expectScreenToMatch(page, api);
+    expect(targets.current).toMatchObject({ kcal: null, protein: null, carbs: null, fat: null });
+  });
+}
+
+test("after a deletion without an answer, closing the dialog loads the list", async ({ page, api }) => {
+  const { date } = await api.today();
+  const [soon, later] = [addDays(date, 3), addDays(date, 40)];
+  await api.setTargets({ ...TARGETS, effectiveFrom: soon });
+  await api.setTargets({ protein: 180, effectiveFrom: later });
+  await openTargets(page);
+  const deleteWithoutAnswer = async (day: string) => {
+    await loseAnswer(page);
+    await page.getByRole("button", { name: `Delete From ${usDate(day)}` }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+    await expect(page.getByRole("dialog").getByText("Sammich cannot be reached.")).toBeVisible();
+    await page.getByRole("button", { name: "Keep targets" }).click();
+  };
+  await deleteWithoutAnswer(soon);
+  await expect(upcoming(page).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Upcoming targets" })).toBeFocused();
+  expect((await expectScreenToMatch(page, api)).upcoming).toMatchObject([{ effectiveFrom: later }]);
+
+  await withoutRefresh(page, async () => {
+    await deleteWithoutAnswer(later);
+    await expect(page.getByText("You see old data.")).toBeVisible();
+    await expect(upcoming(page).getByRole("listitem")).toHaveCount(1);
+  });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(upcoming(page)).toContainText("None are planned.");
+  await expectScreenToMatch(page, api);
+});
+
+test("a session that ended with a lost answer causes a single 401", async ({ page, api, apiRequests }) => {
+  await api.setTargets(TARGETS);
+  await openTargets(page);
+  const refused: number[] = [];
+  page.on("response", (response) => response.status() === 401 && refused.push(response.status()));
+  await page.route(/\/api\/v1\/targets$/, async (route) => {
+    await route.fetch();
+    endSessions();
+    await route.abort();
+  });
+  await fill(page, { Protein: "160" });
+  apiRequests.length = 0;
+  await saveButton(page).click();
+  await expect(page.getByText("Your session has ended. Log in again to continue.")).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(refused).toHaveLength(1);
+  expect(apiRequests).toHaveLength(2);
 });

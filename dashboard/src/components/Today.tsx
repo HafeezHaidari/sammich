@@ -19,15 +19,15 @@ export interface PageProps {
 }
 
 export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) {
-  const { day, error, loading, refresh, change, pause, resume } = useToday(onUnauthorized);
+  const { day, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume } = useToday(onUnauthorized);
   const [logoutError, setLogoutError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState<{ text: string; isSaved: boolean } | null>(null);
   // Next to the day and not inside of it, so that no refresh can close the dialog.
   const [editing, setEditing] = useState<{ entry: Entry; timezone: string } | null>(null);
   const loggingOut = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  /** What to do when the dialog closes. */
-  const afterClose = useRef({ entryIsGone: false, resultIsUnknown: false });
+  /** Whether the button that opened the dialog disappears with the next answer. */
+  const entryIsGone = useRef(false);
 
   function refreshNow() {
     setLogoutError(null);
@@ -38,7 +38,7 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
   function edit(entry: Entry) {
     if (day) {
       setNotice(null);
-      afterClose.current = { entryIsGone: false, resultIsUnknown: false };
+      entryIsGone.current = false;
       setEditing({ entry, timezone: day.timezone });
     }
   }
@@ -47,15 +47,13 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
   async function write(send: () => Promise<{ text: string; isGone: boolean }>) {
     try {
       const { text, isGone } = await change(send);
-      afterClose.current = { entryIsGone: isGone, resultIsUnknown: false };
+      entryIsGone.current = isGone;
       setNotice({ text, isSaved: true });
     } catch (failure) {
-      const kind = failure instanceof ApiError ? failure.kind : "server";
-      if (kind !== "notFound") {
-        afterClose.current.resultIsUnknown ||= kind === "server" || kind === "unreachable";
+      if (!(failure instanceof ApiError && failure.kind === "notFound")) {
         throw failure;
       }
-      afterClose.current = { entryIsGone: true, resultIsUnknown: false };
+      entryIsGone.current = true;
       setNotice({ text: "This entry no longer exists. It was already deleted.", isSaved: false });
       refresh();
     }
@@ -81,14 +79,11 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
 
   function onDialogClosed() {
     setEditing(null);
-    const { entryIsGone, resultIsUnknown } = afterClose.current;
-    // The button that opened the dialog has the focus, but disappears with the next answer.
-    if (entryIsGone) {
+    if (entryIsGone.current) {
       heading.current?.focus();
     }
-    if (resultIsUnknown) {
-      refresh();
-    }
+    // Nobody may know whether the change was stored.
+    refreshIfOld();
   }
 
   async function endSession() {
@@ -187,6 +182,8 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
         <EntryDialog
           fallback={heading}
           entry={editing.entry}
+          latest={day?.entries.find(({ id }) => id === editing.entry.id)}
+          isUpToDate={isUpToDate}
           timezone={editing.timezone}
           onSave={(changes) => save(editing.entry.id, changes)}
           onDelete={() => remove(editing.entry.id)}
