@@ -39,7 +39,7 @@ class CredentialTests extends AuthTests {
 		this.clock.set("2027-06-27T18:41:59Z");
 		assertThat(send(session(TODAY, session).GET()).statusCode()).isEqualTo(200);
 		this.clock.set("2027-06-27T18:42:00Z");
-		assertUnauthorized(send(session(TODAY, session).GET()));
+		assertUnauthorizedWithoutSession(send(session(TODAY, session).GET()));
 	}
 
 	@Test
@@ -64,11 +64,12 @@ class CredentialTests extends AuthTests {
 	@Test
 	void malformedCookieIsInvalid() {
 		String session = credential(TokenKind.SESSION);
-		for (String cookie : List.of("", UNKNOWN_TOKEN, "x", session + "A", hash(session))) {
-			assertUnauthorized(send(session(TODAY, cookie).GET()));
+		for (String cookie : List.of(UNKNOWN_TOKEN, "x", session + "A", hash(session),
+				session + "; __Host-sammich_session=" + session)) {
+			assertUnauthorizedWithoutSession(send(session(TODAY, cookie).GET()));
 		}
-		for (String cookies : List.of("sammich_session=" + session, "__host-sammich_session=" + session,
-				"__Host-sammich_session=" + session + "; __Host-sammich_session=" + session)) {
+		for (String cookies : List.of("__Host-sammich_session=", "sammich_session=" + session,
+				"__host-sammich_session=" + session)) {
 			assertUnauthorized(send(request(TODAY).header("Cookie", cookies).GET()));
 		}
 	}
@@ -95,7 +96,7 @@ class CredentialTests extends AuthTests {
 	void sessionWorksOnlyAsCookieAndTokensOnlyAsHeader() {
 		assertUnauthorized(send(bearer(TODAY, credential(TokenKind.SESSION)).GET()));
 		for (TokenKind kind : List.of(TokenKind.CLAUDE, TokenKind.SHORTCUT, TokenKind.WIDGET)) {
-			assertUnauthorized(send(session(TODAY, credential(kind)).GET()));
+			assertUnauthorizedWithoutSession(send(session(TODAY, credential(kind)).GET()));
 		}
 	}
 
@@ -130,7 +131,7 @@ class CredentialTests extends AuthTests {
 	/** An invalid cookie is answered like none, with and without the header. */
 	@Test
 	void missingHeaderDoesNotHideInvalidCookie() {
-		assertUnauthorized(send(withJson(withCookie("/api/v1/targets", UNKNOWN_TOKEN), "PUT", "{}")));
+		assertUnauthorizedWithoutSession(send(withJson(withCookie("/api/v1/targets", UNKNOWN_TOKEN), "PUT", "{}")));
 	}
 
 	@Test

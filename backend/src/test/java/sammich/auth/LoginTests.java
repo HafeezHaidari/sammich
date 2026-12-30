@@ -45,7 +45,7 @@ class LoginTests extends AuthTests {
 	void cookieHasAllAttributes() {
 		HttpResponse<String> response = login(OWNER_PASSWORD);
 
-		assertThat(attributes(response)).containsExactlyInAnyOrder("__Host-sammich_session=" + sessionOf(response),
+		assertThat(cookieAttributes(response)).containsExactlyInAnyOrder("__Host-sammich_session=" + sessionOf(response),
 				"Path=/", "Max-Age=15552000", "Expires", "Secure", "HttpOnly", "SameSite=Strict");
 	}
 
@@ -58,10 +58,9 @@ class LoginTests extends AuthTests {
 
 		assertThat(response.statusCode()).isEqualTo(204);
 		assertThat(response.body()).isEmpty();
-		assertThat(attributes(response)).containsExactlyInAnyOrder("__Host-sammich_session=", "Path=/", "Max-Age=0",
-				"Expires", "Secure", "HttpOnly", "SameSite=Strict");
-		assertUnauthorized(send(session(TODAY, session).GET()));
-		assertUnauthorized(send(withEmptyBody(session)));
+		assertCookieRemoved(response);
+		assertUnauthorizedWithoutSession(send(session(TODAY, session).GET()));
+		assertUnauthorizedWithoutSession(send(withEmptyBody(session)));
 		assertThat(send(session(TODAY, other).GET()).statusCode()).isEqualTo(200);
 	}
 
@@ -111,14 +110,7 @@ class LoginTests extends AuthTests {
 	}
 
 	private static String sessionOf(HttpResponse<String> response) {
-		return attributes(response).getFirst().substring("__Host-sammich_session=".length());
-	}
-
-	/** The date of "Expires" comes from the system clock, so only its name is returned. */
-	private static List<String> attributes(HttpResponse<String> response) {
-		List<String> cookies = response.headers().allValues("Set-Cookie");
-		assertThat(cookies).hasSize(1);
-		return List.of(cookies.getFirst().replaceAll("Expires=[^;]*", "Expires").split("; "));
+		return cookieAttributes(response).getFirst().substring("__Host-sammich_session=".length());
 	}
 
 }
