@@ -2,8 +2,7 @@
 
 Sammich is an open-source, self-hosted nutrition tracker for one user.
 
-> **In development.** Sammich has authentication, but there is no release yet.
-> The permanent installation works, but its public address has not been tested yet.
+> **In development.** There is no release yet. The permanent installation works, also with a public address and with Claude.
 
 ## Install
 
@@ -23,7 +22,7 @@ Open <http://localhost:8080> for the dashboard and log in with the owner passwor
 
 ## Access
 
-Every client needs its own token. Create one with the kind `CLAUDE`, `SHORTCUT` or `WIDGET` and a label of your choice:
+Every client needs its own token. Create and revoke them on the page **Tokens** of the dashboard. `CLAUDE` is the kind for every AI app, `SHORTCUT` and `WIDGET` can do less. Without the dashboard, there is a script:
 
 ```bash
 scripts/create-token.sh WIDGET "iPhone widget"
@@ -32,7 +31,7 @@ scripts/create-token.sh WIDGET "iPhone widget"
 The script asks for the owner password and prints the token. It is shown only once, so store it right away. Clients send it as `Authorization: Bearer <token>`.
 
 - `SAMMICH_URL` sets the address of the app, default `http://127.0.0.1:8080`. Use `https://` for any other computer, because the password is sent there.
-- Tokens do not expire. `GET /api/v1/tokens` lists them and `DELETE /api/v1/tokens/{id}` revokes one. Both need a session, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Tokens do not expire. They work until you revoke them.
 - Changing the owner password does not end sessions or revoke tokens.
 
 To see on your iPhone what is left today, follow [Add the widget to your iPhone](docs/guides/ios-widget.md).
@@ -71,7 +70,7 @@ To see a local build, start the backend with it and open <http://localhost:8080>
 ./mvnw spring-boot:test-run -Dspring-boot.run.arguments=--sammich.dashboard.location=file:../dashboard/out/
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture, and [docs/INDEX.md](docs/INDEX.md) for all documents.
 
 ## Licence
 

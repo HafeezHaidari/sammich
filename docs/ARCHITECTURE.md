@@ -335,6 +335,8 @@ An access token in responses, always without its value:
 
 ### Connecting AI apps
 
+> **OAuth is not in `main` yet.** Its server part is on the branch `task/021-any-ai-app`, the page `/connect` does not exist. The generous `Accept`, the wider `Origin` and the neutral input schemas are on the same branch. Until then, only the first way works.
+
 Any app that speaks MCP over HTTPS can connect, whatever model it uses. There are two ways, and both end in an ordinary access token that is listed and can be revoked:
 
 1. **A token entered by hand**, for apps with a field for a bearer token or a request header.
@@ -352,11 +354,11 @@ Any app that speaks MCP over HTTPS can connect, whatever model it uses. There ar
 - **Only** the authorization code flow with PKCE and `S256`. No other grant, no implicit flow, no refresh tokens, no client credentials. One scope, `diary`.
 - **Metadata** names exactly what works, among others `registration_endpoint`, `code_challenge_methods_supported`, `response_types_supported`, `token_endpoint_auth_methods_supported` and `authorization_response_iss_parameter_supported`.
 - **A 401 of `/mcp`** has `WWW-Authenticate: Bearer resource_metadata="…", scope="diary"` if OAuth is available, else `Bearer` as everywhere.
-- **Redirects:** an app registers 1 to 5 addresses, `https` or `http` to a loopback address, without user name or fragment. They are compared exactly, except for the port of a loopback address. As long as the app or its address is not valid, the server shows an error and redirects nowhere.
+- **Redirects:** an app registers 1 to 10 addresses, `https` or `http` to a loopback address, without user name or fragment. They are compared exactly, except for the port of a loopback address. As long as the app or its address is not valid, the server shows an error and redirects nowhere.
 - **The owner decides every time** on the page `/connect`, after logging in. It shows the name of the app, and more prominently the host the access goes to, because everybody can choose any name. No decision is remembered.
 - **Codes** are valid for 60 seconds, once, for the same app, address, resource and `code_verifier`. A second use revokes the token of the first. `iss` and `state` are part of every answer.
 - **The access token** is of the same kind as one for Claude, labelled with the name and host of the app, and valid for one year. After that, the app gets a 401 and asks again.
-- **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
+- **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. When 100 are waiting, a new one replaces the oldest that has neither an open request nor a valid code. Only if there is none, the answer is 503. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
 - Codes, secrets and tokens are stored only as hashes and are never in logs. Neither are names of apps.
 - The server never loads anything from an address that an app names.
 
@@ -560,9 +562,9 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Today screen**, in this order:
 
-1. kcal: what remains, as the largest number, with consumed value, target and a bar
+1. "Daily stack": the kcal that remain, as the largest number, inside of a ring, with consumed value, target and percentage
 2. protein, carbs and fat with consumed value, target, remaining value and a bar
-3. entries of the day by time, with name, amount, kcal and macros, and a mark for estimates
+3. "Today's meals": the entries of the day by time, with name, amount, kcal and macros, and a mark for estimates
 4. the time of the data
 
 **States**
@@ -632,8 +634,11 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 3. A 401 goes to `onUnauthorized` of `Dashboard`, which shows the login and removes the screen with its timers.
 4. `ErrorMessage` turns an `ApiError` into text, inside of `role="alert"` and next to a button to try again.
 5. Values are shown with `src/lib/format.ts`, times in the `timezone` of the day.
-6. CSS Modules, the colours of `globals.css`, and sizes in `rem`. Inline styles and scripts are blocked.
+6. CSS Modules, and sizes in `rem`. Inline styles and scripts are blocked. Colours, fonts, radii and spacing are variables in `globals.css`, the only file with colours apart from the logo and the icon. A new colour goes there for both modes, and into the pairs of `colors.test.ts`. The widget has the same values.
 7. Logic is tested with Vitest, screens in `e2e/`. Each new state goes into `e2e/states.ts`, which covers it with accessibility checks and screenshots.
+8. `Screen` is the frame of every page behind the login. A new page is added to its `LINKS`, with an icon. Forms use `Field`, `NumberField` and `FormErrors`, dialogs `Dialog` and `Question`.
+9. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
+10. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 

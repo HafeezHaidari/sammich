@@ -466,7 +466,7 @@ Always run `./sammich.sh check` first.
 
 ## What was tested
 
-On 2026-12-30, with Docker hosts that ran as containers on a Mac with an ARM processor, not on real devices.
+On 2026-12-30, with Docker hosts that ran as containers on a Mac with an ARM processor, and not on real devices unless the table says so.
 
 | | Tested | Should work, not tested |
 |---|---|---|
@@ -474,6 +474,6 @@ On 2026-12-30, with Docker hosts that ran as containers on a Mac with an ARM pro
 | Mac as a server | `setup`, `check`, `start` with Docker Desktop | permanent use |
 | Processor | arm64. amd64 only emulated. | real amd64 machines, Raspberry Pi |
 | Start at boot | hard stop and restart of whole Docker hosts, one of them with systemd | a real power cut |
-| Tailscale | container, link for the login, valid configuration, correct client address with a stand-in | login, certificate, public address, login with an auth key |
+| Tailscale | container, link for the login, valid configuration, correct client address with a stand-in. On one real installation: Claude reached the public address, also from a phone on mobile data. | login with an auth key |
 | Other proxies | Caddy, nginx and Traefik with their own test certificates | certificates from Let's Encrypt, Cloudflare Tunnel |
 | Backups | local folder, separate drive, full and missing drive, copies over SSH | USB and network drives, the daily jobs of cron, systemd and launchd |
