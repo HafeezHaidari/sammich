@@ -99,7 +99,7 @@ Tokens are revoked, never deleted.
 - **Output rounding** for entries and days: kcal to whole numbers, macros to 1 decimal, `HALF_UP`. Products are returned as stored, so replacing a product loses nothing.
 - **JSON numbers** have no trailing zeros: 63, not 63.00.
 - **Remaining** = target − rounded consumed value. It can be negative.
-- **Percent** = consumed ÷ target × 100, rounded to a whole number. It can exceed 100.
+- **Percent** = rounded consumed value ÷ target × 100, rounded `HALF_UP` to a whole number. It can exceed 100.
 - **Editing an amount** recalculates from the entry's snapshot, never from the current product.
 - **`eatenAt`** defaults to now. It accepts ISO 8601 with an offset, or without one, which is then read in the configured timezone. More than 24 hours in the future is rejected.
 
@@ -144,12 +144,12 @@ A warning has a `code` and a `message`.
 ```
 
 - `target`, `remaining` and `percent` are null when that target is not set.
-- `updatedAt` is the time the server calculated this response.
+- `updatedAt` is the time the server calculated this response, in UTC and whole seconds.
 - Clients compare `date` with the current day, so a cached response from yesterday is never shown as today.
 
 ### Day
 
-The day summary plus `entries`, ordered by `eatenAt`.
+The day summary plus `entries`, ordered by `eatenAt`, then by the time they were logged.
 
 ### Entry
 
@@ -298,6 +298,20 @@ Base path `/api/v1`. JSON only.
 - **Order without a query:** most recently logged first, then never logged products by name.
 
 `POST /meals` returns 201, or 200 for a replay.
+
+### Targets and days
+
+Targets are written and read as:
+
+```json
+{"effectiveFrom": "2026-12-29", "kcal": 2200, "protein": 150, "carbs": null, "fat": 70}
+```
+
+- `GET /targets` returns the targets that apply today. If there are none, all five fields are null.
+- `PUT /targets` takes the four values and applies them from today. Omitted values become null. `effectiveFrom` is not accepted as input. The response has the same format as `GET`.
+- Each target is greater than 0 and at most 100,000 after rounding to 1 decimal.
+- `GET /days?from=&to=` returns `{"days": […]}` with one day summary per day, oldest first, including days without entries. Both dates are required and included, and `from` is not after `to`. The range has at most 92 days.
+- Dates have the format `2026-12-29` and lie between 2000-01-01 and 2099-12-31. Future days are allowed.
 
 ### Errors
 
