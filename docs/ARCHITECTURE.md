@@ -506,6 +506,31 @@ REST returns `application/problem+json` with an extra `code`. MCP tools return a
 | `RATE_LIMITED` (with the header `Retry-After`) | 429 |
 | `INTERNAL_ERROR` | 500 |
 
+## Dashboard
+
+A static export of Next.js, served by Spring Boot on the same origin as the API. It uses the session cookie and calculates nothing: remaining values and percentages come from the API.
+
+**Today screen**, in this order:
+
+1. kcal: what remains, as the largest number, with consumed value, target and a bar
+2. protein, carbs and fat with consumed value, target, remaining value and a bar
+3. entries of the day by time, with name, amount, kcal and macros, and a mark for estimates
+4. the time of the data
+
+**States**
+
+- **No targets** (`targetsSet` false): consumed values without bars, and a note that there are no targets. If only some are set, the others show only what was consumed.
+- **Over a target:** clearly marked, not only by colour, with the exceeded amount.
+- **No entries:** a short note.
+- **Old data:** if a refresh fails, the last data stays visible with its time and is marked as old.
+- **Another day:** data whose `date` is no longer today is never shown as today.
+- **401:** stop all requests and show the login. Repeated requests would count as failed attempts.
+- **403, 429, 5xx, no connection:** a message that says what happened and what helps.
+
+**Headers** of all static files: `Content-Security-Policy` with only the own origin, no inline scripts except by hash, no framing and no plugins, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that turns off camera, microphone and location.
+
+**Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
+
 ## Security
 
 Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.

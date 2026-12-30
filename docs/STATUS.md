@@ -12,12 +12,13 @@ Milestone 3: authentication, then the MCP server
 | 009 Rate limiting, proxies and size limits | merged |
 | 010 MCP server | merged |
 | 011 Suggest and plan targets | merged |
-| 012 Memory limit and setup for the test with Claude | handed over |
-| 013 Test with Claude on the iPhone (with the user) | prepared by 012 |
+| 012 Memory limit and setup for the test with Claude | merged |
+| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | waiting for the user |
+| 014 Dashboard with login and today screen (milestone 6, not blocked) | handed over |
 
 ## Next
 
-Milestone 4: hosting decision, deployment, backups
+Milestone 4: deployment and backups, after the hosting decision in `HOSTING.md`
 
 ## Milestones
 
@@ -38,20 +39,12 @@ Milestone 4: hosting decision, deployment, backups
 
 ## Measurements
 
-Memory use of the full stack: to be measured in milestone 3.
-
-First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum. After milestone 2 and a few hundred requests: app 429 MiB, database 51 MiB. With the MCP server: app 447 MiB, database 55 MiB.
-
-With a limit, 2026-12-30: idle 329 MiB at 384 MB and 350 MiB at 512 MB. Under load (20 clients), the app was killed at 384, 512 and 768 MB. Without a limit it peaked at 1.0 GiB. Task 012 fixes this.
+Task 012, 2026-12-30, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start. Highest values under heavy load: 382 and 207 MiB. The review measured 288 and 127 MiB on 1 CPU. Before the fix, the app was killed at 768 MB.
 
 ## Needed from the user
 
-Nothing now.
-
-Expected later:
-
-- Milestone 3: tunnel to the internet, connector setup and a test in the Claude iPhone app
-- Milestone 4: hosting decision, which may cost money
+- Task 013: the test with Claude, about 15 minutes
+- The hosting decision, see `HOSTING.md`
 
 ## Open problems
 
@@ -62,7 +55,7 @@ Expected later:
 - The dashboard must stop sending requests after the first 401. Repeated ones count as failed attempts and block the login.
 - `/mcp` accepts `Accept` only without q-values and not as `*/*`. Check in the test with Claude what it sends, and whether it sends `Origin`.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
-- The app is killed under load with a memory limit up to 768 MB. Task 012.
+- More than 400 slow connections still lock others out until they close. Only a proxy or tunnel with a limit per address can prevent this. Milestone 4.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.
 

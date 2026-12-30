@@ -22,9 +22,17 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Dashboard
+
+- **It starts before milestones 4 and 5**, because it depends on neither and the hosting decision takes the user's time. The worker uses its own worktree, since the user tests from the main checkout.
+- **Only Next.js and React at runtime**, with CSS Modules. Few screens do not justify a UI library, and every dependency has to be kept up to date.
+- **English texts, numbers in the browser's format.** Translations can follow after v1.
+- **End-to-end tests run against the real stack in Chromium and WebKit.** WebKit in Playwright is close to Safari on the iPhone, but not the same.
+
 ## 2026-12-30: Memory
 
-- **The app must run in 512 MB, also under load.** The review of task 011 showed that Linux kills it at 768 MB with 20 parallel clients, while a smaller heap alone does not help. A host with 1 GB would then be enough for everything.
+- **The app must run in 512 MB, also under load.** The review of task 011 showed that Linux kills it at 768 MB with 20 parallel clients, while a smaller heap alone does not help. The cause was the memory allocator of glibc, which kept freed memory. Fixed in task 012 with two arenas, the serial collector and limits for all large areas.
+- **Requests run on virtual threads.** With platform threads, 200 slow clients blocked every other request.
 - **Requests wait or are refused when there are too many.** One user needs little parallelism, and a flood from strangers must not stop the app.
 - **The test with Claude gets its own stack, volume and passwords**, so it cannot touch real data and can be removed completely.
 - **The test uses a Cloudflare Quick Tunnel.** It needs no account and no installation, and its address ends with the test. Its lack of support for server-sent events does not matter, because the MCP server answers with plain JSON. It is not meant for permanent use.
