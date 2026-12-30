@@ -309,6 +309,21 @@ An access token in responses, always without its value:
 - Below `/api/` and `/mcp`, both are decided before anything else, so an unknown path is also `UNAUTHORIZED` without a credential.
 - Outside of them, only `GET` and `HEAD` are allowed, for the static files of the dashboard.
 
+### Protection against abuse
+
+**Failed attempts** are counted per client address, for IPv6 per /64 network. A failure is a login with a wrong password, or a request with an invalid token or session. A request without any credential is not a failure.
+
+- After 10 failures within 15 minutes, the address is blocked until 15 minutes after its first counted failure.
+- While it is blocked, every login gets `RATE_LIMITED`, even with the right password. An invalid token or session also gets `RATE_LIMITED` instead of `UNAUTHORIZED`. Attempts during the block do not extend it.
+- A valid token or session always works.
+- `Retry-After` contains the remaining seconds.
+
+**The client address** is that of the connection, or comes from `X-Forwarded-For` if the connection comes from a trusted proxy.
+
+**Request bodies** have at most 64 KB (65,536 bytes).
+
+**`Origin`** of requests to `/mcp`: if the header is present, it must be `https://claude.ai`, `https://claude.com` or the origin of `SAMMICH_PUBLIC_URL`. Otherwise the answer is `FORBIDDEN`. This is checked after the credential.
+
 ### Products
 
 `POST` and `PUT` take the fields of `save_product` without `productId`:
@@ -381,7 +396,8 @@ REST returns `application/problem+json` with an extra `code`. MCP tools return a
 | `REQUEST_NOT_SUPPORTED` (method, content type or accept header) | 405, 415, 406 |
 | `DUPLICATE_PRODUCT` (with `candidates`) | 409 |
 | `IDEMPOTENCY_CONFLICT` | 409 |
-| `RATE_LIMITED` | 429 |
+| `REQUEST_TOO_LARGE` | 413 |
+| `RATE_LIMITED` (with the header `Retry-After`) | 429 |
 | `INTERNAL_ERROR` | 500 |
 
 ## Security
@@ -389,9 +405,7 @@ REST returns `application/problem+json` with an extra `code`. MCP tools return a
 Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.
 
 - **Credentials** are described under "Authentication". They are never accepted in URLs.
-- **Failed attempts** are limited per client address. A valid bearer token is never blocked. Login rejects all attempts from a blocked address.
-- **Forwarded headers** are trusted only from configured proxies.
-- **`/mcp`** rejects requests with an unknown `Origin`.
+- **Failed attempts, request size and `Origin`** are limited as described under "Protection against abuse". Forwarded headers are trusted only from configured proxies.
 - **Exceptions without authentication:** static dashboard files, `POST /auth/login`, and the health check on the management port, which is never published.
 - **Logs** contain no bodies, names, values, tokens or authorization headers. PostgreSQL adds row data to constraint errors, so:
   - input is validated before writing
@@ -409,5 +423,5 @@ Environment variables only. `.env.example` lists all of them without working val
 | `SAMMICH_HTTP_PORT` | no, `8080` | host port | task 001 |
 | `SAMMICH_TIMEZONE` | no, `Europe/Berlin` | day boundaries. An invalid zone stops the application. | milestone 2 |
 | `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | task 008 |
-| `SAMMICH_PUBLIC_URL` | for internet access | public base URL, also used to check `Origin` | milestone 3 |
-| `SAMMICH_TRUSTED_PROXIES` | no | proxies whose forwarded headers are trusted | milestone 3 |
+| `SAMMICH_PUBLIC_URL` | for internet access | public address without a path, for example `https://sammich.example.com`. `http` only for localhost. | task 009 |
+| `SAMMICH_TRUSTED_PROXIES` | no | comma-separated IP addresses or CIDR ranges of proxies whose `X-Forwarded-For` is trusted | task 009 |

@@ -8,8 +8,8 @@ Milestone 3: authentication, then the MCP server
 
 | Task | State |
 |---|---|
-| 008 Authentication | handed over |
-| 009 Rate limiting, proxies and size limits | not written |
+| 008 Authentication | merged |
+| 009 Rate limiting, proxies and size limits | handed over |
 | 010 MCP server | not written |
 | 011 Test with Claude through a tunnel, memory measurement | not written |
 
@@ -53,7 +53,7 @@ Expected later:
 
 - Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
-- Milestone 3 must limit the size of request bodies. A 20 MB body is currently read completely, which matters for the login endpoint because it has no authentication.
+- Expired and revoked sessions are never removed from the table. Harmless for years; clean up in milestone 6 or later.
 - Milestone 3 must check that MCP tool calls reject unknown fields and keep numbers exact. `JsonFields` covers only REST.
 - Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.

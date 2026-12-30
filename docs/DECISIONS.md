@@ -22,6 +22,14 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Protection against abuse
+
+- **10 failures in 15 minutes per address**, in memory. Tokens are random and cannot be guessed; the limit protects the owner password and keeps the load low. A restart resets it, which is acceptable for one instance.
+- **Attempts during a block do not extend it**, so an attacker who shares an address with the user cannot lock them out forever.
+- **Guessing from many addresses is not limited.** A global limit would let anyone lock the user out. The protection is a long password, so the guide recommends a generated one.
+- **Without `SAMMICH_TRUSTED_PROXIES`, all clients behind a proxy share one counter.** Tokens still work then, but strangers can block the dashboard login. The deployment guide must cover this setting.
+- **`/mcp` accepts the origins `claude.ai` and `claude.com`.** The MCP specification demands the check. Whether Claude's servers send the header is not documented; it is checked in the test through the tunnel.
+
 ## 2026-12-30: Authentication
 
 - **Authentication takes two tasks:** first credentials and permissions, then rate limiting, proxies and size limits. Both are finished before the first tunnel.
