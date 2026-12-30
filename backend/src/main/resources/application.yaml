@@ -67,6 +67,10 @@ server:
   shutdown: graceful
   # Without this, Spring Boot trusts forwarded headers on some platforms. Only ClientAddress may read one.
   forward-headers-strategy: none
+  compression:
+    enabled: true
+    # Only files of the dashboard. Answers of the API can contain a token, and compression could reveal parts of it.
+    mime-types: text/html,text/css,text/javascript,text/plain,image/svg+xml
   tomcat:
     # With virtual threads, this is the only limit for simultaneous requests. Each can hold a body of 64 KB.
     max-connections: 400
