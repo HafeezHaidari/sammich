@@ -1,5 +1,8 @@
 package sammich.auth;
 
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -59,6 +62,24 @@ class RedirectAddressTests {
 		String start = "https://app.example.org/";
 
 		assertThat(RedirectAddress.parse(start + "x".repeat(length - start.length())) != null).isEqualTo(length <= 2000);
+	}
+
+	/** A pattern that calls itself for every character ends the small stack of this thread, and that of requests. */
+	@Test
+	void longAddressNeedsLittleStack() throws Exception {
+		AtomicReference<Object> result = new AtomicReference<>();
+		Thread thread = new Thread(null, () -> {
+			try {
+				result.set(RedirectAddress.parse("https://app.example.org/" + "%41x".repeat(494)).host());
+			}
+			catch (StackOverflowError ex) {
+				result.set(ex);
+			}
+		}, "small-stack", 256 * 1024);
+		thread.start();
+		thread.join();
+
+		assertThat(result.get()).isEqualTo("app.example.org");
 	}
 
 }

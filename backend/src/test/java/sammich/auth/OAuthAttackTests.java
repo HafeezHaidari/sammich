@@ -358,6 +358,19 @@ class OAuthAttackTests extends OAuthTests {
 	}
 
 	@Test
+	void longestAddressesAreChecked() {
+		String longest = "https://app.example.org/?x=" + "%41x".repeat(493);
+		assertThat(longest).hasSizeBetween(1997, 2000);
+		String clientId = register(longest);
+
+		requestId(authorization(clientId, longest));
+		assertRefused(authorize(authorization(clientId, longest.replaceFirst(".$", "y"))));
+		assertOAuthError(post(REGISTER, "{\"redirect_uris\": [\"https://app.example.org/" + "x".repeat(60_000) + "\"]}"), 400,
+				"invalid_redirect_uri");
+		assertRefused(authorize(authorization(clientId, "https://app.example.org/" + "x".repeat(6000))));
+	}
+
+	@Test
 	void namesHaveLimitedLength() {
 		String metadata = "{\"redirect_uris\": [\"https://a.example/\"], \"client_name\": \"%s\"}";
 

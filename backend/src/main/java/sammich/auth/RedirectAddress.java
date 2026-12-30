@@ -16,12 +16,16 @@ final class RedirectAddress {
 
 	static final int MAX_LENGTH = 2000;
 
-	/** No user name, no fragment, no backslash, no space, and "%" only before two digits. */
+	/**
+	 * No user name, no fragment, no backslash and no space. Only single characters are repeated here,
+	 * because Java calls itself for every repetition of a group, and a long address would end the stack.
+	 */
 	private static final Pattern FORMAT = Pattern.compile("(?<scheme>https?)://"
 			+ "(?<host>[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\\[[0-9A-Fa-f:.]{2,45}])"
 			+ "(?::(?<port>[1-9][0-9]{0,4}))?"
-			+ "(?<rest>(?:/(?:[A-Za-z0-9._~!$&'()*+,;=:@/-]|%[0-9A-Fa-f]{2})*)?"
-			+ "(?:\\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?)");
+			+ "(?<rest>(?:/[A-Za-z0-9._~!$&'()*+,;=:@/%-]*)?(?:\\?[A-Za-z0-9._~!$&'()*+,;=:@/?%-]*)?)");
+
+	private static final Pattern INCOMPLETE_ENCODING = Pattern.compile("%(?![0-9A-Fa-f]{2})");
 
 	private static final Pattern LOOPBACK = Pattern.compile("localhost|127\\.0\\.0\\.1|\\[::1]",
 			Pattern.CASE_INSENSITIVE);
@@ -49,7 +53,7 @@ final class RedirectAddress {
 			return null;
 		}
 		Matcher matcher = FORMAT.matcher(address);
-		if (!matcher.matches()) {
+		if (!matcher.matches() || INCOMPLETE_ENCODING.matcher(address).find()) {
 			return null;
 		}
 		RedirectAddress parsed = new RedirectAddress(matcher);

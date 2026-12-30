@@ -98,6 +98,8 @@ management:
 # The levels also apply if somebody sets DEBUG for everything.
 logging:
   level:
+    # Whole products.
+    org.hibernate.orm.core: info
     # Text of database errors.
     org.hibernate.orm.jdbc.error: "off"
     # Request line of malformed requests, including the search query.
