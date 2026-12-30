@@ -14,7 +14,7 @@ import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
-import static sammich.auth.TokenKind.CLAUDE;
+import static sammich.auth.TokenKind.ASSISTANT;
 import static sammich.auth.TokenKind.SESSION;
 import static sammich.auth.TokenKind.SHORTCUT;
 import static sammich.auth.TokenKind.WIDGET;
@@ -81,7 +81,7 @@ final class Permissions {
 
 	static boolean isAllowed(TokenKind kind, HttpServletRequest request) {
 		if (isMcp(request)) {
-			return kind == CLAUDE;
+			return kind == ASSISTANT;
 		}
 		return RULES.stream()
 			.anyMatch((rule) -> rule.kinds().contains(kind) && rule.method().equals(method(request))

@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OriginTests extends AuthTests {
 
 	private HttpResponse<String> mcp(String path, String origin) {
-		HttpRequest.Builder request = bearer(path, credential(TokenKind.CLAUDE));
+		HttpRequest.Builder request = bearer(path, credential(TokenKind.ASSISTANT));
 		if (origin != null) {
 			request.header("Origin", origin);
 		}
@@ -50,7 +50,7 @@ class OriginTests extends AuthTests {
 
 	@Test
 	void secondOriginIsForbidden() {
-		HttpRequest.Builder request = bearer("/mcp", credential(TokenKind.CLAUDE)).header("Origin", "https://claude.ai")
+		HttpRequest.Builder request = bearer("/mcp", credential(TokenKind.ASSISTANT)).header("Origin", "https://claude.ai")
 			.header("Origin", "https://example.com");
 
 		assertProblem(send(withJson(request, "POST", "{}")), 403, "FORBIDDEN");

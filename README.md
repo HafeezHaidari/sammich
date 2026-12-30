@@ -22,7 +22,7 @@ Open <http://localhost:8080> for the dashboard and log in with the owner passwor
 
 ## Access
 
-Every client needs its own token. Create and revoke them on the page **Tokens** of the dashboard. `CLAUDE` is the kind for every AI app, `SHORTCUT` and `WIDGET` can do less. Without the dashboard, there is a script:
+Every client needs its own token. Create and revoke them on the page **Tokens** of the dashboard. `ASSISTANT` is the kind for every AI app, `SHORTCUT` and `WIDGET` can do less. Without the dashboard, there is a script:
 
 ```bash
 scripts/create-token.sh WIDGET "iPhone widget"

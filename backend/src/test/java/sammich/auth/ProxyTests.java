@@ -43,27 +43,27 @@ class ProxyTests extends AuthTests {
 
 	@Test
 	void ownerCanAllowOrigins() {
-		String claude = credential(TokenKind.CLAUDE);
+		String assistant = credential(TokenKind.ASSISTANT);
 
 		for (String origin : new String[] { "https://chat.example.net", "http://localhost:6274", "https://claude.ai" }) {
-			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 400,
+			assertProblem(send(withJson(bearer("/mcp", assistant).header("Origin", origin), "POST", "{}")), 400,
 					"VALIDATION_FAILED");
 		}
 		for (String origin : new String[] { "http://chat.example.net", "http://localhost", "http://localhost:6275",
 				"https://x.chat.example.net" }) {
-			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");
+			assertProblem(send(withJson(bearer("/mcp", assistant).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");
 		}
 	}
 
 	@Test
 	void publicAddressIsAllowedOrigin() {
-		String claude = credential(TokenKind.CLAUDE);
+		String assistant = credential(TokenKind.ASSISTANT);
 
-		assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", "https://sammich.example.com"), "POST", "{}")),
+		assertProblem(send(withJson(bearer("/mcp", assistant).header("Origin", "https://sammich.example.com"), "POST", "{}")),
 				400, "VALIDATION_FAILED");
 		for (String origin : new String[] { "http://sammich.example.com", "https://sammich.example.com:8443",
 				"https://www.sammich.example.com", "https://sammich.example.com.example.org", "https://example.com" }) {
-			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");
+			assertProblem(send(withJson(bearer("/mcp", assistant).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");
 		}
 	}
 

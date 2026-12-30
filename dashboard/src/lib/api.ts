@@ -77,7 +77,7 @@ export interface SavedTargets {
 }
 
 /** Kinds of tokens that can be created. A session comes only from logging in. */
-export type ClientKind = "WIDGET" | "SHORTCUT" | "CLAUDE";
+export type ClientKind = "WIDGET" | "SHORTCUT" | "ASSISTANT";
 
 /** A token or session, always without its value. */
 export interface AccessToken {

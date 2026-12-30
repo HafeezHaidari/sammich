@@ -10,7 +10,7 @@ import styles from "./TokensPage.module.css";
 export const KIND_NAMES: Record<AccessToken["kind"], string> = {
   WIDGET: "Widget",
   SHORTCUT: "Shortcut",
-  CLAUDE: "Claude",
+  ASSISTANT: "AI app",
   SESSION: "Login to the dashboard",
 };
 
@@ -18,7 +18,7 @@ export const KIND_NAMES: Record<AccessToken["kind"], string> = {
 const KINDS: { kind: ClientKind; allows: string }[] = [
   { kind: "WIDGET", allows: "Can only read the summary of today." },
   { kind: "SHORTCUT", allows: "Can read the summary of today, search products and log meals. Cannot change or delete anything." },
-  { kind: "CLAUDE", allows: "Can read, log, change and delete meals, and change products and targets." },
+  { kind: "ASSISTANT", allows: "Can read, log, change and delete meals, and change products and targets." },
 ];
 
 const LABELS = { kind: "Kind", label: "Label" };

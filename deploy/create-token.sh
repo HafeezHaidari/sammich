@@ -13,7 +13,7 @@ export LC_ALL=C
 unset password session answer status config quoted rest char
 
 usage() {
-	echo "Usage: ./create-token.sh <CLAUDE|SHORTCUT|WIDGET> <label>" >&2
+	echo "Usage: ./create-token.sh <ASSISTANT|SHORTCUT|WIDGET> <label>" >&2
 	echo "SAMMICH_URL sets the address, default http://127.0.0.1:8080" >&2
 	exit 2
 }
@@ -68,7 +68,7 @@ log_out() {
 kind=$1
 label=$2
 case $kind in
-	CLAUDE | SHORTCUT | WIDGET) ;;
+	ASSISTANT | SHORTCUT | WIDGET) ;;
 	*) usage ;;
 esac
 url=${SAMMICH_URL:-http://127.0.0.1:8080}

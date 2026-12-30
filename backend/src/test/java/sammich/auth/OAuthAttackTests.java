@@ -280,7 +280,7 @@ class OAuthAttackTests extends OAuthTests {
 		assertUnauthorized(get(path));
 		assertUnauthorized(post(path, allow));
 		assertUnauthorized(send(withJson(request(path).header("X-Requested-With", "sammich"), "POST", allow)));
-		for (TokenKind kind : List.of(TokenKind.CLAUDE, TokenKind.SHORTCUT, TokenKind.WIDGET)) {
+		for (TokenKind kind : List.of(TokenKind.ASSISTANT, TokenKind.SHORTCUT, TokenKind.WIDGET)) {
 			assertProblem(send(bearer(path, credential(kind)).GET()), 403, "FORBIDDEN");
 			assertProblem(send(withJson(bearer(path, credential(kind)), "POST", allow)), 403, "FORBIDDEN");
 		}

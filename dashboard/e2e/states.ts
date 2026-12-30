@@ -556,7 +556,7 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
   {
     name: "tokens-list",
     show: async (page, api) => {
-      await api.createToken("CLAUDE", "Claude");
+      await api.createToken("ASSISTANT", "Claude");
       await api.createToken("SHORTCUT", "Example phone");
       await api.createToken("WIDGET", "iPhone widget");
       await openTokens(page);

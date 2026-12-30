@@ -139,7 +139,7 @@ class ToolResultTests extends McpTests {
 
 		assertThat(this.jdbcTemplate.queryForObject("""
 				SELECT t.kind FROM meal_log l JOIN access_token t ON t.id = l.access_token_id""", String.class))
-			.isEqualTo("CLAUDE");
+			.isEqualTo("ASSISTANT");
 	}
 
 	@Test

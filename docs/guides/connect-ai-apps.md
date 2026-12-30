@@ -37,10 +37,10 @@ Taken from the official pages on 2026-12-30. **Only the way with a token in Clau
 
 ## Create a token
 
-On the page **Tokens** of the dashboard, choose the kind **Claude**, also for other AI apps, and enter the name of the app. Or on the server, in the folder with `sammich.sh`:
+On the page **Tokens** of the dashboard, choose the kind **AI app** and enter the name of the app. Or on the server, in the folder with `sammich.sh`:
 
 ```bash
-./sammich.sh token CLAUDE "Mistral"
+./sammich.sh token ASSISTANT "Mistral"
 ```
 
 The token appears only once. Treat it like a password: whoever has it can read and change your diary. Use one token per app, so that you can revoke them separately.
@@ -135,7 +135,7 @@ A model alone cannot use Sammich. It needs an app with MCP, and a model that can
 |---|---|
 | The app does not find the server | The address must start with `https://` and end with `/mcp`. Open it without `/mcp` in a browser: the dashboard must appear. |
 | 401, "unauthorized" | The token is wrong or revoked. Create a new one. |
-| 403, "forbidden" | The token has another kind than `CLAUDE`, or the app runs in a browser, see [Other apps](#other-apps). |
+| 403, "forbidden" | The token has another kind than `ASSISTANT`, or the app runs in a browser, see [Other apps](#other-apps). |
 | "Not found" instead of a page for agreeing | This is the page for agreeing, which comes with a later version. Use a token. |
 | "Too many registrations" | Wait one hour. |
 | "Too many apps are waiting" | Many apps are just asking for access. Try again in 10 minutes. Connected apps are not affected. |

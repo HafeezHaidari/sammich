@@ -92,7 +92,7 @@ class AccessTokenService {
 	/** Creates the token of an app that the owner has allowed. It may do the same as one entered by hand. */
 	CreatedToken createForApp(String label) {
 		Instant now = now();
-		return insert(TokenKind.CLAUDE, label, now, now.plus(APP_DURATION));
+		return insert(TokenKind.ASSISTANT, label, now, now.plus(APP_DURATION));
 	}
 
 	/** Starts a session, or returns nothing if the password is wrong. */
