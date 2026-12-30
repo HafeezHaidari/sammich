@@ -21,7 +21,7 @@ import sammich.meal.MealLogQueries.StoredLog;
 import sammich.product.Product;
 import sammich.product.ProductService;
 
-/** Logs meals. Used by REST, and by the MCP tools later. */
+/** Logs meals. Used by REST and the MCP tools. */
 @Service
 public class MealService {
 

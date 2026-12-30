@@ -9,7 +9,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The endpoint does not exist yet, so an allowed request ends with 404. See also {@link ProxyTests}. */
+/**
+ * The requests lack the media types of the protocol, so an allowed one ends with 406. Nothing exists
+ * below the endpoint, so there it ends with 404. See also {@link ProxyTests}.
+ */
 class OriginTests extends AuthTests {
 
 	private HttpResponse<String> mcp(String path, String origin) {
@@ -24,7 +27,12 @@ class OriginTests extends AuthTests {
 	void missingAndAllowedOriginsPass() {
 		for (String path : new String[] { "/mcp", "/mcp/x" }) {
 			for (String origin : new String[] { null, "https://claude.ai", "https://claude.com" }) {
-				assertProblem(mcp(path, origin), 404, "NOT_FOUND");
+				if (path.equals("/mcp")) {
+					assertProblem(mcp(path, origin), 406, "REQUEST_NOT_SUPPORTED");
+				}
+				else {
+					assertProblem(mcp(path, origin), 404, "NOT_FOUND");
+				}
 			}
 		}
 	}

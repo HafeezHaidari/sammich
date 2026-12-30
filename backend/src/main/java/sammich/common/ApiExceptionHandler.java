@@ -1,6 +1,5 @@
 package sammich.common;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,8 +32,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 class ApiExceptionHandler implements ErrorController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ApiExceptionHandler.class);
-
-	private static final int MAX_CAUSES = 10;
 
 	@ExceptionHandler
 	ResponseEntity<ProblemDetail> handle(ValidationException ex) {
@@ -94,7 +91,7 @@ class ApiExceptionHandler implements ErrorController {
 		if (ex instanceof ErrorResponse response && !response.getStatusCode().is5xxServerError()) {
 			return forStatus(response.getStatusCode(), response.getHeaders());
 		}
-		logger.error("Unexpected error: {}", describe(ex));
+		logger.error("Unexpected error: {}", ExceptionDescription.of(ex));
 		return forStatus(HttpStatus.INTERNAL_SERVER_ERROR, HttpHeaders.EMPTY);
 	}
 
@@ -137,26 +134,6 @@ class ApiExceptionHandler implements ErrorController {
 			.headers(headers)
 			.contentType(MediaType.APPLICATION_PROBLEM_JSON)
 			.body(problem);
-	}
-
-	/**
-	 * Describes an exception without its message, because messages can contain names and values.
-	 * Class names, SQL states and stack frames are enough to find the place.
-	 */
-	private static String describe(Throwable throwable) {
-		StringBuilder text = new StringBuilder();
-		Throwable current = throwable;
-		for (int i = 0; current != null && i < MAX_CAUSES; i++) {
-			text.append((i == 0) ? "" : "\nCaused by: ").append(current.getClass().getName());
-			if (current instanceof SQLException sqlException) {
-				text.append(" (SQL state ").append(sqlException.getSQLState()).append(')');
-			}
-			for (StackTraceElement frame : current.getStackTrace()) {
-				text.append("\n\tat ").append(frame);
-			}
-			current = current.getCause();
-		}
-		return text.toString();
 	}
 
 }

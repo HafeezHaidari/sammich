@@ -45,7 +45,7 @@ class ProxyTests extends AuthTests {
 		String claude = credential(TokenKind.CLAUDE);
 
 		assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", "https://sammich.example.com"), "POST", "{}")),
-				404, "NOT_FOUND");
+				406, "REQUEST_NOT_SUPPORTED");
 		for (String origin : new String[] { "http://sammich.example.com", "https://sammich.example.com:8443",
 				"https://www.sammich.example.com", "https://sammich.example.com.example.org", "https://example.com" }) {
 			assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", origin), "POST", "{}")), 403, "FORBIDDEN");

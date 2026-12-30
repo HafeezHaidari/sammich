@@ -35,9 +35,13 @@ class MealController {
 
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	ResponseEntity<LogResult.Logged> log(InputStream body, @AuthenticationPrincipal Credential credential) {
-		return switch (this.meals.log(readInput(body), credential.id())) {
-			case LogResult.Logged logged ->
-				ResponseEntity.status(logged.replayed() ? HttpStatus.OK : HttpStatus.CREATED).body(logged);
+		LogResult.Logged logged = loggedOrThrow(this.meals.log(readInput(body), credential.id()));
+		return ResponseEntity.status(logged.replayed() ? HttpStatus.OK : HttpStatus.CREATED).body(logged);
+	}
+
+	static LogResult.Logged loggedOrThrow(LogResult result) {
+		return switch (result) {
+			case LogResult.Logged logged -> logged;
 			case LogResult.KeyConflict conflict -> throw new ApiException(ErrorCode.IDEMPOTENCY_CONFLICT,
 					"This idempotency key was already used for a different meal.", Map.of());
 		};
@@ -45,9 +49,7 @@ class MealController {
 
 	private MealInput readInput(InputStream body) {
 		JsonFields fields = JsonFields.read(this.jsonMapper, body);
-		List<JsonFields> items = fields.objects("items");
-		MealInput input = new MealInput(fields.text("idempotencyKey"), fields.text("eatenAt"),
-				(items != null) ? items.stream().map(MealController::readItem).toList() : null);
+		MealInput input = readFields(fields);
 		List<InvalidField> errors = new ArrayList<>();
 		// Only REST requires the key.
 		if (input.idempotencyKey() == null) {
@@ -56,6 +58,12 @@ class MealController {
 		errors.addAll(this.meals.validate(input));
 		fields.throwIfInvalid(errors);
 		return input;
+	}
+
+	static MealInput readFields(JsonFields fields) {
+		List<JsonFields> items = fields.objects("items");
+		return new MealInput(fields.text("idempotencyKey"), fields.text("eatenAt"),
+				(items != null) ? items.stream().map(MealController::readItem).toList() : null);
 	}
 
 	private static ItemInput readItem(JsonFields item) {

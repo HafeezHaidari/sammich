@@ -62,12 +62,16 @@ class ProductController {
 
 	private ProductInput readInput(InputStream body) {
 		JsonFields fields = JsonFields.read(this.jsonMapper, body);
-		ProductInput input = new ProductInput(fields.text("name"), fields.text("brand"),
+		ProductInput input = readFields(fields);
+		fields.throwIfInvalid(this.products.validate(input));
+		return input;
+	}
+
+	static ProductInput readFields(JsonFields fields) {
+		return new ProductInput(fields.text("name"), fields.text("brand"),
 				fields.constant("basis", Basis.class), fields.number("kcal"), fields.number("protein"),
 				fields.number("carbs"), fields.number("fat"), fields.number("fibre"), fields.number("polyols"),
 				fields.number("valuesPer"), fields.number("servingSize"));
-		fields.throwIfInvalid(this.products.validate(input));
-		return input;
 	}
 
 	private static SaveResult.Saved savedOrThrow(SaveResult result) {

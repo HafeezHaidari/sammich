@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
- * Reads the fields of a JSON request body and collects every error. Binding the body directly to
+ * Reads the fields of a JSON request body, or of the arguments of an MCP tool, and collects every error. Binding the body directly to
  * a class would stop at the first one. Read all fields, then call {@link #throwIfInvalid} on the
  * body itself. It includes the errors of nested objects, with paths such as items[0].amount.
  */
@@ -63,6 +63,11 @@ public final class JsonFields {
 		return new JsonFields(node, "", new ArrayList<>());
 	}
 
+	/** For a body that was already read. It must be an object with exact numbers. */
+	public static JsonFields of(JsonNode body) {
+		return new JsonFields(body, "", new ArrayList<>());
+	}
+
 	/** Returns null if the field is missing, null or not a text. */
 	public String text(String field) {
 		JsonNode value = value(field);
@@ -87,6 +92,25 @@ public final class JsonFields {
 			return null;
 		}
 		return value.decimalValue();
+	}
+
+	/** Returns null if the field is missing, null or not a whole number. 5.0 counts as one. */
+	public Integer integer(String field) {
+		JsonNode value = value(field);
+		if (value == null) {
+			return null;
+		}
+		if (value.isNumber()) {
+			try {
+				// Rejects numbers such as 1e1000000000 without expanding them.
+				return value.decimalValue().intValueExact();
+			}
+			catch (ArithmeticException ex) {
+				// Reported below.
+			}
+		}
+		addError(field, "must be a whole number");
+		return null;
 	}
 
 	/** Returns null if the field is missing, null or not the exact name of a constant. */

@@ -21,6 +21,31 @@ spring:
         enabled: false
   flyway:
     enabled: true
+  ai:
+    mcp:
+      server:
+        # The default is the deprecated SSE.
+        protocol: STATELESS
+        type: SYNC
+        name: sammich
+        # Maven fills in the version of the project.
+        version: "@project.version@"
+        instructions: >-
+          Sammich is the user's own nutrition tracker. It stores food products with the values of their labels, logs
+          meals, and compares each day with the user's targets. The server converts and calculates all values, so
+          label values and amounts are passed on as they are. Energy is always kcal, not kJ. Products are found with
+          search_products before they are saved or logged; when several candidates fit, the user decides. Food without
+          a fitting product can be logged as an estimate, and the user should know that it is one. Results contain the
+          remaining values of the day and warnings that are meant for the user.
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+        # The tools are beans of the type McpTool, see McpConfiguration.
+        annotation-scanner:
+          enabled: false
+        tool-callback-converter: false
   lifecycle:
     # Shorter than stop_grace_period in compose.yaml.
     timeout-per-shutdown-phase: 20s
@@ -55,3 +80,7 @@ logging:
     org.apache.coyote.http11.Http11Processor: warn
     # Content of malformed cookies and query parameters.
     org.apache.tomcat.util.http: warn
+    # Messages that cannot be read, with their content.
+    org.springframework.ai.mcp.server.webmvc.transport: "off"
+    # Name of the client, unknown methods, and parameters that cannot be read.
+    io.modelcontextprotocol: "off"

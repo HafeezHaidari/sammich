@@ -58,6 +58,10 @@ public abstract class RestTests {
 
 	private static HttpClient client;
 
+	public static String ownerPassword() {
+		return OWNER_PASSWORD;
+	}
+
 	@LocalServerPort
 	protected int port;
 
