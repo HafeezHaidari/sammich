@@ -9,6 +9,7 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -93,6 +94,33 @@ public abstract class RestTests {
 
 	protected static String encode(String queryParameter) {
 		return URLEncoder.encode(queryParameter, StandardCharsets.UTF_8);
+	}
+
+	/** Stores an estimate with these totals directly in the database, and returns its ID. */
+	protected UUID insertEstimate(String localDate, String eatenAt, String kcal, String protein, String carbs,
+			String fat) {
+		UUID id = UUID.randomUUID();
+		this.jdbcTemplate.update("""
+				INSERT INTO meal_entry (id, meal_log_id, name, estimated, kcal, protein, carbs, fat, eaten_at,
+				    local_date, created_at, updated_at)
+				VALUES (?, ?, 'Example Estimate', true, ?::numeric, ?::numeric, ?::numeric, ?::numeric,
+				    ?::timestamptz, ?::date, now(), now())""", id, insertMealLog(), kcal, protein, carbs, fat, eatenAt,
+				localDate);
+		return id;
+	}
+
+	protected UUID insertMealLog() {
+		UUID id = UUID.randomUUID();
+		this.jdbcTemplate.update("INSERT INTO meal_log (id, request_hash, created_at) VALUES (?, ?, now())", id,
+				"a".repeat(64));
+		return id;
+	}
+
+	/** Stores targets directly in the database. Null means not set. */
+	protected void insertTargets(String effectiveFrom, String kcal, String protein, String carbs, String fat) {
+		this.jdbcTemplate.update(
+				"INSERT INTO targets VALUES (?::date, ?::numeric, ?::numeric, ?::numeric, ?::numeric)", effectiveFrom,
+				kcal, protein, carbs, fat);
 	}
 
 	/** Checks status, content type and code of an error, and returns its body. */
