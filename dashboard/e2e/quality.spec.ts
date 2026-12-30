@@ -3,7 +3,25 @@ import https from "node:https";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { checkAccessibility } from "./accessibility";
-import { acceptCopying, addDays, expect, FULL_DAY, loseAnswer, openEntry, openTargets, openToday, openTokens, tabKey, TARGETS, test } from "./fixtures";
+import {
+  acceptCopying,
+  addDays,
+  answerAsApp,
+  decisionButton,
+  expect,
+  FULL_DAY,
+  loseAnswer,
+  openConnect,
+  openEntry,
+  openTargets,
+  openToday,
+  openTokens,
+  registerApp,
+  tabKey,
+  TARGETS,
+  test,
+  waitUntilReady,
+} from "./fixtures";
 import { ownerPassword } from "./stack";
 import { STATES } from "./states";
 
@@ -225,6 +243,35 @@ test("creating, copying and revoking a token work with the keyboard", async ({ p
   expect((await api.tokens()).map((token) => token.label)).toEqual(["iPhone widget", "Dashboard", "Dashboard"]);
 });
 
+test("refusing and allowing an app work with the keyboard", async ({ page, api, browserName }) => {
+  const tab = tabKey(browserName);
+  const arrived = await answerAsApp(page);
+  const heading = page.getByRole("heading", { name: "The access goes to app.example.org" });
+  await page.goto((await registerApp(page)).authorizeUrl);
+  await expect(page.getByLabel("Owner password")).toBeFocused();
+  await page.keyboard.type(ownerPassword());
+  await page.keyboard.press("Enter");
+  await expect(heading).toBeFocused();
+  await waitUntilReady(page);
+  // Another Enter decides nothing.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press(tab);
+  await expect(decisionButton(page, "Refuse")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveTitle("Example App");
+  expect(arrived.map((url) => url.searchParams.has("code"))).toEqual([false]);
+
+  await page.goto((await registerApp(page)).authorizeUrl);
+  await waitUntilReady(page);
+  await decisionButton(page, "Refuse").focus();
+  await page.keyboard.press(tab);
+  await expect(decisionButton(page, "Allow")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(page).toHaveTitle("Example App");
+  expect(arrived.map((url) => url.searchParams.has("code"))).toEqual([false, true]);
+  expect(await api.tokens()).toHaveLength(2);
+});
+
 test("no violation of the policy, error in the console or request to another origin", async ({ page, api, baseURL }) => {
   const problems: string[] = [];
   const failed: string[] = [];
@@ -294,6 +341,15 @@ test("no violation of the policy, error in the console or request to another ori
   expect(new URL(page.url())).toMatchObject({ pathname: "/tokens", search: "", hash: "" });
   expect(failed).toEqual([]);
 
+  // This app is at the own address, so that only the page itself could load something from another one.
+  await page.goto((await registerApp(page, { redirectUri: `${baseURL}/callback` })).authorizeUrl);
+  await waitUntilReady(page);
+  expect(failed).toEqual([]);
+  await decisionButton(page, "Allow").click();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  expect(failed).toEqual(["404 /callback"]);
+
+  failed.length = 0;
   await page.goto("/unknown");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Go to today" }).click();
@@ -320,6 +376,7 @@ for (const [name, open] of [
   ["today screen", openToday],
   ["targets page", openTargets],
   ["tokens page", openTokens],
+  ["page for agreeing", openConnect],
 ] as const) {
   test(`scripts of the ${name} stay below 200 KB compressed`, async ({ page, api }) => {
     void api;

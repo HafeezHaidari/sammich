@@ -88,13 +88,13 @@ class AuthLogHygieneTests extends AuthTests {
 	/** Only the address of the blocked client is logged, once. */
 	@Test
 	void rejectedRequestsLeaveNothingButAddressInLog(CapturedOutput output) {
-		String claude = credential(TokenKind.CLAUDE);
+		String assistant = credential(TokenKind.ASSISTANT);
 		String widget = credential(TokenKind.WIDGET);
 		String large = "{\"password\": \"" + PASSWORD + " ".repeat(70_000) + "\"}";
 
 		assertProblem(post(LOGIN, large), 413, "REQUEST_TOO_LARGE");
-		assertProblem(send(withJson(bearer("/mcp", claude), "POST", large)), 413, "REQUEST_TOO_LARGE");
-		assertProblem(send(withJson(bearer("/mcp", claude).header("Origin", "https://" + LABEL + ".example.com"), "POST",
+		assertProblem(send(withJson(bearer("/mcp", assistant), "POST", large)), 413, "REQUEST_TOO_LARGE");
+		assertProblem(send(withJson(bearer("/mcp", assistant).header("Origin", "https://" + LABEL + ".example.com"), "POST",
 				large)), 403, "FORBIDDEN");
 		for (int i = 0; i < 5; i++) {
 			assertUnauthorized(post(LOGIN, "{\"password\": \"" + PASSWORD + "\"}"));
@@ -112,7 +112,7 @@ class AuthLogHygieneTests extends AuthTests {
 		assertThat(output.getAll()).doesNotContainIgnoringCase(PASSWORD)
 			.doesNotContainIgnoringCase(LABEL)
 			.doesNotContainIgnoringCase(TOKEN)
-			.doesNotContain("sammich_", LOGIN, TODAY, "/mcp", hashOf(claude), hashOf(widget));
+			.doesNotContain("sammich_", LOGIN, TODAY, "/mcp", hashOf(assistant), hashOf(widget));
 	}
 
 	/** A failed write of the last use is reported, but without details. */

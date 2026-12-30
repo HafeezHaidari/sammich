@@ -36,6 +36,8 @@ export function compose(...args: string[]): string {
       SAMMICH_HTTP_PORT: String(APP_PORT),
       SAMMICH_TIMEZONE: "Europe/Berlin",
       SAMMICH_APP_MEMORY: "512m",
+      // Turns OAuth on. The proxy has this address.
+      SAMMICH_PUBLIC_URL: BASE_URL,
       // The proxy runs on this computer. The container sees it with the address of Docker's network.
       SAMMICH_TRUSTED_PROXIES: "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
     },

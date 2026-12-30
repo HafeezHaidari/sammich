@@ -67,7 +67,7 @@ class TokenRestTests extends AuthTests {
 	@Test
 	void listsOnlyValidOnesNewestFirst() {
 		this.clock.set("2026-12-29T18:43:00Z");
-		create("{\"kind\": \"CLAUDE\", \"label\": \"First\"}");
+		create("{\"kind\": \"ASSISTANT\", \"label\": \"First\"}");
 		this.clock.set("2026-12-29T18:44:00Z");
 		create("{\"kind\": \"SHORTCUT\", \"label\": \"Second\"}");
 		this.clock.set("2026-12-29T18:45:00Z");
@@ -85,7 +85,7 @@ class TokenRestTests extends AuthTests {
 
 	@Test
 	void onlyValidTokensCanBeRevoked() {
-		String id = json(create("{\"kind\": \"CLAUDE\", \"label\": \"Example\"}")).path("accessToken").path("id").asString();
+		String id = json(create("{\"kind\": \"ASSISTANT\", \"label\": \"Example\"}")).path("accessToken").path("id").asString();
 		assertThat(revoke(id).statusCode()).isEqualTo(204);
 		Object revokedAt = stored("revoked_at", UUID.fromString(id));
 		this.clock.set("2026-12-29T19:00:00Z");
@@ -94,7 +94,7 @@ class TokenRestTests extends AuthTests {
 		assertThat(stored("revoked_at", UUID.fromString(id))).isEqualTo(revokedAt);
 		assertProblem(revoke(UNKNOWN_ID), 404, "NOT_FOUND");
 		assertProblem(revoke("x"), 400, "VALIDATION_FAILED");
-		String expired = json(create("{\"kind\": \"CLAUDE\", \"label\": \"Example\"}")).path("accessToken").path("id").asString();
+		String expired = json(create("{\"kind\": \"ASSISTANT\", \"label\": \"Example\"}")).path("accessToken").path("id").asString();
 		this.jdbcTemplate.update("UPDATE access_token SET expires_at = '2026-12-29T19:00:00Z' WHERE id = ?::uuid", expired);
 		assertProblem(revoke(expired), 404, "NOT_FOUND");
 	}
@@ -113,8 +113,8 @@ class TokenRestTests extends AuthTests {
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', value = {
 			"{\"label\": \"x\"}                               | kind  | is required",
-			"{\"kind\": \"SESSION\", \"label\": \"x\"}        | kind  | must be CLAUDE or SHORTCUT or WIDGET",
-			"{\"kind\": \"widget\", \"label\": \"x\"}         | kind  | must be CLAUDE or SHORTCUT or WIDGET",
+			"{\"kind\": \"SESSION\", \"label\": \"x\"}        | kind  | must be ASSISTANT or SHORTCUT or WIDGET",
+			"{\"kind\": \"widget\", \"label\": \"x\"}         | kind  | must be ASSISTANT or SHORTCUT or WIDGET",
 			"{\"kind\": \"WIDGET\"}                           | label | is required",
 			"{\"kind\": \"WIDGET\", \"label\": \" \\u00a0\"}  | label | is required",
 			"{\"kind\": \"WIDGET\", \"label\": 1}             | label | must be a text",

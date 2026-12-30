@@ -80,7 +80,7 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
               <section className={`card ${styles.card}`} aria-labelledby="current">
                 <h2 id="current">Current targets</h2>
                 {current === null || hasNoValue(current) ? (
-                  <p>No targets are set for today. Enter them in the form, or ask Claude to suggest some.</p>
+                  <p>No targets are set for today. Enter them in the form, or ask your AI app to suggest some.</p>
                 ) : (
                   <>
                     <Values targets={current} />

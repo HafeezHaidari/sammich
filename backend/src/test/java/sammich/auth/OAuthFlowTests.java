@@ -278,7 +278,7 @@ class OAuthFlowTests extends OAuthTests {
 		assertThat(json(response).path("token_type").asString()).isEqualTo("Bearer");
 		assertThat(json(response).path("expires_in").intValue()).isEqualTo(31_536_000);
 
-		// The same as a token for Claude, and not more.
+		// The same as a token entered by hand, and not more.
 		assertThat(mcp(token).statusCode()).isEqualTo(200);
 		for (String path : List.of(TODAY, TOKENS, "/api/v1/products", CONNECTIONS + UNKNOWN_ID)) {
 			assertProblem(send(bearer(path, token).GET()), 403, "FORBIDDEN");
@@ -287,7 +287,7 @@ class OAuthFlowTests extends OAuthTests {
 		String session = credential(TokenKind.SESSION);
 		JsonNode listed = null;
 		for (JsonNode entry : json(send(session(TOKENS, session).GET())).path("tokens")) {
-			listed = entry.path("kind").asString().equals("CLAUDE") ? entry : listed;
+			listed = entry.path("kind").asString().equals("ASSISTANT") ? entry : listed;
 		}
 		assertThat(listed.path("label").asString()).isEqualTo("Example App (app.example.org)");
 		assertThat(listed.path("expiresAt").asString()).isEqualTo("2027-12-29T18:42:00Z");

@@ -66,7 +66,7 @@ abstract class McpTests extends RestTests {
 	void connect() {
 		this.clock.set("2026-12-29T18:42:00Z");
 		this.session = TestTokens.create(this.context, TokenKind.SESSION);
-		this.token = TestTokens.create(this.context, TokenKind.CLAUDE);
+		this.token = TestTokens.create(this.context, TokenKind.ASSISTANT);
 		this.client = McpClient
 			.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + this.port)
 				.endpoint("/mcp")

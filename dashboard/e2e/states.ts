@@ -2,18 +2,23 @@ import type { Page } from "@playwright/test";
 import {
   acceptCopying,
   addDays,
+  answerAsApp,
   type Api,
   blockAddress,
+  decide,
   difficultDay,
   endSessions,
   expect,
   FULL_DAY,
   loseAnswer,
+  loseDecision,
+  openConnect,
   openEntry,
   openTargets,
   openToday,
   openTokens,
   refuseCopying,
+  registerApp,
   returnToTab,
   submitPassword,
   TARGETS,
@@ -42,6 +47,35 @@ export const DIFFICULT_LABELS = [
   '<img src="x" onerror="document.title = 1"><b>bold</b> & &amp;',
   "廚房裡的舊手機".repeat(15).slice(0, 100),
 ];
+
+/**
+ * Holds the decision back for 10 seconds, without an invented answer. The server refuses it then, so the buttons can be
+ * used again, which is what the check of all controls waits for.
+ */
+async function holdDecision(page: Page, name: "Allow" | "Refuse"): Promise<void> {
+  await openConnect(page);
+  await blockAddress(page);
+  endSessions();
+  await page.route("**/api/v1/connections/*", (route) => {
+    // The test may be over by then.
+    setTimeout(() => void route.continue().catch(() => {}), 10_000);
+  });
+  await decide(page, name);
+}
+
+/** The most characters a name can have, without a place to break, and names that look like something else. */
+export const DIFFICULT_APPS = {
+  "html-name": { name: '<img src="x" onerror="document.title = 1"><b>bold</b> & &amp;' },
+  "long-name": { name: "W".repeat(100) },
+  "right-to-left-name": { name: "تطبيق المساعد الذكي ".repeat(6).slice(0, 99) + "ة" },
+  "stacked-name": { name: `e${"\u0301".repeat(99)}` },
+  "name-like-a-host": { name: "claude.ai" },
+  "no-name": { name: null },
+  "long-host": {
+    redirectUri: `https://${"w".repeat(63)}.${"example-".repeat(7)}example.${"m".repeat(63)}.${"x".repeat(53)}.example/callback`,
+  },
+  "foreign-letters": { redirectUri: "https://xn--bcher-kva.xn--fiqs8s.example.org/callback" },
+} as const;
 
 /** Shows every state of every screen, for the checks that apply to all of them. */
 export const STATES: { name: string; show: (page: Page, api: Api) => Promise<void> }[] = [
@@ -556,7 +590,7 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
   {
     name: "tokens-list",
     show: async (page, api) => {
-      await api.createToken("CLAUDE", "Claude");
+      await api.createToken("ASSISTANT", "Claude");
       await api.createToken("SHORTCUT", "Example phone");
       await api.createToken("WIDGET", "iPhone widget");
       await openTokens(page);
@@ -728,6 +762,148 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await page.getByRole("button", { name: "Yes, revoke" }).click();
       await expect(page.getByText("was already revoked")).toBeVisible();
       await expect(page.getByRole("listitem")).toHaveCount(2);
+    },
+  },
+  {
+    name: "connect-login",
+    show: async (page) => {
+      await page.goto((await registerApp(page)).authorizeUrl);
+      await expect(page.getByRole("heading", { name: "An app asks for access" })).toBeVisible();
+    },
+  },
+  {
+    name: "connect-login-session-ended",
+    show: async (page) => {
+      await openConnect(page);
+      endSessions();
+      await decide(page, "Allow");
+      await expect(page.getByText("Your session has ended.")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-loading",
+    show: async (page) => {
+      const { authorizeUrl } = await registerApp(page);
+      await page.route("**/api/v1/connections/*", () => {});
+      await page.goto(authorizeUrl);
+      await expect(page.getByText("Loading …")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-question",
+    show: async (page) => {
+      await openConnect(page);
+    },
+  },
+  {
+    name: "connect-this-device",
+    show: async (page) => {
+      await openConnect(page, { redirectUri: "http://localhost:3118/callback" });
+      await expect(page.getByText("This is a program on this device")).toBeVisible();
+    },
+  },
+  ...Object.entries(DIFFICULT_APPS).map(([name, options]) => ({
+    name: `connect-${name}`,
+    show: async (page: Page) => {
+      await openConnect(page, options);
+    },
+  })),
+  {
+    name: "connect-allowing",
+    show: async (page) => {
+      await holdDecision(page, "Allow");
+      await expect(page.getByText("Allowing …")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-refusing",
+    show: async (page) => {
+      await holdDecision(page, "Refuse");
+      await expect(page.getByText("Refusing …")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-allowed",
+    show: async (page) => {
+      await answerAsApp(page, 204);
+      await openConnect(page);
+      await decide(page, "Allow");
+      await expect(page.getByRole("heading", { name: "You have allowed the access" })).toBeVisible();
+    },
+  },
+  {
+    name: "connect-refused",
+    show: async (page) => {
+      await answerAsApp(page, 204);
+      await openConnect(page);
+      await decide(page, "Refuse");
+      await expect(page.getByRole("heading", { name: "You have refused the access" })).toBeVisible();
+    },
+  },
+  {
+    name: "connect-ended",
+    show: async (page) => {
+      await page.goto("/connect");
+      await expect(page.getByRole("heading", { name: "There is nothing to decide" })).toBeVisible();
+    },
+  },
+  {
+    name: "connect-no-answer",
+    show: async (page) => {
+      await openConnect(page);
+      await loseDecision(page);
+      await decide(page, "Allow");
+      await expect(page.getByText("The connection to Sammich was lost.")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-server-error",
+    show: async (page) => {
+      await openConnect(page);
+      await withServerError(async () => {
+        await decide(page, "Allow");
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      }, "oauth_request");
+    },
+  },
+  {
+    name: "connect-blocked",
+    show: async (page) => {
+      await openConnect(page);
+      await blockAddress(page);
+      endSessions();
+      await decide(page, "Allow");
+      await expect(page.getByText("Too many failed attempts")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-loading-unreachable",
+    show: async (page) => {
+      const { authorizeUrl } = await registerApp(page);
+      await page.route("**/api/v1/connections/*", (route) => route.abort());
+      await page.goto(authorizeUrl);
+      await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "connect-loading-server-error",
+    show: async (page) => {
+      const { authorizeUrl } = await registerApp(page);
+      await page.goto(authorizeUrl);
+      await withServerError(async () => {
+        await submitPassword(page, ownerPassword());
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      }, "oauth_request");
+    },
+  },
+  {
+    name: "connect-loading-blocked",
+    show: async (page) => {
+      const { authorizeUrl } = await openConnect(page);
+      await blockAddress(page);
+      endSessions();
+      await page.goto(authorizeUrl);
+      await expect(page.getByText("Too many failed attempts")).toBeVisible();
     },
   },
   {

@@ -202,7 +202,7 @@ abstract class OAuthTests extends AuthTests {
 	}
 
 	int appTokens() {
-		return count("access_token WHERE kind = 'CLAUDE'");
+		return count("access_token WHERE kind = 'ASSISTANT'");
 	}
 
 }

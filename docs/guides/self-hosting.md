@@ -1,6 +1,6 @@
 # Install Sammich on your own machine
 
-You need about 30 minutes. At the end, Sammich runs all the time, Claude can reach it, and your data is saved every night.
+You need about 30 minutes. At the end, Sammich runs all the time, your AI app can reach it, and your data is saved every night.
 
 Commands are typed in a terminal **on the server**, in the folder `sammich`, unless the text says otherwise. `you@server` stands for your user name and the name or IP address of the server.
 
@@ -109,10 +109,12 @@ A new address can take 10 minutes until it works everywhere. If it does not work
 
 ## Connect Claude
 
+This is the way with a token. For Claude without one, and for ChatGPT, Gemini and other apps, see [Connect an AI app](connect-ai-apps.md).
+
 1. Create a token:
 
    ```bash
-   ./sammich.sh token CLAUDE "Claude"
+   ./sammich.sh token ASSISTANT "Claude"
    ```
 
    It asks for `SAMMICH_OWNER_PASSWORD` from `.env` and does not show what you paste. The token appears only once. Treat it like a password.
@@ -459,7 +461,7 @@ Always run `./sammich.sh check` first.
 | Docker cannot limit memory (Raspberry Pi) | Add `cgroup_enable=memory cgroup_memory=1` to the end of the line in `/boot/firmware/cmdline.txt` and reboot. |
 | The public address does not work | Wait 10 minutes. Check the four steps in Tailscale. Then `docker compose restart tailscale`. |
 | The address is `sammich-1…` instead of `sammich…` | An old device has the name. Remove it under Machines, rename the new one there, and change `SAMMICH_PUBLIC_URL`. |
-| Claude cannot connect | The address must end in `/mcp`, and the token must be of the kind `CLAUDE`. |
+| An AI app cannot connect | The address must end in `/mcp`, and the token must be of the kind `ASSISTANT`. |
 | "Too many failed attempts" at the login | Wait 15 minutes. If it happens often, a client may use an old token, or `SAMMICH_TRUSTED_PROXIES` is wrong. |
 | No backup, although the folder is on a drive | The drive is not mounted, or the folder does not belong to your user. `check` says which. |
 | The days start at the wrong time | Change `SAMMICH_TIMEZONE`, then `./sammich.sh start`. Meals already logged keep their day. |

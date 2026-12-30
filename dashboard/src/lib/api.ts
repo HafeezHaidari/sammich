@@ -77,7 +77,7 @@ export interface SavedTargets {
 }
 
 /** Kinds of tokens that can be created. A session comes only from logging in. */
-export type ClientKind = "WIDGET" | "SHORTCUT" | "CLAUDE";
+export type ClientKind = "WIDGET" | "SHORTCUT" | "ASSISTANT";
 
 /** A token or session, always without its value. */
 export interface AccessToken {
@@ -93,6 +93,19 @@ export interface CreatedToken {
   /** The value. The server never sends it again. Never store, log or send it. */
   token: string;
   accessToken: AccessToken;
+}
+
+/** What an app asks for, until the owner has decided. */
+export interface ConnectionRequest {
+  id: string;
+  /** Chosen by the app and not proven. */
+  name: string | null;
+  /** Where the access goes to. */
+  host: string;
+  /** Whether that is a program on this device. */
+  thisDevice: boolean;
+  scope: string;
+  expiresAt: string;
 }
 
 export type ErrorKind =
@@ -243,4 +256,17 @@ export function createToken(kind: ClientKind, label: string): Promise<CreatedTok
 
 export async function revokeToken(id: string): Promise<void> {
   await request("DELETE", `/tokens/${id}`);
+}
+
+export function loadConnection(id: string, signal: AbortSignal): Promise<ConnectionRequest> {
+  return request("GET", `/connections/${id}`, undefined, signal);
+}
+
+/**
+ * Never repeat this: the first one that arrives ends the request.
+ *
+ * @returns the address of the app to go to. It has the code, so never show, store or log it.
+ */
+export function decideConnection(id: string, allow: boolean): Promise<{ redirectTo: string }> {
+  return request("POST", `/connections/${id}`, { allow });
 }

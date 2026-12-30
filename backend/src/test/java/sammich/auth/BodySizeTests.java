@@ -64,7 +64,7 @@ class BodySizeTests extends AuthTests {
 		String session = credential(TokenKind.SESSION);
 		BodyPublisher tooLarge = body("{}", LIMIT + 1, chunked);
 
-		assertTooLarge(send(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", tooLarge));
+		assertTooLarge(send(bearer("/mcp", credential(TokenKind.ASSISTANT)), "POST", tooLarge));
 		assertTooLarge(send(request("/"), "GET", tooLarge));
 		assertTooLarge(send(session(LOGOUT, session), "POST", tooLarge));
 		assertTooLarge(send(session(TODAY, session), "GET", tooLarge));

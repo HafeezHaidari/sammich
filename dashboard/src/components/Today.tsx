@@ -142,7 +142,7 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
           <>
             {!day.targetsSet && (
               <div className={`card ${styles.noTargets}`}>
-                <p>No targets are set. Set them yourself, or ask Claude to suggest some.</p>
+                <p>No targets are set. Set them yourself, or ask your AI app to suggest some.</p>
                 <a className="button" href="/targets">
                   Set targets
                 </a>

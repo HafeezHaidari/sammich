@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { ConnectPage } from "./ConnectPage";
 import { Login } from "./Login";
 import { TargetsPage } from "./TargetsPage";
 import { Today } from "./Today";
 import { TokensPage } from "./TokensPage";
 
-const PAGES = { today: Today, targets: TargetsPage, tokens: TokensPage };
+const PAGES = { today: Today, targets: TargetsPage, tokens: TokensPage, connect: ConnectPage };
 
 type Screen = { name: "page"; justLoggedIn: boolean } | { name: "login"; note: string | null };
 
@@ -30,7 +31,13 @@ export function Dashboard({ page = "today" }: { page?: keyof typeof PAGES }) {
   }, []);
 
   if (screen.name === "login") {
-    return <Login note={screen.note} onLoggedIn={() => setScreen({ name: "page", justLoggedIn: true })} />;
+    return (
+      <Login
+        note={screen.note}
+        isForApp={page === "connect"}
+        onLoggedIn={() => setScreen({ name: "page", justLoggedIn: true })}
+      />
+    );
   }
   const Page = PAGES[page];
   return (

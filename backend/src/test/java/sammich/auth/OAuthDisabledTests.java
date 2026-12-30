@@ -28,7 +28,7 @@ class OAuthDisabledTests extends AuthTests {
 	@Test
 	void fixedTokensWorkAsBefore() {
 		assertUnauthorized(post("/mcp", OAuthTests.PING));
-		assertThat(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", OAuthTests.PING)).statusCode())
+		assertThat(send(withJson(bearer("/mcp", credential(TokenKind.ASSISTANT)), "POST", OAuthTests.PING)).statusCode())
 			.isEqualTo(200);
 	}
 

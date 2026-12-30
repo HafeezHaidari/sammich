@@ -16,7 +16,7 @@ During the last three, a client with the token calls a tool every half second. E
 succeed within 5 seconds. The exit code is 1 if anything failed.
 
 Environment:
-  SAMMICH_TOKEN  token of the kind CLAUDE, see scripts/create-token.sh
+  SAMMICH_TOKEN  token of the kind ASSISTANT, see scripts/create-token.sh
   SAMMICH_URL    default http://127.0.0.1:8080
 """
 

@@ -31,7 +31,7 @@ usage() {
 		  backup               save the database now
 		  verify-backup        test whether the newest backup can be restored
 		  restore <file>       replace the database with a backup
-		  token <kind> <label> create an access token. Kinds: CLAUDE, SHORTCUT, WIDGET
+		  token <kind> <label> create an access token. Kinds: ASSISTANT, SHORTCUT, WIDGET
 	TEXT
 }
 

@@ -38,7 +38,7 @@ class PermissionTests extends AuthTests {
 
 	/**
 	 * The REST table of docs/ARCHITECTURE.md. Columns: method, path, body, then the status without a
-	 * credential, with an invalid one, and with CLAUDE, SHORTCUT, WIDGET and SESSION.
+	 * credential, with an invalid one, and with ASSISTANT, SHORTCUT, WIDGET and SESSION.
 	 */
 	private static final String TABLE = """
 			GET    /api/v1/summary/today      -         401 401  403 200 200 200
@@ -86,7 +86,7 @@ class PermissionTests extends AuthTests {
 		String[] columns = line.split(" +");
 		Map<String, Integer> expected = new LinkedHashMap<>();
 		Map<String, Integer> actual = new LinkedHashMap<>();
-		List<String> callers = List.of("none", "invalid", "CLAUDE", "SHORTCUT", "WIDGET", "SESSION");
+		List<String> callers = List.of("none", "invalid", "ASSISTANT", "SHORTCUT", "WIDGET", "SESSION");
 		for (int i = 0; i < callers.size(); i++) {
 			expected.put(callers.get(i), Integer.valueOf(columns[i + 3]));
 			actual.put(callers.get(i), call(columns[0], columns[1], columns[2], callers.get(i)));
@@ -287,17 +287,17 @@ class PermissionTests extends AuthTests {
 
 		assertThat(send(request(TODAY).method("HEAD", none)).statusCode()).isEqualTo(401);
 		assertThat(send(bearer(TODAY, credential(TokenKind.WIDGET)).method("HEAD", none)).statusCode()).isEqualTo(200);
-		assertThat(send(bearer(TODAY, credential(TokenKind.CLAUDE)).method("HEAD", none)).statusCode()).isEqualTo(403);
+		assertThat(send(bearer(TODAY, credential(TokenKind.ASSISTANT)).method("HEAD", none)).statusCode()).isEqualTo(403);
 	}
 
 	@Test
-	void mcpAcceptsOnlyClaude() {
+	void mcpAcceptsOnlyAssistant() {
 		for (TokenKind kind : List.of(TokenKind.SHORTCUT, TokenKind.WIDGET)) {
 			assertProblem(send(withJson(bearer("/mcp", credential(kind)), "POST", "{}")), 403, "FORBIDDEN");
 		}
 		assertProblem(send(withJson(session("/mcp", credential(TokenKind.SESSION)), "POST", "{}")), 403, "FORBIDDEN");
 		// Allowed, but the body is not a message.
-		assertProblem(send(withJson(bearer("/mcp", credential(TokenKind.CLAUDE)), "POST", "{}")), 400,
+		assertProblem(send(withJson(bearer("/mcp", credential(TokenKind.ASSISTANT)), "POST", "{}")), 400,
 				"VALIDATION_FAILED");
 	}
 

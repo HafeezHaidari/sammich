@@ -7,6 +7,7 @@ import {
   difficultDay,
   expect,
   FULL_DAY,
+  openConnect,
   openEntry,
   openTargets,
   openToday,
@@ -232,6 +233,7 @@ for (const [name, open] of [
   ["today screen", openToday],
   ["targets page", openTargets],
   ["tokens page", openTokens],
+  ["page for agreeing", openConnect],
   ["404 page", (page: Page) => page.goto("/unknown")],
 ] as const) {
   test(`fonts of the ${name} stay below 130 KB`, async ({ page, api }) => {

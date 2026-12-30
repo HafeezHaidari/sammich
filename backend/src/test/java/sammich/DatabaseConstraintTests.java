@@ -75,7 +75,7 @@ class DatabaseConstraintTests {
 
 	@Test
 	void acceptsAccessTokenOfEveryKind() {
-		List<String> kinds = List.of("CLAUDE", "SHORTCUT", "WIDGET", "SESSION");
+		List<String> kinds = List.of("ASSISTANT", "SHORTCUT", "WIDGET", "SESSION");
 		for (int i = 0; i < kinds.size(); i++) {
 			insert(accessToken().with("kind", kinds.get(i)).with("token_hash", ("0" + i).repeat(32)));
 		}
@@ -162,7 +162,7 @@ class DatabaseConstraintTests {
 	static Stream<Arguments> rejectsInvalidValue() {
 		return Stream.of(
 				arguments("access_token_kind_valid", accessToken().with("kind", "ADMIN")),
-				arguments("access_token_kind_valid", accessToken().with("kind", "claude")),
+				arguments("access_token_kind_valid", accessToken().with("kind", "assistant")),
 				arguments("access_token_label_length", accessToken().with("label", "")),
 				arguments("access_token_label_length", accessToken().with("label", "l".repeat(101))),
 				arguments("access_token_label_not_blank", accessToken().with("label", " \t\n")),

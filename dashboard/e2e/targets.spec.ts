@@ -60,7 +60,7 @@ async function expectScreenToMatch(page: Page, api: Api) {
 
 test("from none to all four, and the today screen shows them", async ({ page, api, apiRequests }) => {
   await openToday(page);
-  await expect(page.getByText("ask Claude to suggest some")).toBeVisible();
+  await expect(page.getByText("ask your AI app to suggest some")).toBeVisible();
   await page.getByRole("link", { name: "Set targets" }).click();
   await expect(page).toHaveURL(/\/targets$/);
   await expect(page).toHaveTitle("Targets – Sammich");

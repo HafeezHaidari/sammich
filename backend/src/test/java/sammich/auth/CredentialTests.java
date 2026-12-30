@@ -95,7 +95,7 @@ class CredentialTests extends AuthTests {
 	@Test
 	void sessionWorksOnlyAsCookieAndTokensOnlyAsHeader() {
 		assertUnauthorized(send(bearer(TODAY, credential(TokenKind.SESSION)).GET()));
-		for (TokenKind kind : List.of(TokenKind.CLAUDE, TokenKind.SHORTCUT, TokenKind.WIDGET)) {
+		for (TokenKind kind : List.of(TokenKind.ASSISTANT, TokenKind.SHORTCUT, TokenKind.WIDGET)) {
 			assertUnauthorizedWithoutSession(send(session(TODAY, credential(kind)).GET()));
 		}
 	}

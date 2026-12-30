@@ -1,0 +1,70 @@
+.heading {
+  min-width: 0;
+}
+
+.lead {
+  display: block;
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+/* The most prominent text of the page. In this font, similar letters look different. */
+.host {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-number);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  /* Not only at its hyphens, so that a part of it never looks like a host of its own more than necessary. */
+  word-break: break-all;
+}
+
+.name {
+  /* Characters that are stacked on each other could reach the host. */
+  overflow: hidden;
+  font-weight: 600;
+}
+
+.warning {
+  display: flex;
+  gap: var(--space-sm);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-inner);
+  background: var(--warning-surface);
+}
+
+.warning svg {
+  margin-top: 0.125rem;
+  color: var(--warning-border);
+}
+
+.warning > span {
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-sm);
+  padding-left: 1.25rem;
+}
+
+.decision {
+  justify-self: stretch;
+}
+
+/* Both have the same size. One column if they do not fit next to each other. */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.75rem;
+}
+
+.buttons button {
+  min-height: 3rem;
+}

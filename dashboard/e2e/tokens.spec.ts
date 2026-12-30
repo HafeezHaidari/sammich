@@ -76,7 +76,7 @@ async function closeToken(page: Page): Promise<void> {
   await expect(created(page)).toBeHidden();
 }
 
-const KINDS = { WIDGET: "Widget", SHORTCUT: "Shortcut", CLAUDE: "Claude", SESSION: "Login to the dashboard" };
+const KINDS = { WIDGET: "Widget", SHORTCUT: "Shortcut", ASSISTANT: "AI app", SESSION: "Login to the dashboard" };
 
 /** Compares the list with what the API says afterwards. */
 async function expectListToMatch(page: Page, api: Api) {
@@ -114,14 +114,14 @@ test("a token of each kind can do what the page says, and nothing else", async (
     meal: ["POST", "/api/v1/meals", { idempotencyKey: "example-key", items: [{ estimate }] }],
     targets: ["PUT", "/api/v1/targets", { protein: 150 }],
     tokens: ["GET", "/api/v1/tokens"],
-    newToken: ["POST", "/api/v1/tokens", { kind: "CLAUDE", label: "Example" }],
+    newToken: ["POST", "/api/v1/tokens", { kind: "ASSISTANT", label: "Example" }],
     mcp: ["POST", "/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }],
   } as const;
   const refused = { summary: 403, products: 403, meal: 403, targets: 403, tokens: 403, newToken: 403, mcp: 403 };
   const cases = [
     { kind: "Widget", expected: { ...refused, summary: 200 } },
     { kind: "Shortcut", expected: { ...refused, summary: 200, products: 200, meal: 201 } },
-    { kind: "Claude", expected: { ...refused, mcp: 200 } },
+    { kind: "AI app", expected: { ...refused, mcp: 200 } },
   ];
   for (const { kind, expected } of cases) {
     const token = await create(page, `Example ${kind}`, kind);
@@ -135,7 +135,7 @@ test("a token of each kind can do what the page says, and nothing else", async (
   await page.reload();
   const tokens = await expectListToMatch(page, api);
   expect(tokens.map(({ kind, label }) => [kind, label])).toEqual([
-    ["CLAUDE", "Example Claude"],
+    ["ASSISTANT", "Example AI app"],
     ["SHORTCUT", "Example Shortcut"],
     ["WIDGET", "Example Widget"],
     ["SESSION", "Dashboard"],
