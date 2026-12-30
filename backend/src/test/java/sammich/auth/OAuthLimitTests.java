@@ -154,6 +154,30 @@ class OAuthLimitTests extends OAuthTests {
 		assertThat(count("oauth_code")).isZero();
 	}
 
+	/** Both clean up the same rows, and must not wait for each other. */
+	@Test
+	void registrationsAndRequestsCleanUpAtTheSameTime() throws Exception {
+		String clientId = register(REDIRECT);
+		accessToken(token(exchange(clientId, REDIRECT, code(clientId, REDIRECT))));
+		Set<Integer> statuses = ConcurrentHashMap.newKeySet();
+		for (int round = 0; round < 40; round++) {
+			this.jdbcTemplate.update("""
+					INSERT INTO oauth_request (id, app_id, redirect_uri, code_challenge, resource, created_at, expires_at)
+					SELECT gen_random_uuid(), ?::uuid, 'https://app.example.org/', '', '', '2020-01-01', '2020-01-01'
+					FROM generate_series(1, 300)""", clientId);
+			try (ExecutorService executor = Executors.newFixedThreadPool(8)) {
+				for (int i = 0; i < 8; i++) {
+					String address = "10.1." + round + "." + i;
+					boolean registers = i % 2 == 0;
+					executor.execute(() -> statuses.add(
+							(registers ? registerFrom(address) : authorize(authorization(clientId, REDIRECT))).statusCode()));
+				}
+			}
+		}
+
+		assertThat(statuses).isSubsetOf(201, 302, 503);
+	}
+
 	@Test
 	void failedExchangesCountAsFailedAttempts() {
 		String clientId = register(REDIRECT);

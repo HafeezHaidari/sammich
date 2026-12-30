@@ -59,13 +59,21 @@ class OAuthApps {
 		String secret = withSecret ? Secrets.random() : null;
 		OAuthApp app = new OAuthApp(UUID.randomUUID(), name, withSecret ? Secrets.hash(secret) : null, redirectUris);
 		Instant now = AccessTokenService.now(this.clock);
-		boolean stored = Boolean.TRUE.equals(this.transaction.execute((status) -> insert(app, now)));
+		// Without the first check, a flood of registrations would make all others wait for the lock.
+		boolean stored = !isFull(now) && Boolean.TRUE.equals(this.transaction.execute((status) -> insert(app, now)));
 		if (!stored) {
 			throw new OAuthException(503, "temporarily_unavailable",
 					"Too many apps are waiting for their first login. Try again tomorrow.",
 					LIFETIME_WITHOUT_TOKEN.toSeconds());
 		}
 		return new Registered(app, secret, now);
+	}
+
+	private boolean isFull(Instant now) {
+		return this.jdbcClient.sql("SELECT count(*) FROM oauth_app WHERE connected_at IS NULL AND created_at > :limit")
+			.param("limit", AccessTokenService.timestamp(now.minus(LIFETIME_WITHOUT_TOKEN)))
+			.query(Integer.class)
+			.single() >= MAX_WITHOUT_TOKEN;
 	}
 
 	private boolean insert(OAuthApp app, Instant now) {
@@ -95,10 +103,17 @@ class OAuthApps {
 	}
 
 	/**
-	 * Removes everything that has expired. An app with a code is just getting its first token, and used
+	 * Removes everything that has expired. An app with a valid code is just getting its first token, and used
 	 * codes stay as long as their tokens.
 	 */
 	private void cleanUp(Instant now) {
+		// First, because a registration locks this table first too. Otherwise, both could wait for each other.
+		this.jdbcClient.sql("""
+				DELETE FROM oauth_app WHERE connected_at IS NULL AND created_at <= :limit
+				AND NOT EXISTS (SELECT FROM oauth_code WHERE app_id = oauth_app.id AND expires_at > :now)""")
+			.param("limit", AccessTokenService.timestamp(now.minus(LIFETIME_WITHOUT_TOKEN)))
+			.param("now", AccessTokenService.timestamp(now))
+			.update();
 		this.jdbcClient.sql("DELETE FROM oauth_request WHERE expires_at <= :now")
 			.param("now", AccessTokenService.timestamp(now))
 			.update();
@@ -106,11 +121,6 @@ class OAuthApps {
 				DELETE FROM oauth_code WHERE expires_at <= :now AND NOT EXISTS (
 				    SELECT FROM access_token WHERE id = access_token_id AND revoked_at IS NULL AND expires_at > :now)""")
 			.param("now", AccessTokenService.timestamp(now))
-			.update();
-		this.jdbcClient.sql("""
-				DELETE FROM oauth_app WHERE connected_at IS NULL AND created_at <= :limit
-				AND NOT EXISTS (SELECT FROM oauth_code WHERE app_id = oauth_app.id)""")
-			.param("limit", AccessTokenService.timestamp(now.minus(LIFETIME_WITHOUT_TOKEN)))
 			.update();
 	}
 
