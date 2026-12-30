@@ -16,6 +16,10 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (task 003). Creating the repository there is a request to the user, and it starts private.
 
+## 2026-12-30: GitHub
+
+- **Private repository `HafeezHaidari/sammich`**, approved by the user. The overseer pushes `main` and milestone tags; workers never push. Making it public remains the user's decision.
+
 ## 2026-12-29: Product and process
 
 - **Name: Sammich.** Chosen by the user. There are many small GitHub repositories with this name and no matching app in the German App Store. No trademark search was done.

@@ -41,7 +41,7 @@ First reference, 2026-12-30, empty application after startup on arm64, no contai
 
 ## Needed from the user
 
-Requested now, needed for task 003: permission to create a private GitHub repository and push to it, so CI can run.
+Nothing now.
 
 Expected later:
 
