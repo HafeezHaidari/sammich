@@ -90,6 +90,14 @@ public final class InputSchema {
 		return property;
 	}
 
+	/** A number from the minimum to the maximum. */
+	public static Map<String, Object> number(String description, BigDecimal minimum, BigDecimal maximum) {
+		Map<String, Object> property = property("number", description);
+		property.put("minimum", minimum);
+		property.put("maximum", maximum);
+		return property;
+	}
+
 	public static Map<String, Object> positiveNumber(String description) {
 		Map<String, Object> property = property("number", description);
 		property.put("exclusiveMinimum", 0);
@@ -100,6 +108,11 @@ public final class InputSchema {
 		Map<String, Object> property = positiveNumber(description);
 		property.put("maximum", new BigDecimal(maximum));
 		return property;
+	}
+
+	/** A whole number whose limits only the description tells. */
+	public static Map<String, Object> integer(String description) {
+		return property("integer", description);
 	}
 
 	public static Map<String, Object> integer(String description, int minimum, int maximum) {

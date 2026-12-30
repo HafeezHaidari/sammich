@@ -27,7 +27,7 @@ class OtherTimezoneTests extends RestTests {
 		this.clock.set("2026-12-29T18:42:00Z");
 
 		JsonNode summary = json(get("/api/v1/summary/today"));
-		JsonNode targets = json(put("/api/v1/targets", "{\"kcal\": 2200}"));
+		JsonNode targets = json(put("/api/v1/targets", "{\"kcal\": 2200}")).path("targets");
 
 		assertThat(summary.path("date").asString()).isEqualTo("2026-12-30");
 		assertThat(summary.path("timezone").asString()).isEqualTo("Pacific/Auckland");

@@ -53,6 +53,8 @@ class PermissionTests extends AuthTests {
 			PUT    /api/v1/products/{product} product   401 401  403 403 403 200
 			GET    /api/v1/targets            -         401 401  403 403 403 200
 			PUT    /api/v1/targets            targets   401 401  403 403 403 200
+			GET    /api/v1/targets/history    -         401 401  403 403 403 200
+			DELETE /api/v1/targets/2026-12-30 -         401 401  403 403 403 204
 			POST   /api/v1/auth/login         password  200 200  200 200 200 200
 			POST   /api/v1/auth/logout        -         401 401  403 403 403 204
 			GET    /api/v1/tokens             -         401 401  403 403 403 200
@@ -95,6 +97,7 @@ class PermissionTests extends AuthTests {
 		this.jdbcTemplate.update("""
 				INSERT INTO product (id, name, basis, kcal, protein, carbs, fat, created_at, updated_at)
 				VALUES (?::uuid, 'Skyr Natur', 'G', 63, 11, 4, 0.2, now(), now())""", product);
+		insertTargets("2026-12-30", "2200", null, null, null);
 		String target = path.replace("{product}", product)
 			.replace("{entry}", insertEstimate("2026-12-29", "2026-12-29T12:00:00Z", "1", "1", "1", "1").toString())
 			.replace("{token}",

@@ -73,7 +73,7 @@ class MealRestTests extends RestTests {
 				"protein":{"consumed":28.8,"target":null,"remaining":null,"percent":null},\
 				"carbs":{"consumed":37,"target":null,"remaining":null,"percent":null},\
 				"fat":{"consumed":0.9,"target":null,"remaining":null,"percent":null},\
-				"entryCount":2,"estimatedCount":1""";
+				"targetsSet":false,"entryCount":2,"estimatedCount":1""";
 		String entries = """
 				"entries":[{"id":"%s","productId":"%s","name":"Skyr Natur (Example Dairy)","estimated":false,\
 				"amount":250,"basis":"G","kcal":158,"protein":27.5,"carbs":10,"fat":0.5,\

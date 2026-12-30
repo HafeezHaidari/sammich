@@ -230,9 +230,9 @@ class ToolResultTests extends McpTests {
 
 		JsonNode changed = callJson("set_targets", "{\"kcal\": 2200, \"protein\": 150.55, \"fat\": 70}");
 
-		assertThat(changed.propertyNames()).containsExactly("targets", "day");
+		assertThat(changed.propertyNames()).containsExactly("targets", "warnings", "day");
 		assertThat(changed.path("targets")).isEqualTo(json(get("/api/v1/targets")))
-			.isEqualTo(json(put("/api/v1/targets", "{\"kcal\": 2200, \"protein\": 150.55, \"fat\": 70}")));
+			.isEqualTo(json(put("/api/v1/targets", "{\"kcal\": 2200, \"protein\": 150.55, \"fat\": 70}")).path("targets"));
 		assertThat(changed.path("targets").path("protein").decimalValue()).isEqualByComparingTo("150.6");
 		assertThat(changed.path("targets").path("carbs").isNull()).isTrue();
 		assertThat(changed.path("day")).isEqualTo(json(get("/api/v1/summary/today")));
