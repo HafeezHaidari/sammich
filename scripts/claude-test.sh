@@ -82,7 +82,9 @@ tunnel_address() {
 
 close_tunnel() {
 	echo "Closing the tunnel, because the start did not finish." >&2
-	compose rm --stop --force tunnel > /dev/null || echo "Run \"scripts/claude-test.sh stop\"." >&2
+	docker ps --all --quiet --filter "label=com.docker.compose.project=$project" \
+		--filter "label=com.docker.compose.service=tunnel" | xargs docker rm --force > /dev/null \
+		|| echo "This failed. Run \"scripts/claude-test.sh stop\"." >&2
 }
 
 # Sets "address" once the app answers through the tunnel.
@@ -189,9 +191,7 @@ status() {
 	id=$(container app)
 	[[ -n $id ]] || fail "The app is not running."
 	echo "last requests:"
-	# Without the health check of Docker, which asks every few seconds.
-	docker logs "$id" 2> /dev/null | grep '^access ' | grep -v '^access method=GET path=/actuator/health ' | tail -n 20 \
-		|| echo "none"
+	docker logs "$id" 2> /dev/null | grep '^access ' | tail -n 20 || echo "none"
 }
 
 stop() {

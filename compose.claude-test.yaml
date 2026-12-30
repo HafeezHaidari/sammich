@@ -16,6 +16,9 @@ services:
       SERVER_TOMCAT_ACCESSLOG_PATTERN: >-
         access method=%m path=%U status=%s duration=%{ms}Tms origin="%{Origin}i" accept="%{Accept}i"
         content-type="%{Content-Type}i" mcp-protocol-version="%{MCP-Protocol-Version}i" user-agent="%{User-Agent}i"
+    # The management port has its own log with this name. It would only show the health check of Docker.
+    devices:
+      - /dev/null:/dev/management_stdout
     # Replaces the port of compose.yaml, so that both stacks can run at once.
     ports: !override
       - "127.0.0.1:18080:8080"
