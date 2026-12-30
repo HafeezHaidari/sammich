@@ -46,7 +46,7 @@ final class SuggestionRules {
 	private static final BigDecimal MAX_GAIN_SHARE = new BigDecimal("0.005");
 
 	/** WHO: a lower BMI is underweight. */
-	private static final BigDecimal MIN_BMI_TO_LOSE = new BigDecimal("18.5");
+	private static final BigDecimal MIN_NORMAL_BMI = new BigDecimal("18.5");
 
 	/** The rate is shown with this many decimals. */
 	private static final int RATE_SCALE = 2;
@@ -155,8 +155,8 @@ final class SuggestionRules {
 		checkRequired("activityLevel", input.activityLevel(), errors);
 		checkRequired("goal", input.goal(), errors);
 		if (input.goal() == Goal.LOSE && heightValid && weightValid
-				&& input.weightKg().compareTo(weightAtBmi(MIN_BMI_TO_LOSE, input.heightCm())) < 0) {
-			errors.add(new InvalidField("goal", "must not be LOSE with a BMI below " + MIN_BMI_TO_LOSE
+				&& isUnderweight(input)) {
+			errors.add(new InvalidField("goal", "must not be LOSE with a BMI below " + MIN_NORMAL_BMI
 					+ ", which is underweight"));
 		}
 		checkRate(input, weightValid, errors);
@@ -193,7 +193,7 @@ final class SuggestionRules {
 		return new Suggestion(false, new Suggestion.Values(kcal, protein, carbs, fat),
 				new Suggestion.Calculation("Mifflin-St Jeor", age, bmi, whole(resting), input.activityLevel().factor,
 						whole(maintenance), whole(adjustment)),
-				assumptions(age, input.activityLevel()), warnings(age));
+				assumptions(age, input.activityLevel()), warnings(input, age));
 	}
 
 	/** Difference to the maintenance energy per day. The rate is null only for MAINTAIN. */
@@ -245,13 +245,25 @@ final class SuggestionRules {
 						+ "breastfeeding, or with an illness or eating disorder.");
 	}
 
-	private static List<TargetWarning> warnings(int age) {
-		if (age <= MAX_AGE_OF_FORMULA) {
-			return List.of();
+	private static List<TargetWarning> warnings(SuggestionInput input, int age) {
+		List<TargetWarning> warnings = new ArrayList<>();
+		if (age > MAX_AGE_OF_FORMULA) {
+			warnings.add(new TargetWarning(TargetWarning.Code.AGE_ABOVE_FORMULA,
+					"The formula was developed with people from " + MIN_AGE + " to " + MAX_AGE_OF_FORMULA
+							+ " years, so the result is less certain at this age."));
 		}
-		return List.of(new TargetWarning(TargetWarning.Code.AGE_ABOVE_FORMULA,
-				"The formula was developed with people from " + MIN_AGE + " to " + MAX_AGE_OF_FORMULA
-						+ " years, so the result is less certain at this age."));
+		// LOSE is rejected, and GAIN is the right direction.
+		if (input.goal() == Goal.MAINTAIN && isUnderweight(input)) {
+			warnings.add(new TargetWarning(TargetWarning.Code.UNDERWEIGHT, "The BMI is below " + MIN_NORMAL_BMI
+					+ ", which is underweight. These targets would keep that weight. "
+					+ "A doctor or dietitian can give individual advice."));
+		}
+		return List.copyOf(warnings);
+	}
+
+	/** Compares exactly, not the rounded BMI of the result. Needs a valid height and weight. */
+	private static boolean isUnderweight(SuggestionInput input) {
+		return input.weightKg().compareTo(weightAtBmi(MIN_NORMAL_BMI, input.heightCm())) < 0;
 	}
 
 	private static boolean checkRange(String field, BigDecimal value, BigDecimal minimum, BigDecimal maximum,

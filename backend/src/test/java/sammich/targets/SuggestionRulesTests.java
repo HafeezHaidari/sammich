@@ -178,6 +178,26 @@ class SuggestionRulesTests {
 			.allSatisfy((warning) -> assertThat(warning.code()).isEqualTo(TargetWarning.Code.AGE_ABOVE_FORMULA));
 	}
 
+	/** At 200 cm, a BMI of 18.5 is exactly 74 kg. The second one is shown as 18.5, but is lower. */
+	@ParameterizedTest
+	@CsvSource({ "MAINTAIN, 73.9, , UNDERWEIGHT", "MAINTAIN, 73.99999, , UNDERWEIGHT", "MAINTAIN, 74, , ",
+			"MAINTAIN, 74.1, , ", "GAIN, 73.9, 0.1, ", "GAIN, 74, 0.1, ", "LOSE, 74, 0.1, " })
+	void warnsAboutKeepingUnderweight(Goal goal, String weight, String rate, TargetWarning.Code warning) {
+		Suggestion suggestion = SuggestionRules
+			.suggest(input(Sex.MALE, "200", weight, 30, ActivityLevel.HIGH, goal, rate), YEAR);
+
+		assertThat(suggestion.warnings()).extracting(TargetWarning::code)
+			.isEqualTo((warning != null) ? List.of(warning) : List.of());
+	}
+
+	@Test
+	void returnsAllWarnings() {
+		assertThat(SuggestionRules
+			.suggest(input(Sex.MALE, "200", "73", 79, ActivityLevel.HIGH, Goal.MAINTAIN, null), YEAR)
+			.warnings()).extracting(TargetWarning::code)
+			.containsExactly(TargetWarning.Code.AGE_ABOVE_FORMULA, TargetWarning.Code.UNDERWEIGHT);
+	}
+
 	/** At 200 cm, a BMI of 30 is 120 kg, which gives 192 g of protein. */
 	@ParameterizedTest
 	@CsvSource({ "119, 190", "120, 192", "121, 192", "300, 192" })

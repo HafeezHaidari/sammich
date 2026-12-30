@@ -24,5 +24,25 @@ COPY --from=build /build/extracted/application/ ./
 # A numeric ID needs no RUN, so building for another platform needs no emulation.
 USER 10001:10001
 
+# By default, glibc opens up to 8 arenas per CPU core and keeps the memory that was freed in them. This was
+# the largest part of the memory outside of the heap.
+ENV MALLOC_ARENA_MAX=2
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "sammich.jar"]
+
+# Every large area has a limit, so that the total stays below 512 MB:
+# - The heap gets 40% of the container's limit, the areas below need the rest.
+# - The serial collector needs almost no memory itself. G1 needs about 50 MB and one thread per core.
+# - Only the first compiler. The second one needs much memory for a short time, and one user needs no peak speed.
+# - Requests run on virtual threads, whose stacks are in the heap. The last two options limit their carriers.
+ENTRYPOINT ["java", \
+	"-XX:MaxRAMPercentage=40", \
+	"-XX:+UseSerialGC", \
+	"-XX:TieredStopAtLevel=1", \
+	"-XX:MaxMetaspaceSize=128m", \
+	"-XX:ReservedCodeCacheSize=48m", \
+	"-XX:MaxDirectMemorySize=16m", \
+	"-Xss1m", \
+	"-Djdk.virtualThreadScheduler.parallelism=4", \
+	"-Djdk.virtualThreadScheduler.maxPoolSize=16", \
+	"-jar", "sammich.jar"]

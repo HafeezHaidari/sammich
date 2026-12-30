@@ -49,6 +49,21 @@ class SuggestTargetsTests extends McpTests {
 	}
 
 	@Test
+	void warnsAboutKeepingUnderweight() {
+		String input = """
+				{"heightCm": 200, "weightKg": 73.9, "birthYear": 1990, "sexForFormula": "MALE", "activityLevel": "LIGHT", \
+				"goal": %s}""";
+
+		JsonNode warnings = callJson("suggest_targets", input.formatted("\"MAINTAIN\"")).path("warnings");
+		assertThat(warnings).hasSize(1);
+		assertThat(warnings.get(0).path("code").asString()).isEqualTo("UNDERWEIGHT");
+		assertThat(warnings.get(0).path("message").asString()).contains("18.5");
+
+		assertThat(callJson("suggest_targets", input.formatted("\"GAIN\", \"weeklyRateKg\": 0.1")).path("warnings"))
+			.isEmpty();
+	}
+
+	@Test
 	void explainsRejection() {
 		assertThat(errorsOf("suggest_targets", TOO_FAST)).singleElement()
 			.satisfies((error) -> assertThat(error).startsWith("null: ").contains("1070 kcal", "1200 kcal", "0.38 kg"));
