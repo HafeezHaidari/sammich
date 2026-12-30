@@ -71,6 +71,15 @@ public abstract class RestTests {
 		return send(request(path).header("Content-Type", "application/json").PUT(BodyPublishers.ofString(json)));
 	}
 
+	protected HttpResponse<String> patch(String path, String json) {
+		return send(request(path).header("Content-Type", "application/json")
+			.method("PATCH", BodyPublishers.ofString(json)));
+	}
+
+	protected HttpResponse<String> delete(String path) {
+		return send(request(path).DELETE());
+	}
+
 	protected HttpRequest.Builder request(String path) {
 		return HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + path));
 	}

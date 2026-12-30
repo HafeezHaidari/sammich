@@ -78,7 +78,7 @@ public class MealService {
 			return replay(this.logs.findByKey(input.idempotencyKey()), hash, requestedTime);
 		}
 
-		List<NewEntry> newEntries = toEntries(input.items());
+		List<EntryValues> newEntries = toEntries(input.items());
 		Instant eatenAt = (requestedTime != null) ? requestedTime.truncatedTo(ChronoUnit.MICROS) : now;
 		LocalDate day = this.calendar.dayOf(eatenAt);
 		for (int i = 0; i < newEntries.size(); i++) {
@@ -99,9 +99,9 @@ public class MealService {
 				this.days.summary(day));
 	}
 
-	private List<NewEntry> toEntries(List<ItemInput> items) {
+	private List<EntryValues> toEntries(List<ItemInput> items) {
 		List<InvalidField> errors = new ArrayList<>();
-		List<NewEntry> newEntries = new ArrayList<>();
+		List<EntryValues> newEntries = new ArrayList<>();
 		for (int i = 0; i < items.size(); i++) {
 			ItemInput item = items.get(i);
 			if (item.estimate() != null) {
@@ -128,7 +128,7 @@ public class MealService {
 		return eatenAt;
 	}
 
-	private static void throwIfInvalid(List<InvalidField> errors) {
+	static void throwIfInvalid(List<InvalidField> errors) {
 		if (!errors.isEmpty()) {
 			throw new ValidationException(errors);
 		}

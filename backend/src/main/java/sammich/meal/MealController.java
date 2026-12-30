@@ -59,8 +59,12 @@ class MealController {
 	private static ItemInput readItem(JsonFields item) {
 		JsonFields estimate = item.object("estimate");
 		return new ItemInput(item.uuid("productId"), item.number("amount"), item.constant("unit", Unit.class),
-				(estimate != null) ? new EstimateInput(estimate.text("description"), estimate.number("kcal"),
-						estimate.number("protein"), estimate.number("carbs"), estimate.number("fat")) : null);
+				(estimate != null) ? readEstimate(estimate) : null);
+	}
+
+	static EstimateInput readEstimate(JsonFields estimate) {
+		return new EstimateInput(estimate.text("description"), estimate.number("kcal"), estimate.number("protein"),
+				estimate.number("carbs"), estimate.number("fat"));
 	}
 
 }

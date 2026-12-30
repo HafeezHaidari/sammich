@@ -79,6 +79,35 @@ final class MealRules {
 		}
 	}
 
+	/** Checks everything that does not depend on the current time, the entry or its product. */
+	static void check(EntryInput input, List<InvalidField> errors) {
+		if (input.isEmpty()) {
+			errors.add(new InvalidField(null, "At least one of amount, eatenAt and estimate must be set"));
+			return;
+		}
+		boolean changesAmount = input.amount() != null || input.unit() != null;
+		if (input.estimate() != null) {
+			if (changesAmount) {
+				errors.add(new InvalidField(null, "estimate must not be combined with amount or unit"));
+			}
+			checkEstimate("estimate", input.estimate(), errors);
+		}
+		else if (changesAmount) {
+			checkAmount("amount", input.amount(), input.unit(), errors);
+		}
+	}
+
+	/** Checks that the input fits the kind of the entry. */
+	static void checkKind(EntryInput input, EntryValues entry, List<InvalidField> errors) {
+		if (entry.productId() != null) {
+			if (input.estimate() != null) {
+				errors.add(new InvalidField("estimate", "is only allowed for estimates"));
+			}
+			return;
+		}
+		checkNoAmount("", input.amount(), input.unit(), errors);
+	}
+
 	static String path(int index) {
 		return "items[" + index + "]";
 	}
@@ -113,29 +142,71 @@ final class MealRules {
 	 *
 	 * @param item already checked, with a product
 	 */
-	static NewEntry productEntry(String path, ItemInput item, Product product, List<InvalidField> errors) {
-		BigDecimal amount = round(item.amount());
-		if (item.unit() == Unit.SERVING) {
-			if (product.servingSize() == null) {
-				errors.add(new InvalidField(path + ".unit", "must be BASE, because the product has no serving size"));
-				return null;
-			}
-			amount = round(amount.multiply(product.servingSize()));
-			if (amount.signum() <= 0 || amount.compareTo(MAX_AMOUNT) > 0) {
-				errors.add(new InvalidField(path + ".amount",
-						"must result in at least 0.01 and at most " + MAX_AMOUNT.toPlainString() + " g or ml"));
-				return null;
-			}
+	static EntryValues productEntry(String path, ItemInput item, Product product, List<InvalidField> errors) {
+		BigDecimal amount = (item.unit() == Unit.SERVING)
+				? servingAmount(path + ".", item.amount(), product.servingSize(), errors) : round(item.amount());
+		if (amount == null) {
+			return null;
 		}
 		Nutrients values = product.per100();
 		Totals per100 = new Totals(values.kcal(), values.protein(), values.carbs(), values.fat());
 		String name = (product.brand() != null) ? product.name() + " (" + product.brand() + ")" : product.name();
-		return new NewEntry(product.id(), name, product.basis(), amount, per100, totals(per100, amount));
+		return new EntryValues(product.id(), name, product.basis(), amount, per100, totals(per100, amount));
+	}
+
+	/**
+	 * Recalculates an entry from its own values per 100, never from those of the product. Returns
+	 * null if the amount does not fit the product.
+	 *
+	 * @param input already checked, with an amount
+	 * @param product the entry's product as it is now, only used for servings and otherwise null
+	 */
+	static EntryValues withAmount(EntryValues entry, EntryInput input, Product product, List<InvalidField> errors) {
+		BigDecimal amount;
+		if (input.unit() == Unit.SERVING) {
+			if (product.basis() != entry.basis()) {
+				// A serving in ml says nothing about an entry in g.
+				errors.add(new InvalidField("unit",
+						"must be BASE, because the product has changed between g and ml since the entry was logged"));
+				return null;
+			}
+			amount = servingAmount("", input.amount(), product.servingSize(), errors);
+		}
+		else {
+			amount = round(input.amount());
+		}
+		if (amount == null) {
+			return null;
+		}
+		return new EntryValues(entry.productId(), entry.name(), entry.basis(), amount, entry.per100(),
+				totals(entry.per100(), amount));
+	}
+
+	/**
+	 * Converts servings to g or ml. Only the result is rounded and limited, not the number of
+	 * servings. Returns null after an error.
+	 *
+	 * @param prefix of the field names, for example "items[0]."
+	 * @param servingSize null if unknown
+	 */
+	private static BigDecimal servingAmount(String prefix, BigDecimal servings, BigDecimal servingSize,
+			List<InvalidField> errors) {
+		if (servingSize == null) {
+			errors.add(new InvalidField(prefix + "unit", "must be BASE, because the product has no serving size"));
+			return null;
+		}
+		BigDecimal amount = round(servings.multiply(servingSize));
+		if (amount.signum() <= 0 || amount.compareTo(MAX_AMOUNT) > 0) {
+			errors.add(new InvalidField(prefix + "amount",
+					"must result in at least 0.01 and at most " + MAX_AMOUNT.toPlainString() + " g or ml"));
+			return null;
+		}
+		return amount;
 	}
 
 	/** @param estimate already checked */
-	static NewEntry estimatedEntry(EstimateInput estimate) {
-		return new NewEntry(null, Texts.trim(estimate.description()), null, null, null,
+	static EntryValues estimatedEntry(EstimateInput estimate) {
+		return new EntryValues(null, Texts.trim(estimate.description()), null, null, null,
 				new Totals(round(estimate.kcal()), round(estimate.protein()), round(estimate.carbs()),
 						round(estimate.fat())));
 	}
@@ -160,12 +231,7 @@ final class MealRules {
 				errors.add(new InvalidField(path, "must have either productId or estimate, not both"));
 			}
 			else {
-				if (item.amount() != null) {
-					errors.add(new InvalidField(path + ".amount", "is not allowed for estimates"));
-				}
-				if (item.unit() != null) {
-					errors.add(new InvalidField(path + ".unit", "is not allowed for estimates"));
-				}
+				checkNoAmount(path + ".", item.amount(), item.unit(), errors);
 			}
 			checkEstimate(path + ".estimate", item.estimate(), errors);
 			return;
@@ -173,22 +239,35 @@ final class MealRules {
 		if (item.productId() == null) {
 			errors.add(new InvalidField(path + ".productId", "is required if there is no estimate"));
 		}
-		checkAmount(path + ".amount", item, errors);
+		checkAmount(path + ".amount", item.amount(), item.unit(), errors);
 	}
 
-	/** The limit in g or ml of a number of servings can only be checked with the product. */
-	private static void checkAmount(String field, ItemInput item, List<InvalidField> errors) {
-		BigDecimal amount = item.amount();
+	private static void checkNoAmount(String prefix, BigDecimal amount, Unit unit, List<InvalidField> errors) {
+		if (amount != null) {
+			errors.add(new InvalidField(prefix + "amount", "is not allowed for estimates"));
+		}
+		if (unit != null) {
+			errors.add(new InvalidField(prefix + "unit", "is not allowed for estimates"));
+		}
+	}
+
+	/** The limits in g or ml of a number of servings can only be checked with the product. */
+	private static void checkAmount(String field, BigDecimal amount, Unit unit, List<InvalidField> errors) {
 		if (amount == null) {
 			errors.add(new InvalidField(field, "is required"));
 		}
 		else if (!Numbers.hasAllowedDigits(amount)) {
 			errors.add(new InvalidField(field, Numbers.TOO_MANY_DIGITS));
 		}
+		else if (unit == Unit.SERVING) {
+			if (amount.signum() <= 0) {
+				errors.add(new InvalidField(field, "must be greater than 0"));
+			}
+		}
 		else if (round(amount).signum() <= 0) {
 			errors.add(new InvalidField(field, "must be at least 0.01"));
 		}
-		else if (item.unit() != Unit.SERVING && round(amount).compareTo(MAX_AMOUNT) > 0) {
+		else if (round(amount).compareTo(MAX_AMOUNT) > 0) {
 			errors.add(new InvalidField(field, "must be at most " + MAX_AMOUNT.toPlainString() + " g or ml"));
 		}
 	}

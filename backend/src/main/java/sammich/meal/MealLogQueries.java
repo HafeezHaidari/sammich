@@ -63,7 +63,7 @@ class MealLogQueries {
 			.optional();
 	}
 
-	void insertEntry(UUID mealLogId, NewEntry entry, Instant eatenAt, LocalDate localDate, Instant createdAt) {
+	void insertEntry(UUID mealLogId, EntryValues entry, Instant eatenAt, LocalDate localDate, Instant createdAt) {
 		Totals per100 = (entry.per100() != null) ? entry.per100() : new Totals(null, null, null, null);
 		this.jdbcClient.sql("""
 				INSERT INTO meal_entry (id, meal_log_id, product_id, name, estimated, basis, amount, kcal_per_100,
@@ -93,7 +93,7 @@ class MealLogQueries {
 			.update();
 	}
 
-	private static OffsetDateTime timestamp(Instant instant) {
+	static OffsetDateTime timestamp(Instant instant) {
 		return instant.atOffset(ZoneOffset.UTC);
 	}
 
