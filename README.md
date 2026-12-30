@@ -15,6 +15,8 @@ You need Docker with Compose.
 
 The app listens on `127.0.0.1:8080`. `docker compose ps` shows whether it is healthy.
 
+Open <http://localhost:8080> for the dashboard and log in with the owner password. It shows what you ate today and what is left. Safari does not keep the login on `http://`, so use another browser on this computer, or HTTPS.
+
 ## Access
 
 Every client needs its own token. Create one with the kind `CLAUDE`, `SHORTCUT` or `WIDGET` and a label of your choice:
@@ -49,6 +51,19 @@ read -rs SAMMICH_OWNER_PASSWORD && export SAMMICH_OWNER_PASSWORD
 ```
 
 The command waits for the password without showing it. Do not use the password of a real installation.
+
+The dashboard is in `dashboard/` and needs Node 24. Install its dependencies with `npm ci`, then:
+
+- `npm run lint`, `npm run typecheck` and `npm test` check the code.
+- `npm run build` writes the static files to `out/`.
+- `npm run e2e` tests it in Chromium and WebKit against a stack of its own, which it removes afterwards. Run `npx playwright install chromium webkit` once before.
+- `npm run screenshots` renews the pictures in `docs/reports/014/`.
+
+To see a local build, start the backend with it and open <http://localhost:8080>:
+
+```bash
+./mvnw spring-boot:test-run -Dspring-boot.run.arguments=--sammich.dashboard.location=file:../dashboard/out/
+```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 

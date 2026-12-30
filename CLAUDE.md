@@ -26,7 +26,8 @@ Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the off
 | Path | Content |
 |---|---|
 | `backend/` | Spring Boot application, package `sammich` |
-| `dashboard/` | Next.js PWA (milestone 6) |
+| `dashboard/` | Next.js PWA: `src/` and end-to-end tests in `e2e/` |
+| `Dockerfile` | image with the backend and the dashboard |
 | `clients/ios-widget/` | Scriptable widget (milestone 5) |
 | `docs/` | architecture, decisions, status, `tasks/` (prompts), `reports/` (worker reports) |
 | `compose.yaml` | production-like stack |
@@ -40,6 +41,15 @@ Run from `backend/`. Docker must be running, because tests use Testcontainers.
 | `./mvnw verify` | build and run all tests |
 | `./mvnw test -Dtest=ClassName` | run one test class |
 | `./mvnw spring-boot:test-run` | run locally with a throwaway database |
+
+Run from `dashboard/`, with Node 24:
+
+| Command | Purpose |
+|---|---|
+| `npm ci` | install dependencies |
+| `npm run lint`, `npm run typecheck`, `npm test` | static checks and unit tests |
+| `npm run build` | static export to `out/` |
+| `npm run e2e` | end-to-end tests with their own Compose stack. Needs `npx playwright install chromium webkit` once. |
 
 From the repository root: `docker compose up --build -d` starts the stack. It needs a `.env` file, see `.env.example`.
 
