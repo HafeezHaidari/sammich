@@ -14,6 +14,11 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mvc:
+    formcontent:
+      filter:
+        # It reads the bodies of forms before the credential is checked. The API accepts only JSON.
+        enabled: false
   flyway:
     enabled: true
   lifecycle:
@@ -39,10 +44,12 @@ management:
       show-details: never
       show-components: never
 
-# These loggers would write product names and values. ApiExceptionHandler logs errors without them.
+# These loggers would write product names, values and credentials. ApiExceptionHandler logs errors without them.
 logging:
   level:
     # Text of database errors.
     org.hibernate.orm.jdbc.error: "off"
     # Request line of malformed requests, including the search query.
     org.apache.coyote.http11.Http11Processor: warn
+    # Content of malformed cookies and query parameters.
+    org.apache.tomcat.util.http: warn

@@ -28,14 +28,15 @@ class MealLogQueries {
 	 * key, PostgreSQL waits for its end: after a commit the result is false, after a rollback the
 	 * row is stored.
 	 */
-	boolean insertLog(UUID id, String key, String requestHash, Instant createdAt) {
+	boolean insertLog(UUID id, String key, String requestHash, UUID accessTokenId, Instant createdAt) {
 		return this.jdbcClient.sql("""
-				INSERT INTO meal_log (id, idempotency_key, request_hash, created_at)
-				VALUES (:id, :key, :requestHash, :createdAt)
+				INSERT INTO meal_log (id, idempotency_key, request_hash, access_token_id, created_at)
+				VALUES (:id, :key, :requestHash, :accessTokenId, :createdAt)
 				ON CONFLICT (idempotency_key) DO NOTHING""")
 			.param("id", id)
 			.param("key", key)
 			.param("requestHash", requestHash)
+			.param("accessTokenId", accessTokenId)
 			.param("createdAt", timestamp(createdAt))
 			.update() == 1;
 	}

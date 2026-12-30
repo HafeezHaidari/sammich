@@ -3,7 +3,7 @@ package sammich.common;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -91,17 +91,21 @@ public final class JsonFields {
 
 	/** Returns null if the field is missing, null or not the exact name of a constant. */
 	public <E extends Enum<E>> E constant(String field, Class<E> type) {
+		return constant(field, EnumSet.allOf(type));
+	}
+
+	/** Like {@link #constant(String, Class)}, but accepts only some of the constants. */
+	public <E extends Enum<E>> E constant(String field, Set<E> allowed) {
 		JsonNode value = value(field);
 		if (value == null) {
 			return null;
 		}
-		for (E constant : type.getEnumConstants()) {
+		for (E constant : allowed) {
 			if (value.isString() && constant.name().equals(value.stringValue())) {
 				return constant;
 			}
 		}
-		addError(field, "must be "
-				+ Arrays.stream(type.getEnumConstants()).map(Enum::name).collect(Collectors.joining(" or ")));
+		addError(field, "must be " + allowed.stream().map(Enum::name).collect(Collectors.joining(" or ")));
 		return null;
 	}
 

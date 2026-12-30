@@ -2,6 +2,7 @@ package sammich;
 
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
+import org.springframework.core.Ordered;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -12,7 +13,7 @@ import org.springframework.util.StringUtils;
  * Hooking into {@link DataSourceProperties} runs the check before the first connection.
  */
 @Component
-class DatabasePasswordCheck implements BeanPostProcessor {
+class DatabasePasswordCheck implements BeanPostProcessor, Ordered {
 
 	static final String VARIABLE = "SAMMICH_DB_PASSWORD";
 
@@ -28,6 +29,12 @@ class DatabasePasswordCheck implements BeanPostProcessor {
 			throw new MissingDatabasePasswordException();
 		}
 		return bean;
+	}
+
+	/** Runs before the checks without an order, so the same variable is always reported first. */
+	@Override
+	public int getOrder() {
+		return Ordered.LOWEST_PRECEDENCE;
 	}
 
 }

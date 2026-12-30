@@ -1,2 +1,3 @@
 org.springframework.boot.diagnostics.FailureAnalyzer=\
-sammich.MissingDatabasePasswordFailureAnalyzer
+sammich.MissingDatabasePasswordFailureAnalyzer,\
+sammich.auth.InvalidOwnerPasswordFailureAnalyzer
