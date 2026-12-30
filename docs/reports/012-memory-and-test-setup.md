@@ -95,7 +95,7 @@ All valid calls succeeded. With 1 CPU the order was as in the task. Without a CP
 
 - The JVM does not give heap back, so the app does not shrink after load.
 - Most of the database's memory is file cache, which the system can take back. Processes and shared memory were at most 78.
-- The log of the database had no error in the final runs. In earlier runs, `load-test.py` caused duplicate names on purpose. It now looks products up first.
+- The log of the database had no error in the final runs. In earlier runs, `load-test.py` tried to create products that already existed, which the app handles. It now looks products up first.
 
 **Harder than required, 1 CPU and 512 MB:** 350 connections with nearly complete bodies of 64 KB each, then 300 clients with 1200 `log_meal` of 30 items. Everything succeeded, valid calls took at most 90 ms, and the app stayed at 375 MiB.
 
