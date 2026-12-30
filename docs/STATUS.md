@@ -4,24 +4,24 @@ Last updated: 2026-12-30
 
 ## Now
 
-Milestone 1: scaffold, Docker Compose, CI, database schema
+Milestone 2: services and REST for products, meals and targets, with tests
 
 | Task | State |
 |---|---|
-| 001 Backend scaffold and Docker Compose | merged |
-| 002 Database schema | merged |
-| 003 CI and multi-arch image | handed over |
+| 004 Products, errors and log hygiene | handed over |
+| 005 Targets, logging meals, day summary | not written |
+| 006 Idempotency, editing and deleting entries | not written |
 
 ## Next
 
-Milestone 2: services and REST for products, meals and targets, with tests
+Milestone 3: authentication, then the MCP server
 
 ## Milestones
 
 | # | Content | State |
 |---|---|---|
-| 1 | Scaffold, Docker Compose, CI, database schema | in progress |
-| 2 | Services and REST for products, meals and targets, with tests | open |
+| 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30 |
+| 2 | Services and REST for products, meals and targets, with tests | in progress |
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app through a temporary HTTPS tunnel. Memory measurement. | open |
 | 4 | Hosting decision, deployment, backups | open |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
@@ -52,7 +52,9 @@ Expected later:
 
 - Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
-- Constraint errors can put row data into logs. Fix with the first task of milestone 2, see "Security" in `ARCHITECTURE.md`.
+- Constraint errors can put row data into logs. Fixed with task 004, see "Security" in `ARCHITECTURE.md`.
+- Milestone 3 must adapt the CI check that expects 404 for the health endpoint on the app port, if authentication answers with 401.
+- Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
 - `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
 - Commits contain the user's real e-mail address. Settle this before the repository becomes public.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.

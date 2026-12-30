@@ -34,7 +34,7 @@ IDs are UUIDs. Timestamps are `timestamptz`. Nutrition values and amounts are `n
 | `serving_size` | numeric(8,2), null | in g or ml, > 0 |
 | `created_at`, `updated_at` | timestamptz | |
 
-Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Search uses a trigram index (`pg_trgm`) on `lower(name || ' ' || coalesce(brand, ''))`; queries must use the same expression. They compare with word similarity (`<%`) and a threshold of 0.5, because a brand lowers the plain similarity.
+Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Search uses a trigram index (`pg_trgm`) on `lower(name || ' ' || coalesce(brand, ''))`; queries must use the same expression. See "Products" under "REST API" for the matching rules.
 
 Names and brands are trimmed before saving, and an empty brand is stored as null.
 
@@ -96,7 +96,8 @@ Tokens are revoked, never deleted.
 - **Entry total** = per-100 value × amount ÷ 100, rounded `HALF_UP` to 2 decimals and stored.
 - **Serving** amount = number of servings × `serving_size`. A product without a serving size rejects `SERVING`.
 - **Day total** = sum of stored entry totals.
-- **Output rounding:** kcal to whole numbers, macros to 1 decimal, `HALF_UP`.
+- **Output rounding** for entries and days: kcal to whole numbers, macros to 1 decimal, `HALF_UP`. Products are returned as stored, so replacing a product loses nothing.
+- **JSON numbers** have no trailing zeros: 63, not 63.00.
 - **Remaining** = target − rounded consumed value. It can be negative.
 - **Percent** = consumed ÷ target × 100, rounded to a whole number. It can exceed 100.
 - **Editing an amount** recalculates from the entry's snapshot, never from the current product.
@@ -113,6 +114,8 @@ Rejected as `VALIDATION_FAILED`, after conversion:
 - basis `ML`: kcal above 1100, or protein + carbs + fat above 150
 
 Saved with a warning:
+
+A warning has a `code` and a `message`.
 
 - **`ENERGY_MISMATCH`:** EU labels count polyols as part of carbs, so:
   - `low` = 4 × protein + 4 × (carbs − polyols) + 9 × fat
@@ -266,6 +269,34 @@ Base path `/api/v1`. JSON only.
 
 `/mcp` accepts only `CLAUDE` tokens.
 
+### Products
+
+`POST` and `PUT` take the fields of `save_product` without `productId`:
+
+```json
+{
+  "name": "Skyr Natur",
+  "brand": "Example Dairy",
+  "basis": "G",
+  "kcal": 63,
+  "protein": 11,
+  "carbs": 4,
+  "fat": 0.2,
+  "fibre": null,
+  "polyols": null,
+  "valuesPer": 100,
+  "servingSize": 150
+}
+```
+
+- `servingSize` is in g or ml and is not converted by `valuesPer`. `valuesPer` is greater than 0 and at most 10,000.
+- The response is `{"product": …, "warnings": […]}`, with status 201 for `POST` and 200 for `PUT`. `GET /products/{id}` returns the product alone.
+- `PUT` replaces all values. Omitted optional values become null. Existing entries do not change.
+- The search response is `{"candidates": […]}`. `query` has 1 to 200 characters after trimming, `limit` is 1 to 20, default 5.
+- **Matching:** a product matches if the search expression contains the query, or if their word similarity (`<%`) reaches 0.45. Upper and lower case do not matter.
+- **Order with a query:** exact name first, then by word similarity, then most recently logged, then by name.
+- **Order without a query:** most recently logged first, then never logged products by name.
+
 `POST /meals` returns 201, or 200 for a replay.
 
 ### Errors
@@ -274,10 +305,11 @@ REST returns `application/problem+json` with an extra `code`. MCP tools return a
 
 | Code | HTTP status |
 |---|---|
-| `VALIDATION_FAILED` (with `errors`: field and message) | 400 |
+| `VALIDATION_FAILED` (with `errors`: `field` and `message`; `field` is null for rules about several fields) | 400 |
 | `UNAUTHORIZED` | 401 |
 | `FORBIDDEN` | 403 |
 | `NOT_FOUND` | 404 |
+| `REQUEST_NOT_SUPPORTED` (method, content type or accept header) | 405, 415, 406 |
 | `DUPLICATE_PRODUCT` (with `candidates`) | 409 |
 | `IDEMPOTENCY_CONFLICT` | 409 |
 | `RATE_LIMITED` | 429 |

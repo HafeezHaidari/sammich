@@ -24,7 +24,8 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 
 ## 2026-12-30: Database
 
-- **Product search uses word similarity with threshold 0.5.** Measured in task 002: with the defaults, "Skir Natur" does not find "Skyr Natur (Example Dairy)", because the brand lowers the score.
+- **Product search combines "contains" with word similarity from 0.45.** Measured: with the defaults, "Skir Natur" does not find "Skyr Natur (Example Dairy)" (0.57), "Joghurt" scores exactly 0.50 for "Jogurt Natur", and "Ei" finds "Hühnerei" only through "contains" (0.33). A search shows candidates, so an extra result costs less than a missed one.
+- **Unknown JSON fields are rejected.** A typo such as `fiber` would otherwise silently lose a value.
 - **Database error details stay out of all logs.** They contain product names and meal values. Implemented with the first service task.
 - **`numeric` columns reject `NaN`**, because a single one would spoil every sum.
 
