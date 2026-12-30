@@ -4,24 +4,26 @@ Last updated: 2026-12-30
 
 ## Now
 
-Milestones 3 and 4 wait for one thing: the installation on the user's home device. Task 017 does not depend on it.
+Sammich runs on the user's home device and works with Claude. Tasks 018 and 019 can be worked on at the same time.
 
 | Task | State |
 |---|---|
 | 001 to 012 | merged |
-| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | waits for the installation |
+| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | done, no problem reported |
 | 014 Dashboard with login and today screen (milestone 6) | merged |
 | 015 Universal deployment and backups (milestone 4) | merged |
 | 016 Edit entries and targets in the dashboard (milestone 6) | merged |
-| 017 Changes without a clear answer, log limits, checks in CI | written, ready for a worker |
+| 017 Changes without a clear answer, log limits, checks in CI | merged |
+| 018 iOS widget (milestone 5) | written, ready for a worker |
+| 019 Page for tokens in the dashboard (milestone 6) | written, ready for a worker |
 
-Whether a worker has started 017 shows in `git worktree list`.
+Whether a worker has started one shows in `git worktree list`.
 
 ## Next
 
-- **Task 017:** the first three problems below.
-- **After that, not written yet:** milestone 5, first the iOS widget and then the guides for Shortcuts, and next to it the rest of milestone 6: tokens, history, installation and offline use. The files do not overlap.
-- **User:** installation with `guides/self-hosting.md`, then task 013.
+- **Tasks 018 and 019**, at the same time. Their files do not overlap.
+- **After that, not written yet:** guides for Shortcuts on iOS and HTTP Shortcuts on Android (rest of milestone 5), then history, installation and offline use of the dashboard (rest of milestone 6).
+- **User:** update the installation, copy of the backups on a second device, restart of the device. See `HANDOVER.md`.
 
 ## Milestones
 
@@ -29,8 +31,8 @@ Whether a worker has started 017 shows in `git worktree list`.
 |---|---|---|
 | 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30, tag `milestone-1` |
 | 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
-| 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | only 013 is open |
-| 4 | Hosting decision, deployment, backups (task 015) | tools done, not installed yet |
+| 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
+| 4 | Hosting decision, deployment, backups (task 015) | installed. Open: restart, backup on a second device, restore on the real device |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
 | 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing and targets done |
 | 7 | Barcode lookup, weight and trends. Compare the weight trend with the logged intake and suggest adjusted targets, never change them automatically. | open |
@@ -56,9 +58,8 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **Bugs and weak points**
 
-- **After a lost answer, the dashboard can claim something wrong.** The form for targets says "Nothing was changed" although the server has other values, a deleted upcoming target stays on the screen, and an entry that was opened again on old data does not send its first value. Found and reproduced in the review of 016. Part of task 017.
-- **CI does not check `deploy/`.** Run `shellcheck` for `deploy/` and `scripts/`, and `deploy/tests/compare-compose.sh`. Part of task 017.
-- **Logs of `app` and `db` have no size limit** in both Compose files. Part of task 017.
+- **A very slow server can store a change after the dashboard has already loaded the old values.** They then look current until the next refresh. Accepted for now: it needs an answer that takes longer than 15 seconds.
+- **Fields of the targets form that were not edited keep their first values,** also if another client changes them in the meantime. Saving replaces all four. Rare with one user.
 - ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.
@@ -76,7 +77,6 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
-- With Claude (013): the dialog of the connector offers "API key" or "Request headers", what Claude sends as `Accept` and `Origin`, and whether it asks before `set_targets`.
 - With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
 - In milestone 5: tapping the widget probably opens Safari instead of the installed PWA, which would need a second login. The Shortcuts guide must say that amounts are sent as numbers, not as text.
 - On real devices: password managers and Face ID, the on-screen keyboard (also over a dialog), the pickers for date and time, the back button of Android with an open dialog, screen readers, Firefox, and a server with amd64.

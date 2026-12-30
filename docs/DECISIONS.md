@@ -52,6 +52,22 @@ Settled during task 015:
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
 
+## 2026-12-30: Test with Claude, widget and tokens
+
+**The test with Claude (013) passed** on the real installation, also over mobile data. No problem was reported. Its log confirmed what was assumed:
+
+- Claude first asks with protocol 2026-07-28, gets "method not found", and falls back to `initialize` with 2025-11-25. `STATELESS` stays.
+- It sends `Accept: application/json, text/event-stream`, which `/mcp` accepts, and no `Origin`. The check of `Origin` stays for browsers.
+- Tool calls took up to 43 ms on the server.
+
+Settled for tasks 018 and 019:
+
+- **Scriptable stays.** Its documentation moved from `docs.scriptable.app` to `scriptable.app/docs`, and version 1.8.5 is from November 2026.
+- **The widget stops after the first 401 or 403.** Otherwise a revoked token would block the login at home, because all devices there share one address.
+- **The widget always shows the time of its data.** iOS can leave it unchanged for hours, so "new" cannot be promised.
+- **The dashboard gets a page for tokens before the history.** The widget and Shortcuts need a token on the phone, and copying it from the page there is easier and safer than sending it from the server.
+- **In an unprivileged LXC container, Compose must not use `devices:`.** The user's installation runs in one. Bind mounts with `volumes:` work.
+
 ## 2026-12-30: Review of task 016
 
 - **016 was merged with a known gap.** After a lost answer, the form for targets can say "Nothing was changed" although the server has other values. No criterion covered it, Sammich is not installed anywhere yet, and task 017 fixes it before the installation matters.

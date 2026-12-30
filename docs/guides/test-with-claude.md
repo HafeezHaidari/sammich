@@ -22,7 +22,8 @@ services:
         access method=%m path=%U status=%s duration=%{ms}Tms origin="%{Origin}i" accept="%{Accept}i"
         content-type="%{Content-Type}i" mcp-protocol-version="%{MCP-Protocol-Version}i" user-agent="%{User-Agent}i"
     # The management port has its own log with this name. It would only show the health check of Docker.
-    devices:
+    # Not under "devices", which stops the app from starting in an unprivileged LXC container.
+    volumes:
       - /dev/null:/dev/management_stdout
 ```
 

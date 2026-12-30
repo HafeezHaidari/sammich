@@ -15,7 +15,7 @@
 | `docs/INDEX.md` | this list | required |
 | `README.md` | public start page: install, start, access, memory, development | on demand: what users see |
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
-| `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | on demand: finishing milestone 3 |
+| `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. Still useful to record what a client sends. |
 | `docs/HOSTING.md` | comparison of hosting options, superseded | history |
 
 ## Tasks and reports
@@ -24,7 +24,8 @@
 
 | Name | Label |
 |---|---|
-| `017-unclear-answers-and-checks` | **required** until it is merged. Changes without a clear answer, log limits, checks in CI. No report yet. |
+| `018-ios-widget` | **required** until it is merged. Widget for the iPhone with Scriptable, and its guide. No report yet. |
+| `019-dashboard-tokens` | **required** until it is merged. Page that creates, lists and revokes tokens. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -45,5 +46,6 @@
 | `014-dashboard-today` | login and today screen, end-to-end tests. Screenshots in `docs/reports/014/`. |
 | `015-deployment` | `deploy/` with Tailscale Funnel, backups, restore and updates. Contains the short list of steps for the user. |
 | `016-dashboard-edit-and-targets` | edit and delete entries, page for targets, cookie of an ended session is removed. Patterns for forms and dialogs. |
+| `017-unclear-answers-and-checks` | the rule what a form sends when the data may be old, log limits, `scripts` job and split end-to-end tests in CI |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

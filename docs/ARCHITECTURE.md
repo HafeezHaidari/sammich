@@ -568,6 +568,14 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - Upcoming targets can be deleted after a confirmation. Started ones cannot.
 - Links between the pages are normal links, because each page has its own Content Security Policy.
 
+**Tokens page** (`/tokens`)
+
+- It lists what `GET /tokens` returns: label, kind in plain words, created, last used, and for sessions when they end. The API does not say which session is the current one, so the page does not claim to know.
+- A form creates a token with a kind and a label. The page says what each kind may do.
+- The token is shown once, with a button to copy it, until the owner closes it or leaves the page. It is never written to the browser's storage, history, console or address, and no refresh or error removes it.
+- Creating is the only change that must not be repeated blindly. After a missing answer, the page loads the list again and says that a token may have been created that nobody has seen, and that it should be revoked.
+- Revoking asks first and names the client that stops working. Revoking the own session leads to the login.
+
 **Numbers in forms** accept a comma or a point as decimal separator and at most two decimals. Thousands separators are refused, because `1.234` means different numbers in different languages. All other limits are checked by the server.
 
 **Changes without a clear answer:** after a lost connection or an error 500, nobody knows whether a change was stored.
@@ -591,6 +599,32 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 7. Logic is tested with Vitest, screens in `e2e/`. Each new state goes into `e2e/states.ts`, which covers it with accessibility checks and screenshots.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
+
+## iOS widget
+
+One script for the app [Scriptable](https://scriptable.app/docs/), `clients/ios-widget/Sammich.js`. It only displays what `GET /api/v1/summary/today` returns and calculates no nutrition value.
+
+**Setup:** started inside of the app, it asks for the address and the token, checks them with one request, and saves them in the Keychain only if the answer is 200. Later starts offer a preview of each size, new data for the connection, and removing everything it has stored.
+
+- The address must start with `https://` and has no path, query or user name. The token has the kind `WIDGET`.
+- The token is only in the Keychain and in the `Authorization` header: never in the script, a file, a message, the console or a URL. Redirects are not followed, so it cannot reach another server.
+
+**Requests:** one per refresh, with a timeout of 10 seconds.
+
+| Answer | What the widget does |
+|---|---|
+| 200 | shows it and keeps it as the last answer |
+| 401, 403 | shows that the token does not work and what to do. **Sends nothing more** until a token was entered again, because repeated failures block the login. |
+| 429 | sends nothing until `Retry-After` is over, and shows the last answer |
+| anything else, or no answer | shows the last answer |
+
+**Last answer:** kept in the local folder of the app, never in iCloud. It is marked as old and never looks current. If its `date` is not today in its `timezone`, its values are not shown.
+
+**Time:** every size that has space shows weekday and time of the data, also when it is new, because iOS decides when a widget refreshes and it can stay unchanged over midnight. `refreshAfterDate` is in 15 minutes, or at midnight in the server's timezone if that is earlier.
+
+**Sizes:** `small`, `medium`, `accessoryCircular`, `accessoryRectangular` and `accessoryInline`. All others get the layout of `medium`. Without a target, the consumed value is shown. A negative `remaining` is shown as "over", never only by colour.
+
+**Tapping** opens the dashboard at the saved address.
 
 ## Deployment
 

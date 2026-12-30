@@ -1,44 +1,43 @@
 # Handover
 
-Snapshot of 2026-12-30 after the merge of task 016. Read `OVERSEER.md` first.
+Snapshot of 2026-12-30 after the merge of task 017 and the test with Claude. Read `OVERSEER.md` first.
 
 ## State
 
-- **Milestones 1 and 2** are done and tagged. **3** lacks only the test with Claude on the iPhone (task 013). **4** lacks the installation on the user's device. **6** has the today screen, editing and targets.
-- **Last task:** 016 (edit entries and targets in the dashboard), reviewed and merged.
-- **Next task:** [017](tasks/017-unclear-answers-and-checks.md), changes without a clear answer, log limits and checks in CI. Written and handed to the user for a worker. "Changes without a clear answer" in `ARCHITECTURE.md` describes what is not built completely yet.
+- **Milestones 1 to 3** are done and tagged. **4** is installed, but its last checks are open. **6** has the today screen, editing and targets. **5** starts with task 018.
+- **Last tasks:** 013 (test with Claude on the real installation, no problem reported) and 017 (changes without a clear answer, log limits, checks in CI), reviewed and merged.
+- **Next tasks:** [018](tasks/018-ios-widget.md), the iOS widget, and [019](tasks/019-dashboard-tokens.md), the page for tokens. Both handed to the user for two workers at the same time. "iOS widget" and "Tokens page" in `ARCHITECTURE.md` describe what is not built yet.
 - **After that:** see "Next" in `STATUS.md`
-- **Open branches and worktrees:** none when 017 was written. The worker creates `task/017-unclear-answers-and-checks`.
-- **Tags:** `milestone-1`, `milestone-2`, and `pre-cleanup`, the state before the cleanup of this handover
+- **Open branches and worktrees:** none when 018 and 019 were written. The workers create `task/018-ios-widget` and `task/019-dashboard-tokens`.
+- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, and `pre-cleanup`, the state before the cleanup of this handover
 
 ## Pending user actions
 
-Ask for these together, once. None of them blocks task 017.
+None of them blocks 018 or 019. Asked for on 2026-12-30.
 
-1. **Install Sammich on the home device** with [the guide](guides/self-hosting.md). It needs a Tailscale account, and it makes the login page reachable from the internet. Recommended: Tailscale Funnel, with key expiry turned off. The short version is in [report 015](reports/015-deployment.md), "Steps for the user".
-2. **Set up the daily copy of the backups** on a second device, for example the Mac. Same guide.
-3. **Do the test with Claude**, task 013, with [its guide](guides/test-with-claude.md). About 15 minutes.
-4. **Later:** decide whether the repository and the images become public. Others can install Sammich only then.
+1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
+2. **Update the installation** to the version with editing, targets and log limits: copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`.
+3. **Set up the daily copy of the backups** on a second device, for example the Mac, with [the guide](guides/self-hosting.md#copies-on-a-second-device).
+4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
+5. **Later:** decide whether the repository and the images become public. Others can install Sammich only then.
 
-After 1 to 3: check that the device survived a reboot, tag `milestone-3` and `milestone-4`.
+After 1 to 4: tag `milestone-4`.
 
 ## Deployment
 
-- **Sammich is not installed anywhere, and nothing is reachable from the internet.** No real data exists yet.
-- **Target:** a device in the user's home, which the user calls "Box 4". Its system, processor and memory are not known and were not needed.
+- **Sammich is installed on the user's home device**, reachable from the internet, and connected to Claude since 2026-12-30. **Real data can exist there from now on.** Never test against it, and never log in to the device without being asked.
+- **The device** runs Sammich in an **unprivileged LXC container**, as the user reported. Docker cannot create device nodes there: `devices:` in a Compose file stops the container from starting, `volumes:` works. The files in `deploy/` use no `devices:`. The installed version is not known.
 - **Repository:** private, `HafeezHaidari/sammich` on GitHub. CI runs for `main` and `task/**`, but not if only documents changed.
 - **Images:** none published. Only a tag `v*` publishes to GHCR, and that never ran. Until then `scripts/send-image.sh <user@host>` builds the image and sends it.
-- **Secrets:** none exist at the moment. An installation has them in the `.env` next to `sammich.sh`, the one of development in the `.env` in the root. Both are ignored by Git. The owner password also belongs in the user's password manager. Client tokens are shown once and stored only as hashes.
+- **Secrets:** those of the installation are in the `.env` next to `sammich.sh` on the device, those of development in the `.env` in the root. Both are ignored by Git. The owner password also belongs in the user's password manager. Client tokens are shown once and stored only as hashes.
 
 **Checked by the overseer on 2026-12-30**, with the merged code: installation from `deploy/` alone, backup, `verify-backup`, restore of a deleted meal, a broken update and the way back, a good update, no password or meal name in the logs, and `send-image.sh` with a local stand-in for SSH.
 
-**Never tested:** Tailscale after its login link, a real device, real amd64, the daily jobs on the second device. Details in [report 015](reports/015-deployment.md).
+**Works on the real device**, according to the test with Claude: installation, public address, all steps of the test. **Never tested:** the daily jobs on the second device. Details in [report 015](reports/015-deployment.md).
 
 ## Known bugs
 
-- **After a lost answer, the dashboard can claim something wrong**, for example "Nothing was changed" on the page for targets. Part of task 017.
-- `deploy/` is not checked in CI, although two scripts exist for it.
-- Logs of `app` and `db` have no size limit.
+- None that is urgent.
 
 The complete list, with accepted limits, is in `STATUS.md` under "Open problems".
 
@@ -57,9 +56,6 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 ## Assumptions
 
-- The user's Claude account offers "API key" or "Request headers" for custom connectors. If not, OAuth is the fallback.
-- Claude sends an `Accept` header that `/mcp` accepts, and as `Origin` nothing, `claude.ai` or `claude.com`.
-- Claude falls back to `initialize` if the server does not know protocol version 2026-07-28.
 - Tailscale Funnel passes on the client's address. This comes from its source code. `./sammich.sh check --address` tests it.
 - 1 GB of memory is enough for a server. This was calculated, not tested.
 
@@ -80,7 +76,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAMMICH_VERSION`, `SAMMICH_IMAGE`, `SAMMICH_HTTP_PORT` and `SAMMICH_NETWORK` in its `.env`, and add `COMPOSE_PROJECT_NAME=sammich-check`.
 
-**Last results**, on 2026-12-30 with the code of task 016: 1099 backend tests, lint, types, 112 unit tests and the build of the dashboard, and all 582 end-to-end tests pass, here and in CI.
+**Last results**, on 2026-12-30 with the code of task 017: lint, types, 122 unit tests and the build of the dashboard, all 642 end-to-end tests, `shellcheck`, `actionlint` and the comparison of the Compose files pass. The backend has not changed since its 1099 tests passed.
 
 ## Cleanup
 
