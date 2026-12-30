@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Now
 
@@ -8,8 +8,8 @@ Milestone 1: scaffold, Docker Compose, CI, database schema
 
 | Task | State |
 |---|---|
-| 001 Backend scaffold and Docker Compose | handed over |
-| 002 Database schema | not written |
+| 001 Backend scaffold and Docker Compose | merged |
+| 002 Database schema | handed over |
 | 003 CI and multi-arch image | not written |
 
 ## Next
@@ -35,13 +35,16 @@ Milestone 2: services and REST for products, meals and targets, with tests
 
 ## Measurements
 
-Memory use of the full stack: not measured yet (milestone 3)
+Memory use of the full stack: to be measured in milestone 3.
+
+First reference, 2026-12-30, empty application after startup on arm64, no container limit: app 411 MiB, database 42 MiB. Without a limit the JVM sizes its heap for the whole Docker VM, so this is not a minimum.
 
 ## Needed from the user
 
-Nothing now. Expected later:
+Requested now, needed for task 003: permission to create a private GitHub repository and push to it, so CI can run.
 
-- Task 003: a private GitHub repository for CI
+Expected later:
+
 - Milestone 3: tunnel to the internet, connector setup and a test in the Claude iPhone app
 - Milestone 4: hosting decision, which may cost money
 
@@ -49,6 +52,8 @@ Nothing now. Expected later:
 
 - Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
+- `compose.yaml` sets no memory limit, so the JVM takes 60% of all Docker memory as its maximum heap. Set a limit after the measurement in milestone 3.
+- Commits contain the user's real e-mail address. Settle this before the repository becomes public.
 - `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.
 
 ## Post-v1 candidates

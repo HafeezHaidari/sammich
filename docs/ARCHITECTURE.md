@@ -34,7 +34,7 @@ IDs are UUIDs. Timestamps are `timestamptz`. Nutrition values and amounts are `n
 | `serving_size` | numeric(8,2), null | in g or ml, > 0 |
 | `created_at`, `updated_at` | timestamptz | |
 
-Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Trigram index on name and brand for search (`pg_trgm`).
+Unique on lower-case name plus lower-case brand, with a missing brand treated as empty. Search uses a trigram index (`pg_trgm`) on `lower(name || ' ' || coalesce(brand, ''))`; queries must use the same expression.
 
 ### `meal_log`
 
@@ -55,7 +55,7 @@ One row per log call. It stays when its entries are deleted.
 | `id` | uuid | primary key |
 | `meal_log_id` | uuid | references `meal_log` |
 | `product_id` | uuid, null | references `product` |
-| `name` | text | snapshot of the product name and brand, or the estimate's description |
+| `name` | text | 1 to 410 characters. Snapshot of product name and brand, written as `Name (Brand)`, or the estimate's description. |
 | `estimated` | boolean | true when there is no product |
 | `basis` | text, null | snapshot, null for estimates |
 | `amount` | numeric(8,2), null | in g or ml, > 0, null for estimates |
@@ -82,7 +82,7 @@ The targets for a day are the row with the latest `effective_from` on or before 
 |---|---|---|
 | `id` | uuid | primary key |
 | `kind` | text | `CLAUDE`, `SHORTCUT`, `WIDGET` or `SESSION` |
-| `label` | text | for example "iPhone widget" |
+| `label` | text | 1 to 100 characters, for example "iPhone widget" |
 | `token_hash` | text | SHA-256, unique |
 | `created_at` | timestamptz | |
 | `last_used_at`, `expires_at`, `revoked_at` | timestamptz, null | |
@@ -194,7 +194,7 @@ Search results also contain `lastLoggedAt` and `lastAmount`, both null if the pr
 }
 ```
 
-- 1 to 30 items. Each has either `productId` with `amount`, or `estimate`.
+- 1 to 30 items. Each has either `productId` with `amount`, or `estimate` with a description of 1 to 200 characters.
 - `unit` is `BASE` (g or ml, default) or `SERVING`.
 - `amount` is greater than 0. The resulting amount in g or ml is at most 10,000.
 - The whole call succeeds or nothing is stored.
