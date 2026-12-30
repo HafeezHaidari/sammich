@@ -11,10 +11,12 @@ import styles from "./Login.module.css";
 
 interface Props {
   note: string | null;
+  /** Whether an app has sent the owner here, who then needs to know why the login appears. */
+  isForApp?: boolean;
   onLoggedIn: () => void;
 }
 
-export function Login({ note, onLoggedIn }: Props) {
+export function Login({ note, isForApp = false, onLoggedIn }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [isShown, setIsShown] = useState(false);
@@ -66,8 +68,8 @@ export function Login({ note, onLoggedIn }: Props) {
           <div className={styles.small}>
             <Brand plain />
           </div>
-          <h1>Welcome back</h1>
-          <p className="muted">Log in to Sammich</p>
+          <h1>{isForApp ? "An app asks for access" : "Welcome back"}</h1>
+          <p className="muted">{isForApp ? "Log in to Sammich to decide about it" : "Log in to Sammich"}</p>
         </header>
         <div className={`card ${styles.box}`}>
           {note !== null && <p role="status">{note}</p>}

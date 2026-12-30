@@ -109,6 +109,8 @@ A new address can take 10 minutes until it works everywhere. If it does not work
 
 ## Connect Claude
 
+This is the way with a token. For Claude without one, and for ChatGPT, Gemini and other apps, see [Connect an AI app](connect-ai-apps.md).
+
 1. Create a token:
 
    ```bash

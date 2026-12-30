@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { test as base, expect, type APIRequestContext, type Locator, type Page, type Request } from "@playwright/test";
 import type { AccessToken, ClientKind, Day, TargetHistory } from "../src/lib/api";
 import { ADDRESS_HEADER, BASE_URL, ownerPassword, sql } from "./stack";
@@ -117,7 +117,7 @@ export const test = base.extend<{ api: Api; address: string; apiRequests: Reques
     await provide({ [ADDRESS_HEADER]: address });
   },
   api: async ({ playwright }, provide) => {
-    sql("TRUNCATE meal_entry, meal_log, product, targets, access_token");
+    sql("TRUNCATE meal_entry, meal_log, product, targets, access_token, oauth_app, oauth_request, oauth_code");
     const context = await playwright.request.newContext({
       baseURL: BASE_URL,
       ignoreHTTPSErrors: true,
@@ -215,7 +215,7 @@ export function endSessions(): void {
 /** While the action runs, every query for a day or for this table fails, so the server answers with a real error 500. */
 export async function withServerError(
   action: () => Promise<void>,
-  table: "meal_entry" | "targets" | "access_token" = "meal_entry",
+  table: "meal_entry" | "targets" | "access_token" | "oauth_request" = "meal_entry",
 ): Promise<void> {
   sql(`ALTER TABLE ${table} RENAME TO ${table}_away`);
   try {
@@ -280,5 +280,96 @@ export function difficultDay(count: number): Item[] {
     return index < 2
       ? { name, time, kcal: 9999.99, protein: 999.99, carbs: 999.99, fat: 999.99 }
       : { name, time, kcal: 105.25, protein: 1.25, carbs: 27.75, fat: 0.35 };
+  });
+}
+
+/** The address of the invented app. Nothing is there: `answerAsApp` answers instead. */
+export const APP_ADDRESS = "https://app.example.org/callback";
+
+/** What an app keeps while the owner decides. */
+export interface AppRequest {
+  /** Where the app sends the browser. */
+  authorizeUrl: string;
+  clientId: string;
+  redirectUri: string;
+  state: string;
+  verifier: string;
+}
+
+/** Registers an app, as every app does it that knows only the address of Sammich. */
+export async function registerApp(
+  page: Page,
+  { name = "Example App", redirectUri = APP_ADDRESS }: { name?: string | null; redirectUri?: string } = {},
+): Promise<AppRequest> {
+  // Has the address of the test, unlike the fixture "api", because one address can register only 10 apps.
+  const response = await page.request.post("/oauth/register", {
+    data: { ...(name === null ? {} : { client_name: name }), redirect_uris: [redirectUri], token_endpoint_auth_method: "none" },
+  });
+  expect(response.status()).toBe(201);
+  const clientId: string = (await response.json()).client_id;
+  const verifier = randomBytes(32).toString("base64url");
+  // Has characters that must be encoded.
+  const state = `${randomBytes(8).toString("hex")} &=+/ü`;
+  const parameters = new URLSearchParams({
+    response_type: "code",
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    state,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    scope: "diary",
+    resource: `${BASE_URL}/mcp`,
+  });
+  return { authorizeUrl: `${BASE_URL}/oauth/authorize?${parameters}`, clientId, redirectUri, state, verifier };
+}
+
+/**
+ * Answers at the address of the app. With the status 204, the browser stays on the page, as it does when an address
+ * opens an app on the device. Returns the addresses the browser was sent to. They have codes, so never print them.
+ */
+export async function answerAsApp(page: Page, status: 200 | 204 = 200): Promise<URL[]> {
+  const arrived: URL[] = [];
+  const { origin } = new URL(APP_ADDRESS);
+  await page.route(`${origin}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === new URL(APP_ADDRESS).pathname) {
+      arrived.push(url);
+    }
+    await (status === 204
+      ? route.fulfill({ status })
+      : route.fulfill({ contentType: "text/html", body: "<title>Example App</title><h1>Example App</h1>" }));
+  });
+  return arrived;
+}
+
+/** Opens the page for agreeing as an app does it, logs in and waits for the question. */
+export async function openConnect(page: Page, options: Parameters<typeof registerApp>[1] = {}): Promise<AppRequest> {
+  const app = await registerApp(page, options);
+  await page.goto(app.authorizeUrl);
+  await submitPassword(page, ownerPassword());
+  await expect(decisionButton(page, "Allow")).toBeVisible();
+  return app;
+}
+
+export const decisionButton = (page: Page, name: "Allow" | "Refuse") => page.getByRole("button", { name, exact: true });
+
+/** Both buttons do nothing in their first second. */
+export async function waitUntilReady(page: Page): Promise<void> {
+  await expect(decisionButton(page, "Allow")).toHaveAttribute("aria-disabled", "false");
+}
+
+export async function decide(page: Page, name: "Allow" | "Refuse"): Promise<void> {
+  await waitUntilReady(page);
+  await decisionButton(page, name).click();
+}
+
+/** The next decision reaches the server and is stored, but its answer gets lost. */
+export async function loseDecision(page: Page): Promise<void> {
+  await page.route("**/api/v1/connections/*", async (route) => {
+    if (route.request().method() === "GET") {
+      return route.fallback();
+    }
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort();
   });
 }
