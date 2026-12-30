@@ -132,7 +132,8 @@ test("saving and deleting targets work with the keyboard", async ({ page, api, b
   await tabTo(page, tab, save);
   await page.context().setOffline(true);
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+  const form = page.getByRole("region", { name: "Change targets" });
+  await expect(form.getByText("Sammich cannot be reached.")).toBeVisible();
   await expect(save).toBeFocused();
   await page.context().setOffline(false);
   await page.keyboard.press("Enter");
