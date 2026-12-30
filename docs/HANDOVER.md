@@ -1,19 +1,19 @@
 # Handover
 
-Snapshot of 2026-12-30, written by the first overseer and checked and updated by the second one on the same day. Read `OVERSEER.md` first.
+Snapshot of 2026-12-30 after the merge of task 016. Read `OVERSEER.md` first.
 
 ## State
 
-- **Milestones 1 and 2** are done and tagged. **3** lacks only the test with Claude on the iPhone (task 013). **4** lacks the installation on the user's device. **6** has its first part.
-- **Last tasks:** 014 (dashboard with login and today screen) and 015 (universal deployment and backups), both reviewed and merged.
-- **Next task:** [016](tasks/016-dashboard-edit-and-targets.md), edit entries and targets in the dashboard, with the first two problems under "Known bugs". Written and handed to the user for a worker. Its contracts are already in `ARCHITECTURE.md`, so parts of "Dashboard" and the removal of the cookie describe what is not built yet.
+- **Milestones 1 and 2** are done and tagged. **3** lacks only the test with Claude on the iPhone (task 013). **4** lacks the installation on the user's device. **6** has the today screen, editing and targets.
+- **Last task:** 016 (edit entries and targets in the dashboard), reviewed and merged.
+- **Next task:** [017](tasks/017-unclear-answers-and-checks.md), changes without a clear answer, log limits and checks in CI. Written and handed to the user for a worker. "Changes without a clear answer" in `ARCHITECTURE.md` describes what is not built completely yet.
 - **After that:** see "Next" in `STATUS.md`
-- **Open branches and worktrees:** none when 016 was written. The worker creates `task/016-dashboard-edit-and-targets`.
+- **Open branches and worktrees:** none when 017 was written. The worker creates `task/017-unclear-answers-and-checks`.
 - **Tags:** `milestone-1`, `milestone-2`, and `pre-cleanup`, the state before the cleanup of this handover
 
 ## Pending user actions
 
-Ask for these together, once. None of them blocks task 016.
+Ask for these together, once. None of them blocks task 017.
 
 1. **Install Sammich on the home device** with [the guide](guides/self-hosting.md). It needs a Tailscale account, and it makes the login page reachable from the internet. Recommended: Tailscale Funnel, with key expiry turned off. The short version is in [report 015](reports/015-deployment.md), "Steps for the user".
 2. **Set up the daily copy of the backups** on a second device, for example the Mac. Same guide.
@@ -36,8 +36,7 @@ After 1 to 3: check that the device survived a reboot, tag `milestone-3` and `mi
 
 ## Known bugs
 
-- **An ended session counts as a failed attempt every time the dashboard is opened.** Ten times within 15 minutes block the login.
-- **The keyboard test of the dashboard fails in Chromium in about one of ten runs**, because it does not wait for the day. If CI fails only there, run it again. The app is not affected.
+- **After a lost answer, the dashboard can claim something wrong**, for example "Nothing was changed" on the page for targets. Part of task 017.
 - `deploy/` is not checked in CI, although two scripts exist for it.
 - Logs of `app` and `db` have no size limit.
 
@@ -71,7 +70,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | `backend/` | `./mvnw verify` | build and all tests, about one minute. Docker must run. |
 | `dashboard/` | `npm install --prefix "$TMPDIR/sammich-node" node@24`, then `export PATH="$TMPDIR/sammich-node/node_modules/node/bin:$PATH"` | Node 24 without changing the system. The user's Mac has Node 22. |
 | `dashboard/` | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | all checks without a browser, Node 24 |
-| `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, 2 to 3 minutes each. `E2E_STACK=2` for the second one lets both run at once. |
+| `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 9 minutes each. Four parts at once take 5 minutes: `E2E_STACK=1` to `4`, each browser with `--fully-parallel --shard=1/2` and `2/2`. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
 | root | `docker compose -p sammich-check up --build -d --wait` | the same as a throwaway copy. Do it in a fresh clone with its own `.env` and another `SAMMICH_HTTP_PORT`, and remove it with `docker compose -p sammich-check down --volumes`. |
 | root | `SAMMICH_TOKEN=… scripts/load-test.py load flood logins slow` | load test, only for a throwaway stack. The token has the kind `CLAUDE`. |
@@ -81,7 +80,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAMMICH_VERSION`, `SAMMICH_IMAGE`, `SAMMICH_HTTP_PORT` and `SAMMICH_NETWORK` in its `.env`, and add `COMPOSE_PROJECT_NAME=sammich-check`.
 
-**Last results**, on 2026-12-30 with the code of `f37d988`: 1086 backend tests, lint, types, 39 unit tests and the build of the dashboard, the comparison of the Compose files and `shellcheck` pass. Of 216 end-to-end tests, 215 passed, and the keyboard test failed once for the reason above.
+**Last results**, on 2026-12-30 with the code of task 016: 1099 backend tests, lint, types, 112 unit tests and the build of the dashboard, and all 582 end-to-end tests pass, here and in CI.
 
 ## Cleanup
 
@@ -94,4 +93,4 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 - Docker's build cache, which is shared by all projects
 - The tag `pre-cleanup`, once nobody needs the old test setup any more
 - `docs/HOSTING.md`, which is superseded
-- `docs/reports/014/`: 30 screenshots with 1 MB. `npm run screenshots` overwrites them until task 016 gives it another folder.
+- `docs/reports/014/`: 30 screenshots with 1 MB, not renewed any more. `npm run screenshots` writes to `dashboard/screenshots/`.

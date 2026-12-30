@@ -52,6 +52,13 @@ Settled during task 015:
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
 
+## 2026-12-30: Review of task 016
+
+- **016 was merged with a known gap.** After a lost answer, the form for targets can say "Nothing was changed" although the server has other values. No criterion covered it, Sammich is not installed anywhere yet, and task 017 fixes it before the installation matters.
+- **Forms do not compare with old data.** Sending a value twice is harmless, because every change of the dashboard can be repeated. A wrong "Nothing was changed" is not.
+- **An empty session cookie is not removed, and a failed login removes no cookie.** An empty one is no credential, and the login does not check the cookie, which can be a valid session.
+- **The end-to-end tests are split in CI.** WebKit needs more than 10 minutes in one part, and the suite will grow.
+
 ## 2026-12-30: Dashboard, second part
 
 Settled for task 016.

@@ -24,7 +24,7 @@
 
 | Name | Label |
 |---|---|
-| `016-dashboard-edit-and-targets` | **required** until it is merged. Edit entries and targets in the dashboard. No report yet. |
+| `017-unclear-answers-and-checks` | **required** until it is merged. Changes without a clear answer, log limits, checks in CI. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -44,5 +44,6 @@
 | `012-memory-and-test-setup` | runs in 512 MB under load. Its test setup with Cloudflare was removed later. |
 | `014-dashboard-today` | login and today screen, end-to-end tests. Screenshots in `docs/reports/014/`. |
 | `015-deployment` | `deploy/` with Tailscale Funnel, backups, restore and updates. Contains the short list of steps for the user. |
+| `016-dashboard-edit-and-targets` | edit and delete entries, page for targets, cookie of an ended session is removed. Patterns for forms and dialogs. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

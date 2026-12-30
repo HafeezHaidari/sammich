@@ -570,6 +570,12 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Numbers in forms** accept a comma or a point as decimal separator and at most two decimals. Thousands separators are refused, because `1.234` means different numbers in different languages. All other limits are checked by the server.
 
+**Changes without a clear answer:** after a lost connection or an error 500, nobody knows whether a change was stored.
+
+- The page then loads its data again. If a dialog is open, this can wait until it is closed.
+- Data on the screen counts as old from such a change, or from a failed refresh, until the next refresh works.
+- A form does not compare with old data. It sends every field the user has edited, also if it has its first value again, and does not say that nothing was changed.
+
 **Headers** of all static files: `Content-Security-Policy` with only the own origin, no inline scripts except by hash, no framing and no plugins, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that turns off camera, microphone and location.
 
 **Serving:** `sammich.dashboard` lists the files of the export at startup, so no other file can be reached. Files with a hash in their name are cached for a year, all others are checked before every use. Unknown paths outside of `/api/` and `/mcp` show the 404 page of the dashboard. Only these files are compressed, because answers of the API can contain a token. A new page `src/app/example/page.tsx` is served at `/example` without changes in the backend. `sammich.dashboard.location` can point to a local build; without the files, the backend works without a dashboard.
