@@ -183,3 +183,106 @@ describe("pause", () => {
     expect(load.mock.calls[0]![0].aborted).toBe(true);
   });
 });
+
+describe("change", () => {
+  /** Lets the test decide when and in which order requests are answered. */
+  function controlled<T>() {
+    let resolve!: (value: T) => void;
+    let reject!: (error: unknown) => void;
+    const promise = new Promise<T>((onResolve, onReject) => {
+      resolve = onResolve;
+      reject = onReject;
+    });
+    return { promise, resolve, reject };
+  }
+  const dayWith = (entryCount: number) => ({ ...dayNow(), entryCount });
+
+  it("ignores an answer from before the change, whenever it arrives", async () => {
+    const { result } = await start();
+    const early = controlled<Day>();
+    const fresh = controlled<Day>();
+    const patch = controlled<string>();
+    load.mockReturnValueOnce(early.promise).mockReturnValueOnce(fresh.promise);
+    await act(async () => result.current.refresh());
+    let changed!: Promise<string>;
+    await act(async () => {
+      changed = result.current.change(() => patch.promise);
+    });
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(load.mock.calls[1]![0].aborted).toBe(true);
+
+    await act(async () => patch.resolve("changed"));
+    expect(await changed).toBe("changed");
+    expect(load).toHaveBeenCalledTimes(3);
+    await act(async () => fresh.resolve(dayWith(2)));
+    await act(async () => early.resolve(dayWith(1)));
+    expect(result.current).toMatchObject({ day: { entryCount: 2 }, loading: false, error: null });
+  });
+
+  it("ignores an earlier answer also while the change is running and while the day is loaded again", async () => {
+    const { result } = await start();
+    const early = controlled<Day>();
+    const other = controlled<Day>();
+    const patch = controlled<void>();
+    load.mockReturnValueOnce(early.promise).mockReturnValueOnce(other.promise);
+    await act(async () => result.current.refresh());
+    await act(async () => void result.current.change(() => patch.promise));
+    await act(async () => early.resolve(dayWith(1)));
+    expect(result.current.day?.entryCount).toBe(0);
+    await act(async () => patch.resolve());
+    await act(async () => other.resolve(dayWith(2)));
+    expect(result.current.day?.entryCount).toBe(2);
+  });
+
+  it("starts no refresh while it is running", async () => {
+    const { result } = await start();
+    const patch = controlled<void>();
+    await act(async () => void result.current.change(() => patch.promise));
+    await advance(REFRESH_INTERVAL_MS);
+    await returnToTab();
+    await act(async () => result.current.refresh());
+    expect(load).toHaveBeenCalledTimes(1);
+    await act(async () => patch.resolve());
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails without a refresh, but repeats the one it has interrupted", async () => {
+    const { result } = await start();
+    const fail = () => result.current.change(() => Promise.reject(new ApiError("unreachable"))).catch((error) => error);
+    expect(await act(fail)).toMatchObject({ kind: "unreachable" });
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(result.current).toMatchObject({ error: null, loading: false });
+
+    load.mockReturnValueOnce(new Promise(() => {}));
+    await act(async () => result.current.refresh());
+    await act(fail);
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(result.current).toMatchObject({ error: null, loading: false });
+  });
+
+  it("does not fail if only the refresh after it does", async () => {
+    const { result } = await start();
+    load.mockRejectedValue(new ApiError("unreachable"));
+    expect(await act(() => result.current.change(async () => "changed"))).toBe("changed");
+    expect(result.current).toMatchObject({ day: { entryCount: 0 }, error: { kind: "unreachable" } });
+  });
+
+  it("stops everything after a 401", async () => {
+    const { result, onUnauthorized } = await start();
+    await act(() => result.current.change(() => Promise.reject(new ApiError("unauthorized", 401))).catch(() => {}));
+    await advance(REFRESH_INTERVAL_MS);
+    await returnToTab();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(onUnauthorized).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("loads nothing after the screen was left", async () => {
+    const { result, unmount } = await start();
+    const patch = controlled<void>();
+    const changed = result.current.change(() => patch.promise);
+    unmount();
+    patch.resolve();
+    await changed;
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});

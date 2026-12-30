@@ -103,6 +103,11 @@ button[aria-disabled="true"] {
   color: var(--accent-text);
 }
 
+.danger {
+  border-color: var(--over);
+  color: var(--over);
+}
+
 .narrow {
   display: grid;
   gap: 1rem;

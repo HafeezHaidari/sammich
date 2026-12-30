@@ -107,7 +107,7 @@ class TokenRestTests extends AuthTests {
 
 		assertThat(revoke(id.toString()).statusCode()).isEqualTo(204);
 
-		assertUnauthorized(send(session(TODAY, other).GET()));
+		assertUnauthorizedWithoutSession(send(session(TODAY, other).GET()));
 	}
 
 	@ParameterizedTest

@@ -54,3 +54,9 @@ export function removeStack(): void {
 export function sql(statement: string): void {
   compose("exec", "-T", "db", "psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "sammich", "-d", "sammich", "-c", statement);
 }
+
+/** Returns the rows of a query as text, with "|" between the columns. */
+export function query(statement: string): string[] {
+  const rows = compose("exec", "-T", "db", "psql", "-qAt", "-U", "sammich", "-d", "sammich", "-c", statement).trim();
+  return rows === "" ? [] : rows.split("\n");
+}

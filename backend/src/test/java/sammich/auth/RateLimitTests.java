@@ -40,6 +40,26 @@ class RateLimitTests extends AuthTests {
 		};
 	}
 
+	private void assertUnauthorizedAttempt(String kind) {
+		HttpResponse<String> response = attempt(kind);
+		if (kind.equals("session")) {
+			assertUnauthorizedWithoutSession(response);
+		}
+		else {
+			assertUnauthorized(response);
+		}
+	}
+
+	private void assertRateLimitedAttempt(String kind, long seconds) {
+		HttpResponse<String> response = attempt(kind);
+		if (kind.equals("session")) {
+			assertRateLimitedWithoutSession(response, seconds);
+		}
+		else {
+			assertRateLimited(response, seconds);
+		}
+	}
+
 	private void block() {
 		for (int i = 0; i < 10; i++) {
 			assertUnauthorized(invalidToken());
@@ -49,17 +69,17 @@ class RateLimitTests extends AuthTests {
 	@ParameterizedTest
 	@ValueSource(strings = { "password", "token", "session", "path" })
 	void blocksAfterTenFailuresUntil15MinutesAfterFirst(String kind) {
-		assertUnauthorized(attempt(kind));
+		assertUnauthorizedAttempt(kind);
 		this.clock.set("2026-12-29T18:45:00Z");
 		for (int i = 0; i < 9; i++) {
-			assertUnauthorized(attempt(kind));
+			assertUnauthorizedAttempt(kind);
 		}
 
-		assertRateLimited(attempt(kind), 720);
+		assertRateLimitedAttempt(kind, 720);
 		this.clock.set("2026-12-29T18:56:59Z");
-		assertRateLimited(attempt(kind), 1);
+		assertRateLimitedAttempt(kind, 1);
 		this.clock.set("2026-12-29T18:57:00Z");
-		assertUnauthorized(attempt(kind));
+		assertUnauthorizedAttempt(kind);
 	}
 
 	@Test
@@ -126,11 +146,11 @@ class RateLimitTests extends AuthTests {
 	void passwordsAndTokensShareCounter() {
 		for (String kind : List.of("password", "token", "session", "path", "password", "token", "session", "path",
 				"password", "token")) {
-			assertUnauthorized(attempt(kind));
+			assertUnauthorizedAttempt(kind);
 		}
 
 		for (String kind : List.of("password", "token", "session", "path")) {
-			assertRateLimited(attempt(kind), 900);
+			assertRateLimitedAttempt(kind, 900);
 		}
 	}
 

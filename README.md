@@ -61,7 +61,7 @@ The dashboard is in `dashboard/` and needs Node 24. Install its dependencies wit
 - `npm run lint`, `npm run typecheck` and `npm test` check the code.
 - `npm run build` writes the static files to `out/`.
 - `npm run e2e` tests it in Chromium and WebKit against a stack of its own, which it removes afterwards. Run `npx playwright install chromium webkit` once before.
-- `npm run screenshots` renews the pictures in `docs/reports/014/`.
+- `npm run screenshots` writes pictures of every state to `dashboard/screenshots/`, which Git ignores.
 
 To see a local build, start the backend with it and open <http://localhost:8080>:
 

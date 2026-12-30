@@ -13,6 +13,11 @@ export function formatWithoutSign(value: number): string {
   return new Intl.NumberFormat(languages(), { signDisplay: "never" }).format(value);
 }
 
+/** For fields of forms: without thousands separators, which `parseNumber` refuses. */
+export function formatForInput(value: number): string {
+  return new Intl.NumberFormat(languages(), { useGrouping: false, numberingSystem: "latn" }).format(value);
+}
+
 /** For the API's whole percentages: 66 becomes "66%". */
 export function formatPercent(value: number): string {
   return new Intl.NumberFormat(languages(), { style: "unit", unit: "percent" }).format(value);
@@ -48,6 +53,17 @@ export function dateIn(timezone: string, milliseconds: number): string {
   }).formatToParts(new Date(milliseconds));
   const part = (type: string) => parts.find((candidate) => candidate.type === type)?.value;
   return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** The time of an instant in a timezone, as forms need it: 07:15. */
+export function timeIn(timezone: string, milliseconds: number): string {
+  return new Intl.DateTimeFormat("en", {
+    timeZone: intlTimezone(timezone),
+    numberingSystem: "latn",
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(milliseconds));
 }
 
 /** Tells whether times on the screen differ from the clock of this device. */

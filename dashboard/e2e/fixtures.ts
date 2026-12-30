@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { test as base, expect, type APIRequestContext, type Page, type Request } from "@playwright/test";
-import type { Day } from "../src/lib/api";
+import { test as base, expect, type APIRequestContext, type Locator, type Page, type Request } from "@playwright/test";
+import type { Day, TargetHistory } from "../src/lib/api";
 import { ADDRESS_HEADER, BASE_URL, ownerPassword, sql } from "./stack";
 
 export { expect };
@@ -22,6 +22,7 @@ interface Targets {
   protein?: number;
   carbs?: number;
   fat?: number;
+  effectiveFrom?: string;
 }
 
 /** The API with a session of its own, to prepare data and to compare with. */
@@ -36,7 +37,23 @@ export class Api {
 
   async today(): Promise<Day> {
     const { date } = await this.get("/summary/today");
+    return this.day(date);
+  }
+
+  day(date: string): Promise<Day> {
     return this.get(`/days/${date}`);
+  }
+
+  targets(): Promise<TargetHistory> {
+    return this.get("/targets/history");
+  }
+
+  async deleteEntry(id: string): Promise<void> {
+    expect((await this.context.delete(`/api/v1/entries/${id}`)).status()).toBe(200);
+  }
+
+  async deleteTargets(effectiveFrom: string): Promise<void> {
+    expect((await this.context.delete(`/api/v1/targets/${effectiveFrom}`)).status()).toBe(204);
   }
 
   async setTargets(targets: Targets): Promise<void> {
@@ -120,6 +137,42 @@ export async function openToday(page: Page): Promise<void> {
   await expect(page.getByText("As of")).toBeVisible();
 }
 
+/** Opens the targets, logs in and waits for them. */
+export async function openTargets(page: Page): Promise<void> {
+  await page.goto("/targets");
+  await submitPassword(page, ownerPassword());
+  await expect(page.getByRole("heading", { name: "Current targets" })).toBeVisible();
+}
+
+/** Opens the dialog of the entry with this name. */
+export async function openEntry(page: Page, name: string): Promise<Locator> {
+  await page.getByRole("button", { name: `Edit ${name}` }).click();
+  const dialog = page.getByRole("dialog", { name });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** For example "2026-12-29" and 3 become "2027-01-01". */
+export function addDays(date: string, days: number): string {
+  const time = new Date(`${date}T00:00:00Z`);
+  time.setUTCDate(time.getUTCDate() + days);
+  return time.toISOString().slice(0, 10);
+}
+
+/** As the dashboard writes it for en-US: 12/29/2026. */
+export function usDate(date: string): string {
+  const [year, month, day] = date.split("-");
+  return `${month}/${day}/${year}`;
+}
+
+/** Every refresh fails, but changes still reach the server. */
+export async function withoutRefresh(page: Page, action: () => Promise<void>): Promise<void> {
+  const refreshes = /\/api\/v1\/(summary\/today|targets\/history)$/;
+  await page.route(refreshes, (route) => route.abort());
+  await action();
+  await page.unroute(refreshes);
+}
+
 /** What the browser does when the user leaves the tab and comes back. Playwright cannot hide a tab itself. */
 export async function returnToTab(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -135,13 +188,16 @@ export function endSessions(): void {
   sql("UPDATE access_token SET revoked_at = now()");
 }
 
-/** While the action runs, every query for a day fails, so the server answers with a real error 500. */
-export async function withServerError(action: () => Promise<void>): Promise<void> {
-  sql("ALTER TABLE meal_entry RENAME TO meal_entry_away");
+/** While the action runs, every query for a day or for this table fails, so the server answers with a real error 500. */
+export async function withServerError(
+  action: () => Promise<void>,
+  table: "meal_entry" | "targets" = "meal_entry",
+): Promise<void> {
+  sql(`ALTER TABLE ${table} RENAME TO ${table}_away`);
   try {
     await action();
   } finally {
-    sql("ALTER TABLE meal_entry_away RENAME TO meal_entry");
+    sql(`ALTER TABLE ${table}_away RENAME TO ${table}`);
   }
 }
 

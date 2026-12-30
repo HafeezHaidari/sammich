@@ -1,0 +1,94 @@
+.form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.form[hidden] {
+  display: none;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+/* As many columns as fit. In rem, so that enlarged text gets fewer. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 1rem;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  /* Below 16 px, Safari on the iPhone zooms in when the field gets the focus. */
+  font: inherit;
+}
+
+/* Safari draws these with its own size and centers the text. */
+.input[type="date"],
+.input[type="time"] {
+  appearance: none;
+  text-align: start;
+}
+
+/* Safari ignores the height of its own design. The arrow is drawn, because the policy blocks embedded images. */
+select.input {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    right 1.25rem center,
+    right 0.875rem center;
+  background-repeat: no-repeat;
+  background-size: 0.375rem 0.375rem;
+}
+
+.input::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--over);
+}
+
+/* So that its error has enough space. */
+.columns > .field:has(.error) {
+  grid-column: 1 / -1;
+}
+
+.error {
+  color: var(--over);
+}
+
+/* A region that is always there, because screen readers announce only changes. Place it in one block with the buttons. */
+.region:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

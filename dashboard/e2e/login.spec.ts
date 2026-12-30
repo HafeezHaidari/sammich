@@ -95,6 +95,24 @@ test("ended session causes one failed request, then the login", async ({ page, a
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 });
 
+test("an ended session is sent only once, however often the dashboard is opened", async ({ page, context, apiRequests }) => {
+  await openToday(page);
+  endSessions();
+  apiRequests.length = 0;
+  for (let visit = 0; visit < 12; visit++) {
+    await page.goto(visit % 2 === 0 ? "/" : "/targets");
+    await expect(page.getByLabel("Owner password")).toBeVisible();
+  }
+  const cookies = await Promise.all(apiRequests.map(async (request) => (await request.allHeaders()).cookie ?? ""));
+  expect(cookies).toHaveLength(12);
+  expect(cookies.map((cookie) => cookie.includes("__Host-sammich_session"))).toEqual([true, ...Array(11).fill(false)]);
+  expect(await context.cookies()).toEqual([]);
+
+  // Twelve failed attempts would have blocked the address.
+  await submitPassword(page, ownerPassword());
+  await expect(page.getByRole("heading", { name: "Current targets" })).toBeVisible();
+});
+
 test("stopped server, on the login and on the today screen", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/");

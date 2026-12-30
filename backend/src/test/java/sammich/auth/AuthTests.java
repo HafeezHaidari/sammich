@@ -5,6 +5,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +74,31 @@ abstract class AuthTests extends RestTests {
 		assertProblem(response, 401, "UNAUTHORIZED");
 		assertThat(response.headers().allValues("WWW-Authenticate")).containsExactly("Bearer");
 		assertThat(response.headers().firstValue("Set-Cookie")).isEmpty();
+	}
+
+	/** For a request whose cookie is not a valid session. */
+	void assertUnauthorizedWithoutSession(HttpResponse<String> response) {
+		assertProblem(response, 401, "UNAUTHORIZED");
+		assertThat(response.headers().allValues("WWW-Authenticate")).containsExactly("Bearer");
+		assertCookieRemoved(response);
+	}
+
+	void assertRateLimitedWithoutSession(HttpResponse<String> response, long seconds) {
+		assertProblem(response, 429, "RATE_LIMITED");
+		assertThat(response.headers().allValues("Retry-After")).containsExactly(String.valueOf(seconds));
+		assertCookieRemoved(response);
+	}
+
+	void assertCookieRemoved(HttpResponse<String> response) {
+		assertThat(cookieAttributes(response)).containsExactlyInAnyOrder("__Host-sammich_session=", "Path=/",
+				"Max-Age=0", "Expires", "Secure", "HttpOnly", "SameSite=Strict");
+	}
+
+	/** The date of "Expires" comes from the system clock, so only its name is returned. */
+	static List<String> cookieAttributes(HttpResponse<String> response) {
+		List<String> cookies = response.headers().allValues("Set-Cookie");
+		assertThat(cookies).hasSize(1);
+		return List.of(cookies.getFirst().replaceAll("Expires=[^;]*", "Expires").split("; "));
 	}
 
 	Object stored(String column, UUID id) {

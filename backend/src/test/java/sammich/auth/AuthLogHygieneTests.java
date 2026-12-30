@@ -37,7 +37,7 @@ class AuthLogHygieneTests extends AuthTests {
 
 		assertUnauthorized(send(bearer(TODAY, TOKEN).GET()));
 		assertUnauthorized(send(bearer(TODAY, "sammich_" + TOKEN + "A".repeat(43 - TOKEN.length())).GET()));
-		assertUnauthorized(send(session(TODAY, TOKEN).GET()));
+		assertUnauthorizedWithoutSession(send(session(TODAY, TOKEN).GET()));
 		assertUnauthorized(send(request(TODAY).header("Cookie", "=" + TOKEN + "; \"" + TOKEN).GET()));
 		assertUnauthorized(send(bearer("/api//v1;" + TOKEN, TOKEN).GET()));
 		assertThat(raw("GET " + TODAY + " HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer " + TOKEN
@@ -103,7 +103,7 @@ class AuthLogHygieneTests extends AuthTests {
 		for (int i = 0; i < 3; i++) {
 			assertRateLimited(post(LOGIN, "{\"password\": \"" + PASSWORD + "\"}"), 900);
 			assertRateLimited(send(bearer(TODAY + "?" + LABEL, TOKEN).GET()), 900);
-			assertRateLimited(send(session(TODAY, TOKEN).GET()), 900);
+			assertRateLimitedWithoutSession(send(session(TODAY, TOKEN).GET()), 900);
 		}
 
 		assertThat(output.getAll().lines().filter((line) -> line.contains("Blocked "))).singleElement()

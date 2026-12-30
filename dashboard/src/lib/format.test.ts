@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dateIn,
   formatDate,
+  formatForInput,
   formatNumber,
   formatPercent,
   formatTime,
   formatWithoutSign,
   isOtherTimezone,
+  timeIn,
 } from "./format";
 
 function useLanguage(language: string) {
@@ -28,6 +30,13 @@ describe("numbers", () => {
     expect(formatNumber(1450)).toBe("1,450");
     expect(formatNumber(98.5)).toBe("98.5");
     expect(formatPercent(108)).toBe("108%");
+  });
+
+  it("have no thousands separators in forms", () => {
+    useLanguage("de-DE");
+    expect(formatForInput(1450.5)).toBe("1450,5");
+    useLanguage("en-US");
+    expect(formatForInput(1450.5)).toBe("1450.5");
   });
 
   it("lose only their sign", () => {
@@ -52,6 +61,8 @@ describe("dates and times", () => {
     expect(dateIn("UTC", newYear)).toBe("2026-12-31");
     expect(dateIn("Europe/Berlin", newYear)).toBe("2027-01-01");
     expect(dateIn("America/New_York", newYear)).toBe("2026-12-31");
+    expect(timeIn("Europe/Berlin", newYear)).toBe("00:30");
+    expect(timeIn("America/New_York", newYear)).toBe("18:30");
   });
 
   it.each(["Z", "UTC", "UTC+02:00", "GMT-03:30", "+02:00"])("understand Java's timezone %s", (timezone) => {

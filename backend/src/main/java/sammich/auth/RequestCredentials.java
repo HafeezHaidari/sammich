@@ -18,6 +18,8 @@ import sammich.common.RateLimitedException;
 @Component
 class RequestCredentials {
 
+	private static final String INVALID_SESSION = RequestCredentials.class.getName() + ".invalidSession";
+
 	private static final Pattern BEARER = Pattern.compile("Bearer +(\\S+)", Pattern.CASE_INSENSITIVE);
 
 	private final AccessTokenService tokens;
@@ -37,6 +39,11 @@ class RequestCredentials {
 		return request.getHeader(HttpHeaders.AUTHORIZATION) == null;
 	}
 
+	/** Tells whether {@link #find} has checked the cookie of this request, and it is not a valid session. */
+	static boolean hasInvalidSession(HttpServletRequest request) {
+		return request.getAttribute(INVALID_SESSION) != null;
+	}
+
 	/**
 	 * Returns nothing if the request has no valid credential. An invalid one counts as a failed
 	 * attempt, but not a missing one, or an Authorization header without a bearer token.
@@ -54,6 +61,9 @@ class RequestCredentials {
 				: this.tokens.authenticate(values.getFirst())
 					.filter((found) -> (found.kind() == TokenKind.SESSION) == cookie);
 		if (credential.isEmpty()) {
+			if (cookie) {
+				request.setAttribute(INVALID_SESSION, true);
+			}
 			this.rateLimiter.countFailure(this.clientAddress.of(request));
 		}
 		return credential;
