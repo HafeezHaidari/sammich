@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Sammich runs on the user's home device and works with Claude. Tasks 018 and 019 can be worked on at the same time.
+Sammich runs on the user's home device and works with Claude. Tasks 020 and 021 can be worked on at the same time.
 
 | Task | State |
 |---|---|
@@ -14,18 +14,19 @@ Sammich runs on the user's home device and works with Claude. Tasks 018 and 019 
 | 015 Universal deployment and backups (milestone 4) | merged |
 | 016 Edit entries and targets in the dashboard (milestone 6) | merged |
 | 017 Changes without a clear answer, log limits, checks in CI | merged |
-| 018 iOS widget (milestone 5) | written, ready for a worker |
-| 019 Page for tokens in the dashboard (milestone 6) | written, ready for a worker |
-| 020 New design of the dashboard (milestone 6) | written, starts after 018 and 019 are merged |
+| 018 iOS widget (milestone 5) | merged, not tested on an iPhone |
+| 019 Page for tokens in the dashboard (milestone 6) | merged |
+| 020 New design of the dashboard (milestone 6) | written, ready for a worker |
+| 021 Connect any AI app, server part | written, ready for a worker |
 
 Whether a worker has started one shows in `git worktree list`.
 
 ## Next
 
-- **Tasks 018 and 019**, at the same time. Their files do not overlap.
-- **Task 020:** the new design, requested by the user. Only after both are merged.
+- **Tasks 020 and 021**, at the same time. Their files do not overlap.
+- **After both, not written yet:** the page `/connect` for agreeing to a new AI app, and the kind `CLAUDE` becomes `ASSISTANT` in the database, API, scripts, dashboard and guides.
 - **After that, not written yet:** guides for Shortcuts on iOS and HTTP Shortcuts on Android (rest of milestone 5), then history, installation and offline use of the dashboard (rest of milestone 6).
-- **User:** update the installation, copy of the backups on a second device, restart of the device. See `HANDOVER.md`.
+- **User:** test the widget on the iPhone, update the installation, copy of the backups on a second device, restart of the device. See `HANDOVER.md`.
 
 ## Milestones
 
@@ -35,8 +36,8 @@ Whether a worker has started one shows in `git worktree list`.
 | 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
 | 4 | Hosting decision, deployment, backups (task 015) | installed. Open: restart, backup on a second device, restore on the real device |
-| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
-| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing and targets done |
+| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget done, guides open |
+| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing, targets and tokens done |
 | 7 | Barcode lookup, weight and trends. Compare the weight trend with the logged intake and suggest adjusted targets, never change them automatically. | open |
 | 8 | README with setup guides, release | open |
 
@@ -49,7 +50,7 @@ Whether a worker has started one shows in `git worktree list`.
 - **Memory**, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start, at most 382 and 207 MiB under heavy load (task 012). The dashboard changes little (task 014).
 - **Whole installation:** also the backup container with 2 to 20 MiB and Tailscale with 20 to 61 MiB, the latter only without a login (task 015).
 - **Smallest limit of the app that survives load:** 320 MB.
-- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 147 KB, the same files for all.
+- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 149 KB, the same files for all.
 - **A year of meals:** 756 KB per backup, 12 seconds for a restore.
 
 ## Needed from the user
@@ -79,6 +80,9 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
+- **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account, after the page `/connect` exists. Custom apps in Gemini are limited to the US and English for now.
+- **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
+- **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.
 - With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
 - In milestone 5: tapping the widget probably opens Safari instead of the installed PWA, which would need a second login. The Shortcuts guide must say that amounts are sent as numbers, not as text.
 - On real devices: password managers and Face ID, the on-screen keyboard (also over a dialog), the pickers for date and time, the back button of Android with an open dialog, screen readers, Firefox, and a server with amd64.

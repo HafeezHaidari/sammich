@@ -12,7 +12,7 @@ The user only passes prompts to workers and reports when they are done. Do not a
 
 ## Product
 
-- Claude is the main input, connected through a remote MCP server (custom connector).
+- Claude is the main input, connected through a remote MCP server (custom connector). **Any other AI model must work as well** (added by the user on 2026-12-30).
 - Flow: photo of a label or text in Claude → Claude extracts the values → MCP tool call → the backend calculates and stores → widget and dashboard display.
 - iOS Shortcuts and Android HTTP Shortcuts call the REST API directly for repeated meals. No AI is involved.
 - Viewing the day must be as quick as logging: the iOS widget for a glance, the installable PWA for details.

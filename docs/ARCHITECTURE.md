@@ -5,7 +5,7 @@ The contracts in this file are binding. Changes need an entry in `DECISIONS.md`.
 ## Components
 
 ```text
-Claude ──────────── MCP over HTTPS ──┐
+Any AI app ──────── MCP over HTTPS ──┐
 iOS Shortcuts ───── REST ────────────┤
 Android HTTP Shortcuts ── REST ──────┼──► Spring Boot ──► PostgreSQL
 iOS widget ──────── REST, read-only ─┤    MCP + REST       not published
@@ -251,7 +251,7 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 - **`search_products`** without `query` returns the most recently logged products.
 - **`set_targets`** applies from `effectiveFrom`, default today. Omitted values are taken from the targets that apply on that day, and at least one must be given. `day` is the summary of today. Targets can be removed only through REST.
 - **`day`** is a day summary everywhere except in `get_day`, which includes the entries.
-- **Descriptions** of tools and fields, and the server instructions, say what a tool does and what its input means. They cover these points without telling Claude how to behave otherwise:
+- **Descriptions** of tools and fields, and the server instructions, say what a tool does and what its input means. They name no AI product, and cover these points without telling the model how to behave otherwise:
   - Products are found with `search_products` before saving or logging. When several candidates fit, the user decides.
   - Values are passed on as they are on the label, with `valuesPer`. The server calculates and converts everything.
   - The energy value is kcal, not kJ.
@@ -264,7 +264,8 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 
 **Protocol**
 
-- `Accept` must name `application/json` and `text/event-stream`, without q-values. `*/*` is not enough. Otherwise the answer is `REQUEST_NOT_SUPPORTED` with 406.
+- The answer is always plain JSON. `Accept` may be missing or contain anything that allows `application/json`, such as `*/*`, also with q-values. Only if it excludes JSON, the answer is `REQUEST_NOT_SUPPORTED` with 406.
+- **Input schemas** use only keywords that the models of all large providers accept, because many apps pass them on unchanged. The server checks every input itself anyway.
 - Only `POST` is supported. Requests with protocol version 2026-07-28 get "method not found", so newer clients fall back to `initialize`. The header `MCP-Protocol-Version` is not checked.
 - An unknown tool or method is an error of the protocol with status 200. A message that cannot be read is `VALIDATION_FAILED` with 400.
 - The loggers of the MCP SDK are off, because they write messages. Unexpected errors are logged by our own code, without content.
@@ -332,6 +333,33 @@ An access token in responses, always without its value:
 - With a valid credential, an unknown path or an unsupported method below `/api/` is `FORBIDDEN`, because only listed combinations are allowed.
 - The owner password is compared byte by byte, so an umlaut in another Unicode form does not match.
 
+### Connecting AI apps
+
+Any app that speaks MCP over HTTPS can connect, whatever model it uses. There are two ways, and both end in an ordinary access token that is listed and can be revoked:
+
+1. **A token entered by hand**, for apps with a field for a bearer token or a request header.
+2. **OAuth**, for apps such as ChatGPT and Gemini that offer nothing else. Sammich is its own authorization server, after the [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization). It exists only if `SAMMICH_PUBLIC_URL` is set, because addresses are never taken from the request. Otherwise these paths answer 404, and the first way still works.
+
+| Request | Purpose |
+|---|---|
+| `GET /.well-known/oauth-protected-resource` and the same with `/mcp` at the end | metadata of the resource, RFC 9728. `resource` is the public address with `/mcp`. |
+| `GET /.well-known/oauth-authorization-server` | metadata of the server, RFC 8414. The issuer is the public address. |
+| `POST /oauth/register` | registers an app, RFC 7591. Open to everybody, as the apps require it. |
+| `GET /oauth/authorize` | checks the request, stores it for 10 minutes and redirects to `/connect?request=<id>` |
+| `POST /oauth/token` | exchanges a code for an access token. The body is a form, as the standard demands. |
+| `GET /api/v1/connections/{id}`, `POST /api/v1/connections/{id}` with `{"allow": true}` or `false` | session only: what is asked for, and the decision. The answer has the address to go to. |
+
+- **Only** the authorization code flow with PKCE and `S256`. No other grant, no implicit flow, no refresh tokens, no client credentials. One scope, `diary`.
+- **Metadata** names exactly what works, among others `registration_endpoint`, `code_challenge_methods_supported`, `response_types_supported`, `token_endpoint_auth_methods_supported` and `authorization_response_iss_parameter_supported`.
+- **A 401 of `/mcp`** has `WWW-Authenticate: Bearer resource_metadata="…", scope="diary"` if OAuth is available, else `Bearer` as everywhere.
+- **Redirects:** an app registers 1 to 5 addresses, `https` or `http` to a loopback address, without user name or fragment. They are compared exactly, except for the port of a loopback address. As long as the app or its address is not valid, the server shows an error and redirects nowhere.
+- **The owner decides every time** on the page `/connect`, after logging in. It shows the name of the app, and more prominently the host the access goes to, because everybody can choose any name. No decision is remembered.
+- **Codes** are valid for 60 seconds, once, for the same app, address, resource and `code_verifier`. A second use revokes the token of the first. `iss` and `state` are part of every answer.
+- **The access token** is of the same kind as one for Claude, labelled with the name and host of the app, and valid for one year. After that, the app gets a 401 and asks again.
+- **Limits:** 10 registrations per address in an hour, 100 apps in total without a token. Apps that got no token within a day are removed. Failed exchanges count as failed attempts.
+- Codes, secrets and tokens are stored only as hashes and are never in logs. Neither are names of apps.
+- The server never loads anything from an address that an app names.
+
 ### Protection against abuse
 
 **Failed attempts** are counted per client address, for IPv6 per /64 network. A failure is a login with a wrong password, or a request with an invalid token or session. A request without any credential is not a failure, and neither is an `Authorization` header without a bearer token or an empty cookie.
@@ -345,7 +373,7 @@ An access token in responses, always without its value:
 
 **Request bodies** have at most 64 KB (65,536 bytes).
 
-**`Origin`** of requests to `/mcp`: if the header is present, it must be `https://claude.ai`, `https://claude.com` or the origin of `SAMMICH_PUBLIC_URL`. Otherwise the answer is `FORBIDDEN`. This is checked after the credential.
+**`Origin`** of requests to `/mcp`: if the header is present, it must be `https://claude.ai`, `https://claude.com`, `https://chatgpt.com`, `https://gemini.google.com`, the origin of `SAMMICH_PUBLIC_URL`, or one of `SAMMICH_ALLOWED_ORIGINS`, a list separated by commas for other apps that run in a browser. Otherwise the answer is `FORBIDDEN`. This is checked after the credential.
 
 ### Products
 

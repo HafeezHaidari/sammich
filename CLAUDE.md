@@ -1,6 +1,6 @@
 # Sammich
 
-Open-source, self-hosted nutrition tracker for one user. Claude logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
+Open-source, self-hosted nutrition tracker for one user. Any AI app that speaks MCP, such as Claude, logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
 
 If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task, commit it on its branch and write the report it asks for.
 
@@ -31,7 +31,7 @@ Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the off
 | `backend/` | Spring Boot application, package `sammich` |
 | `dashboard/` | Next.js PWA: `src/` and end-to-end tests in `e2e/` |
 | `Dockerfile` | image with the backend and the dashboard |
-| `clients/ios-widget/` | Scriptable widget (milestone 5, does not exist yet) |
+| `clients/ios-widget/` | widget for the iPhone: one script for Scriptable, and its tests. Run them there with `node --test`. |
 | `deploy/` | installation for permanent use, complete without the rest of the repository |
 | `scripts/` | create a token, load test, send the image to a server |
 | `docs/` | architecture, decisions, status, `guides/`, `tasks/` (prompts), `reports/` (worker reports) |

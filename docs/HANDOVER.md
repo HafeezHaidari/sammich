@@ -1,26 +1,28 @@
 # Handover
 
-Snapshot of 2026-12-30 after the merge of task 017 and the test with Claude. Read `OVERSEER.md` first.
+Snapshot of 2026-12-30 after the merge of tasks 018 and 019. Read `OVERSEER.md` first.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** is installed, but its last checks are open. **6** has the today screen, editing and targets. **5** starts with task 018.
-- **Last tasks:** 013 (test with Claude on the real installation, no problem reported) and 017 (changes without a clear answer, log limits, checks in CI), reviewed and merged.
-- **Next tasks:** [018](tasks/018-ios-widget.md), the iOS widget, and [019](tasks/019-dashboard-tokens.md), the page for tokens. Both handed to the user for two workers at the same time. "iOS widget" and "Tokens page" in `ARCHITECTURE.md` describe what is not built yet.
-- **Then:** [020](tasks/020-new-design.md), the new design. Hand it over only when 018 and 019 are merged, because the files overlap. "Design" in `ARCHITECTURE.md` describes what is not built yet. The source is the project "AeroCal Calorie Tracker" in Google Stitch. Its MCP server is set up on the user's Mac only for `claude` started in the home folder.
+- **Milestones 1 to 3** are done and tagged. **4** is installed, but its last checks are open. **6** has the today screen, editing, targets and tokens. **5** has the widget.
+- **Last tasks:** 018 (iOS widget) and 019 (page for tokens), reviewed and merged. The widget was never on an iPhone.
+- **Next tasks:** [020](tasks/020-new-design.md), the new design, and [021](tasks/021-any-ai-app.md), the server part for any AI app. Both handed to the user for two workers at the same time. "Design" and "Connecting AI apps" in `ARCHITECTURE.md` describe what is not built yet.
+- **Then:** a task for the page `/connect` and for renaming the kind `CLAUDE` to `ASSISTANT`. It needs both.
+- **The design** comes from the project "AeroCal Calorie Tracker" in Google Stitch. Its MCP server is set up on the user's Mac only for `claude` started in the home folder.
 - **After that:** see "Next" in `STATUS.md`
-- **Open branches and worktrees:** none when 018 and 019 were written. The workers create `task/018-ios-widget` and `task/019-dashboard-tokens`.
+- **Open branches and worktrees:** none when 020 and 021 were written. The workers create `task/020-new-design` and `task/021-any-ai-app`.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, and `pre-cleanup`, the state before the cleanup of this handover
 
 ## Pending user actions
 
-None of them blocks 018 or 019. Asked for on 2026-12-30.
+None of them blocks 020 or 021. Asked for on 2026-12-30.
 
 1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
 2. **Update the installation** to the version with editing, targets and log limits: copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`.
 3. **Set up the daily copy of the backups** on a second device, for example the Mac, with [the guide](guides/self-hosting.md#copies-on-a-second-device).
 4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
-5. **Later:** decide whether the repository and the images become public. Others can install Sammich only then.
+5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation. The colours change with task 020.
+6. **Later:** decide whether the repository and the images become public. Others can install Sammich only then.
 
 After 1 to 4: tag `milestone-4`.
 
@@ -67,6 +69,8 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | `backend/` | `./mvnw verify` | build and all tests, about one minute. Docker must run. |
 | `dashboard/` | `npm install --prefix "$TMPDIR/sammich-node" node@24`, then `export PATH="$TMPDIR/sammich-node/node_modules/node/bin:$PATH"` | Node 24 without changing the system. The user's Mac has Node 22. |
 | `dashboard/` | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | all checks without a browser, Node 24 |
+| `clients/ios-widget/` | `node --test` | tests of the widget, Node 24, nothing to install |
+| `dashboard/` | `npx playwright install chromium webkit` | the browsers for the tests. macOS can delete them from its cache. |
 | `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 9 minutes each. Four parts at once take 5 minutes: `E2E_STACK=1` to `4`, each browser with `--fully-parallel --shard=1/2` and `2/2`. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
 | root | `docker compose -p sammich-check up --build -d --wait` | the same as a throwaway copy. Do it in a fresh clone with its own `.env` and another `SAMMICH_HTTP_PORT`, and remove it with `docker compose -p sammich-check down --volumes`. |
@@ -77,7 +81,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAMMICH_VERSION`, `SAMMICH_IMAGE`, `SAMMICH_HTTP_PORT` and `SAMMICH_NETWORK` in its `.env`, and add `COMPOSE_PROJECT_NAME=sammich-check`.
 
-**Last results**, on 2026-12-30 with the code of task 017: lint, types, 122 unit tests and the build of the dashboard, all 642 end-to-end tests, `shellcheck`, `actionlint` and the comparison of the Compose files pass. The backend has not changed since its 1099 tests passed.
+**Last results**, on 2026-12-30 with 018 and 019 merged: lint, types, 130 unit tests and the build of the dashboard, all 900 end-to-end tests, and 221 tests of the widget pass. The backend has not changed since its 1099 tests passed.
 
 ## Cleanup
 

@@ -52,6 +52,18 @@ Settled during task 015:
 - **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
 - **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
 
+## 2026-12-30: Any AI model
+
+Requested by the user: the project must work with any AI model.
+
+- **The model never mattered, the app does.** The server calls no model and speaks MCP, an open standard. So the goal is that every app with MCP can connect, whatever model it runs. A model without such an app cannot use Sammich directly.
+- **Sammich gets its own OAuth login.** Until now, only a fixed token worked, which Claude and Mistral accept. ChatGPT requires OAuth 2.1, and Google recommends it for Gemini. Sources, read on 2026-12-30: [OpenAI](https://developers.openai.com/plugins/build/auth), [Google](https://developers.google.com/connected-apps/mcp/oauth), [Mistral](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors), [Claude](https://claude.com/docs/connectors/building/authentication), [MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).
+- **Dynamic registration instead of metadata documents.** Google and Mistral need it, and all others support it. With metadata documents, the server would load addresses that strangers name.
+- **No refresh tokens, but access tokens for one year.** OAuth 2.1 demands that refresh tokens of public apps are replaced at every use, and Google demands that they are not. A token that the owner can see and revoke is simpler, and tokens entered by hand live even longer.
+- **Our own small implementation instead of Spring Authorization Server.** Needed is one flow, for one user, one resource and one scope, that ends in our existing tokens and uses our existing login. The large library would bring its own storage, clients and filters into 512 MB. The rules are written down in `ARCHITECTURE.md`, and the official MCP clients test it from outside.
+- **`Accept` is read generously.** The answer is always JSON, so refusing `*/*` protected nothing.
+- **The names follow later.** The kind `CLAUDE` becomes `ASSISTANT` together with the page `/connect`, after the new design is merged, because both change the dashboard.
+
 ## 2026-12-30: New design
 
 Requested by the user: the dashboard gets the design of the project "AeroCal Calorie Tracker" in Google Stitch.

@@ -17,6 +17,7 @@
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
 | `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. Still useful to record what a client sends. |
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
+| `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
 | `docs/HOSTING.md` | comparison of hosting options, superseded | history |
 
 ## Tasks and reports
@@ -25,9 +26,8 @@
 
 | Name | Label |
 |---|---|
-| `018-ios-widget` | **required** until it is merged. Widget for the iPhone with Scriptable, and its guide. No report yet. |
-| `019-dashboard-tokens` | **required** until it is merged. Page that creates, lists and revokes tokens. No report yet. |
-| `020-new-design` | **required** until it is merged. New design of the dashboard. Starts after 018 and 019. |
+| `020-new-design` | **required** until it is merged. New design of the dashboard. No report yet. |
+| `021-any-ai-app` | **required** until it is merged. OAuth and other changes, so that every AI app can connect. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -49,5 +49,7 @@
 | `015-deployment` | `deploy/` with Tailscale Funnel, backups, restore and updates. Contains the short list of steps for the user. |
 | `016-dashboard-edit-and-targets` | edit and delete entries, page for targets, cookie of an ended session is removed. Patterns for forms and dialogs. |
 | `017-unclear-answers-and-checks` | the rule what a form sends when the data may be old, log limits, `scripts` job and split end-to-end tests in CI |
+| `018-ios-widget` | widget for the iPhone. Its report has the checklist for the real device. |
+| `019-dashboard-tokens` | page that creates, lists and revokes tokens |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.
