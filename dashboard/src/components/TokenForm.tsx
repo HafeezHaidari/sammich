@@ -51,7 +51,7 @@ export function TokenForm({ button, onCreate, children }: Props) {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="create">
+    <section className={`card ${styles.card}`} aria-labelledby="create">
       <h2 id="create">Create a token</h2>
       <form ref={form} className={formStyles.form} method="post" autoComplete="off" noValidate onSubmit={submit}>
         <fieldset className={styles.kinds}>

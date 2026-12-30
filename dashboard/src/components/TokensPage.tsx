@@ -129,7 +129,7 @@ export function TokensPage({ focusHeading, onUnauthorized }: PageProps) {
                 </p>
               )}
             </TokenForm>
-            <section className={styles.card} aria-labelledby="tokens">
+            <section className={`card ${styles.card}`} aria-labelledby="tokens">
               <h2 id="tokens" ref={listHeading} tabIndex={-1}>
                 Tokens and logins
               </h2>

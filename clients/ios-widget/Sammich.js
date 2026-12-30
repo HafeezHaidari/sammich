@@ -27,13 +27,13 @@ const PREVIEWS = [
 ]
 
 // The colours of the dashboard, see dashboard/src/app/globals.css.
-const SURFACE = dynamicColor("#ffffff", "#191919")
-const TEXT = dynamicColor("#191919", "#efefef")
-const MUTED = dynamicColor("#5c5c5c", "#a8a8a8")
-const ACCENT = dynamicColor("#2370cd", "#6aabf1")
-const TRACK = dynamicColor("#cce3fd", "#14345f")
-const OVER = dynamicColor("#b42526", "#ff8a8a")
-const OVER_TRACK = dynamicColor("#f7d5d5", "#552020")
+const SURFACE = dynamicColor("#ffffff", "#1c2024")
+const TEXT = dynamicColor("#181c20", "#e0e2e9")
+const MUTED = dynamicColor("#404751", "#c0c7d2")
+const ACCENT = dynamicColor("#005e96", "#99cbff")
+const TRACK = dynamicColor("#dce3ee", "#404751")
+const OVER = dynamicColor("#ba1a1a", "#ffb4ab")
+const OVER_TRACK = dynamicColor("#ffdad6", "#93000a")
 
 if (config.runsInWidget) {
   Script.setWidget(buildWidget(config.widgetFamily, await load()))

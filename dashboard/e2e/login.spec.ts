@@ -5,7 +5,7 @@ test.beforeEach(({ api }) => void api);
 
 test("logs in, survives a reload and logs out", async ({ page, context, apiRequests }) => {
   await openToday(page);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
   const cookies = await context.cookies();
   expect(cookies).toHaveLength(1);
   expect(cookies[0]).toMatchObject({ httpOnly: true, secure: true, sameSite: "Strict" });
@@ -92,7 +92,7 @@ test("ended session causes one failed request, then the login", async ({ page, a
 
   await submitPassword(page, ownerPassword());
   await expect(page.getByText("As of")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 });
 
 test("an ended session is sent only once, however often the dashboard is opened", async ({ page, context, apiRequests }) => {
@@ -137,7 +137,7 @@ test("stopped server, on the login and on the today screen", async ({ page }) =>
   }
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Old data", { exact: true })).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeFocused();
 });
 
 test("failed logout says so and can be repeated", async ({ page, context }) => {

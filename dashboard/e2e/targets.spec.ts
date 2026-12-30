@@ -2,6 +2,7 @@ import type { Page, Request } from "@playwright/test";
 import {
   addDays,
   type Api,
+  dailyStack,
   endSessions,
   expect,
   loseAnswer,
@@ -78,7 +79,7 @@ test("from none to all four, and the today screen shows them", async ({ page, ap
   expect(targets.current).toMatchObject({ effectiveFrom: date, kcal: 2200, protein: 150.5, carbs: 240, fat: 70 });
 
   await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByRole("region", { name: "Energy" })).toContainText("2,200 kcal left");
+  await expect(dailyStack(page)).toContainText("2,200 kcal left");
   await expect(page.getByText("No targets are set.")).toBeHidden();
   await page.getByRole("link", { name: "Targets" }).click();
   await expectForm(page, "2200", "150.5", "240", "70");
@@ -97,7 +98,7 @@ test("only some, and replacing them on the same day", async ({ page, api }) => {
 
   await page.getByRole("link", { name: "Today" }).click();
   await expect(page.getByText("160 g left")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Energy" })).toHaveText("0 kcal eaten");
+  await expect(dailyStack(page).getByText("0 kcal eaten", { exact: true })).toBeVisible();
 });
 
 test("a later start, replacing it, and deleting it after a confirmation", async ({ page, api, apiRequests }) => {

@@ -2,13 +2,15 @@
 
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { ApiError } from "@/lib/api";
+import { Brand } from "./Brand";
 import { ErrorMessage } from "./ErrorMessage";
+import { TargetsIcon, TodayIcon, TokensIcon, WarningIcon } from "./Icons";
 import styles from "./Screen.module.css";
 
 const LINKS = [
-  { page: "today", href: "/", text: "Today" },
-  { page: "targets", href: "/targets", text: "Targets" },
-  { page: "tokens", href: "/tokens", text: "Tokens" },
+  { page: "today", href: "/", text: "Today", Icon: TodayIcon },
+  { page: "targets", href: "/targets", text: "Targets", Icon: TargetsIcon },
+  { page: "tokens", href: "/tokens", text: "Tokens", Icon: TokensIcon },
 ] as const;
 
 interface Props {
@@ -17,8 +19,9 @@ interface Props {
   heading: RefObject<HTMLHeadingElement | null>;
   /** After logging in, the focused form is gone, so the focus needs a new place. */
   focusHeading: boolean;
+  /** Above the heading. Its space is kept while it is null. */
   subtitle?: ReactNode;
-  /** Follows the links to all pages. */
+  /** Follows the links to all pages in the bar. */
   actions?: ReactNode;
   loading: boolean;
   hasData: boolean;
@@ -34,7 +37,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** The frame of every page behind the login: heading, links, messages, and the button to try again. */
+/** The frame of every page behind the login: the bar with the links, heading, messages, and the button to try again. */
 export function Screen(props: Props) {
   const { page, heading, focusHeading, subtitle, actions, loading, hasData, error, oldDataText } = props;
   const { notice, alert, onRetry, children } = props;
@@ -63,53 +66,78 @@ export function Screen(props: Props) {
   }, [error, notice]);
 
   return (
-    <main className={styles.page} aria-busy={loading}>
-      <header className={styles.header}>
+    <>
+      <header className={styles.bar}>
+        <div className={styles.inner}>
+          <Brand />
+          <nav className={styles.nav} aria-label="Pages">
+            {/* Normal links, because each page has its own Content Security Policy. */}
+            {LINKS.map(({ Icon, ...link }) => (
+              <a key={link.page} href={link.href} aria-current={link.page === page ? "page" : undefined}>
+                <Icon />
+                {link.text}
+              </a>
+            ))}
+          </nav>
+          {actions && <div className={styles.actions}>{actions}</div>}
+        </div>
+      </header>
+      <main
+        className={styles.page}
+        aria-busy={loading}
+        // Safari ignores "scroll-margin" for the Tab key and would leave the control below the navigation. Only for the
+        // keyboard, because scrolling between pressing and releasing a button would lose the click.
+        onFocus={({ target }) => {
+          if (target.matches(":focus-visible")) {
+            target.scrollIntoView({ block: "nearest" });
+          }
+        }}
+      >
         <div>
+          {subtitle !== undefined && <p className={styles.subtitle}>{subtitle}</p>}
           <h1 ref={heading} tabIndex={-1}>
             {LINKS.find((link) => link.page === page)?.text}
           </h1>
-          {subtitle}
         </div>
-        <nav className={styles.actions} aria-label="Pages">
-          {/* Normal links, because each page has its own Content Security Policy. */}
-          {LINKS.map((link) => (
-            <a key={link.page} className="button" href={link.href} aria-current={link.page === page ? "page" : undefined}>
-              {link.text}
-            </a>
-          ))}
-          {actions}
-        </nav>
-      </header>
 
-      <div ref={messages} className={styles.messages}>
-        <div role="status">{notice && <p className={styles.notice}>{notice}</p>}</div>
-        <div role="alert">
-          {alert && <p className={styles.message}>{alert}</p>}
+        <div ref={messages} className={styles.messages}>
+          <div role="status">{notice && <p className={styles.notice}>{notice}</p>}</div>
+          <div role="alert">
+            {alert && <Message>{alert}</Message>}
+            {error && (
+              <Message>
+                <ErrorMessage error={error} />
+                {hasData && ` ${oldDataText}`}
+              </Message>
+            )}
+          </div>
           {error && (
-            <p className={styles.message}>
-              <ErrorMessage error={error} />
-              {hasData && ` ${oldDataText}`}
-            </p>
+            <button
+              type="button"
+              className={styles.retry}
+              aria-disabled={loading}
+              onClick={() => {
+                retried.current = true;
+                onRetry();
+              }}
+            >
+              {loading ? "Trying again …" : "Try again"}
+            </button>
           )}
         </div>
-        {error && (
-          <button
-            type="button"
-            className={styles.retry}
-            aria-disabled={loading}
-            onClick={() => {
-              retried.current = true;
-              onRetry();
-            }}
-          >
-            {loading ? "Trying again …" : "Try again"}
-          </button>
-        )}
-      </div>
 
-      {!hasData && !error && <p role="status">Loading …</p>}
-      {children}
-    </main>
+        {!hasData && !error && <p role="status" className="card">Loading …</p>}
+        {children}
+      </main>
+    </>
+  );
+}
+
+function Message({ children }: { children: ReactNode }) {
+  return (
+    <p className={styles.message}>
+      <WarningIcon />
+      <span>{children}</span>
+    </p>
   );
 }

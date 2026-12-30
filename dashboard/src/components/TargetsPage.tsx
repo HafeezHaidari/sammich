@@ -77,7 +77,7 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
         {data && (
           <div className={styles.columns}>
             <div className={styles.column}>
-              <section className={styles.card} aria-labelledby="current">
+              <section className={`card ${styles.card}`} aria-labelledby="current">
                 <h2 id="current">Current targets</h2>
                 {current === null || hasNoValue(current) ? (
                   <p>No targets are set for today. Enter them in the form, or ask Claude to suggest some.</p>
@@ -90,7 +90,7 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
                   </>
                 )}
               </section>
-              <section className={styles.card} aria-labelledby="upcoming">
+              <section className={`card ${styles.card}`} aria-labelledby="upcoming">
                 <h2 id="upcoming" ref={upcomingHeading} tabIndex={-1}>
                   Upcoming targets
                 </h2>
