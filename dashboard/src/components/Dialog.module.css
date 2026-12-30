@@ -1,0 +1,32 @@
+.dialog {
+  width: min(100% - 2rem, 28rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: grid;
+  gap: 1rem;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+/* Gets the focus, but is no control. */
+.question:focus {
+  outline: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

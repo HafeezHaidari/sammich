@@ -1,67 +1,158 @@
-import { AxeBuilder } from "@axe-core/playwright";
+import type { Locator, Page } from "@playwright/test";
 import https from "node:https";
 import { gunzipSync } from "node:zlib";
-import { expect, FULL_DAY, openToday, TARGETS, test } from "./fixtures";
+import { checkAccessibility } from "./accessibility";
+import { addDays, expect, FULL_DAY, openEntry, openTargets, openToday, TARGETS, test } from "./fixtures";
 import { ownerPassword } from "./stack";
 import { STATES } from "./states";
 
 for (const { name, show } of STATES) {
   test(`accessibility of ${name}`, async ({ page, api }) => {
     await show(page, api);
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations, colorScheme).toEqual([]);
-    }
-
-    const small = await page.locator("button, a, input:not([hidden])").evaluateAll((controls) =>
-      controls
-        .map((control) => ({ text: control.textContent, box: control.getBoundingClientRect() }))
-        .filter(({ box }) => box.width < 44 || box.height < 44)
-        .map(({ text }) => text),
-    );
-    expect(small).toEqual([]);
-
-    // All sizes are in rem, so this has the same effect as the text size in the browser's settings.
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = "200%";
-    });
-    // Every one-line input scrolls when its text is long, so they are left out.
-    const cut = await page.evaluate(() =>
-      [document.documentElement, ...document.querySelectorAll("body *:not(input)")]
-        .filter((element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1)
-        .map((element) => `${element.tagName} ${element.textContent?.slice(0, 40)}`),
-    );
-    expect(cut).toEqual([]);
-    for (const control of await page.locator("button, a").all()) {
-      await control.click({ trial: true });
-    }
+    await checkAccessibility(page);
   });
+}
+
+/** Like Safari, WebKit on macOS reaches buttons only with this combination. */
+const tabKey = (browserName: string) =>
+  browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+
+/** Presses Tab until the control has the focus, because the parts of a date field differ between browsers. */
+async function tabTo(page: Page, key: string, control: Locator): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press(key);
+    if (await control.evaluate((element) => element === document.activeElement)) {
+      return;
+    }
+  }
+  await expect(control).toBeFocused();
+}
+
+async function replaceWith(page: Page, text: string): Promise<void> {
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type(text);
 }
 
 test("everything works with the keyboard", async ({ page, api, browserName }) => {
   await api.log(FULL_DAY[2]!);
-  // Like Safari, WebKit on macOS reaches buttons only with this combination.
-  const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  const tab = tabKey(browserName);
   await page.goto("/");
   await expect(page.getByLabel("Owner password")).toBeFocused();
   await page.keyboard.type(ownerPassword());
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  // The controls below the day do not exist before.
+  await expect(page.getByText("As of")).toBeVisible();
 
+  await page.keyboard.press(tab);
+  await expect(page.getByRole("link", { name: "Targets", exact: true })).toBeFocused();
   await page.keyboard.press(tab);
   const logout = page.getByRole("button", { name: "Log out" });
   await expect(logout).toBeFocused();
   expect(await logout.evaluate((button) => getComputedStyle(button).outlineStyle)).toBe("solid");
   await page.keyboard.press(tab);
+  await expect(page.getByRole("link", { name: "Set targets" })).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.getByRole("button", { name: "Edit Banana" })).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(page.getByRole("button", { name: "Refresh" })).toBeFocused();
   const refreshed = page.waitForResponse((response) => response.url().includes("/days/"));
   await page.keyboard.press("Enter");
   await refreshed;
-  await page.keyboard.press(`Shift+${tab}`);
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press(`Shift+${tab}`);
+  }
   await expect(logout).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page.getByLabel("Owner password")).toBeFocused();
+});
+
+test("editing and deleting work with the keyboard", async ({ page, api, browserName }) => {
+  await api.log(FULL_DAY[0]!, FULL_DAY[2]!);
+  const tab = tabKey(browserName);
+  await openToday(page);
+  const edit = page.getByRole("button", { name: "Edit Example Skyr" });
+  await tabTo(page, tab, edit);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Example Skyr" });
+  const amount = dialog.getByLabel("Amount");
+  await expect(amount).toBeFocused();
+
+  // Escape closes without a change, and the focus returns.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(edit).toBeFocused();
+
+  // After an error, the field has the focus.
+  await page.keyboard.press("Enter");
+  await expect(amount).toBeFocused();
+  await replaceWith(page, "20000");
+  await tabTo(page, tab, dialog.getByRole("button", { name: "Save" }));
+  await page.keyboard.press("Space");
+  await expect(dialog.getByText("Amount must be at most")).toBeVisible();
+  await expect(amount).toBeFocused();
+  await replaceWith(page, "300");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("300 g")).toBeVisible();
+  await expect(edit).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  const remove = dialog.getByRole("button", { name: "Delete entry" });
+  await tabTo(page, tab, remove);
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText("This cannot be undone.")).toBeFocused();
+  // Another Enter confirms nothing.
+  await page.keyboard.press("Enter");
+  await tabTo(page, tab, dialog.getByRole("button", { name: "Keep entry" }));
+  await page.keyboard.press("Enter");
+  await expect(remove).toBeFocused();
+  await page.keyboard.press("Enter");
+  await tabTo(page, tab, dialog.getByRole("button", { name: "Yes, delete" }));
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Today" })).toBeFocused();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  expect((await api.today()).entries).toMatchObject([{ name: "Banana" }]);
+});
+
+test("saving and deleting targets work with the keyboard", async ({ page, api, browserName }) => {
+  const day = addDays((await api.today()).date, 5);
+  await api.setTargets({ protein: 170, effectiveFrom: day });
+  const tab = tabKey(browserName);
+  await openTargets(page);
+  const energy = page.getByLabel("Energy in kcal");
+  const save = page.getByRole("button", { name: "Save targets" });
+  await tabTo(page, tab, energy);
+  await page.keyboard.type("500");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Energy must be at least 800")).toBeVisible();
+  await expect(energy).toBeFocused();
+  await replaceWith(page, "2200");
+  await tabTo(page, tab, save);
+  await page.context().setOffline(true);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+  await expect(save).toBeFocused();
+  await page.context().setOffline(false);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("The targets were saved.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Current targets" })).toContainText("2,200 kcal");
+  await expect(save).toBeFocused();
+
+  const remove = page.getByRole("button", { name: "Delete From" });
+  await tabTo(page, `Shift+${tab}`, remove);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Delete these upcoming targets?")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(remove).toBeFocused();
+  await page.keyboard.press("Enter");
+  await tabTo(page, tab, page.getByRole("button", { name: "Yes, delete" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("None are planned.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upcoming targets" })).toBeFocused();
+  expect(await api.targets()).toMatchObject({ current: { kcal: 2200 }, upcoming: [] });
 });
 
 test("no violation of the policy, error in the console or request to another origin", async ({ page, api, baseURL }) => {
@@ -97,6 +188,24 @@ test("no violation of the policy, error in the console or request to another ori
   expect(failed).toEqual(["401 /api/v1/summary/today"]);
 
   failed.length = 0;
+  const entry = await openEntry(page, "Banana");
+  await entry.getByRole("button", { name: "Delete entry" }).click();
+  await entry.getByRole("button", { name: "Keep entry" }).click();
+  await entry.getByLabel("Energy").fill("106");
+  await entry.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("106 kcal")).toBeVisible();
+  await page.getByRole("link", { name: "Targets", exact: true }).click();
+  await page.getByLabel("Protein").fill("");
+  await page.getByRole("button", { name: "Save targets" }).click();
+  await expect(page.getByText("The targets were saved.")).toBeVisible();
+  for (const label of ["Energy", "Carbs", "Fat"]) {
+    await page.getByLabel(label).fill("");
+  }
+  await page.getByRole("button", { name: "Save targets" }).click();
+  await expect(page.getByRole("dialog", { name: "Remove all targets?" })).toBeVisible();
+  expect(new URL(page.url())).toMatchObject({ pathname: "/targets", search: "", hash: "" });
+  expect(failed).toEqual([]);
+
   await page.goto("/unknown");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Go to today" }).click();
@@ -116,26 +225,31 @@ test("no violation of the policy, error in the console or request to another ori
   await expect(page).toHaveTitle("Sammich");
 });
 
-test("scripts of the today screen stay below 200 KB compressed", async ({ page, api }) => {
-  void api;
-  const urls = new Set<string>();
-  page.on("request", (request) => {
-    if (request.resourceType() === "script") {
-      urls.add(request.url());
+for (const [name, open] of [
+  ["today screen", openToday],
+  ["targets page", openTargets],
+] as const) {
+  test(`scripts of the ${name} stay below 200 KB compressed`, async ({ page, api }) => {
+    void api;
+    const urls = new Set<string>();
+    page.on("request", (request) => {
+      if (request.resourceType() === "script") {
+        urls.add(request.url());
+      }
+    });
+    await open(page);
+    expect(urls.size).toBeGreaterThan(0);
+    let total = 0;
+    for (const url of urls) {
+      const body = await download(url);
+      // Fails if the server did not compress it.
+      expect(gunzipSync(body).length).toBeGreaterThan(body.length);
+      total += body.length;
     }
+    test.info().annotations.push({ type: "scripts", description: `${urls.size} files, ${total} bytes` });
+    expect(total).toBeLessThan(200_000);
   });
-  await openToday(page);
-  expect(urls.size).toBeGreaterThan(0);
-  let total = 0;
-  for (const url of urls) {
-    const body = await download(url);
-    // Fails if the server did not compress it.
-    expect(gunzipSync(body).length).toBeGreaterThan(body.length);
-    total += body.length;
-  }
-  test.info().annotations.push({ type: "scripts", description: `${urls.size} files, ${total} bytes` });
-  expect(total).toBeLessThan(200_000);
-});
+}
 
 /** The bytes as they are sent. */
 function download(url: string): Promise<Buffer> {

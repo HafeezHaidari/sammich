@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type ApiError, loadToday, logIn, logOut } from "./api";
+import { type ApiError, deleteEntry, editEntry, loadToday, logIn, logOut, saveTargets } from "./api";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -36,6 +36,21 @@ describe("errors", () => {
     expect(await failure(logIn("example"))).toMatchObject({ kind: "rateLimited", retryAt: 1_090_000 });
   });
 
+  it("refused values name their fields", async () => {
+    const errors = [{ field: "amount", message: "must be at most 10000 g or ml" }];
+    fetchMock.mockResolvedValue(Response.json({ code: "VALIDATION_FAILED", errors }, { status: 400 }));
+    expect(await failure(editEntry("example", { amount: 20000 }))).toMatchObject({ kind: "invalid", status: 400, errors });
+  });
+
+  it("only Sammich itself can say that something does not exist", async () => {
+    fetchMock.mockResolvedValue(Response.json({ code: "NOT_FOUND" }, { status: 404 }));
+    expect(await failure(deleteEntry("example"))).toMatchObject({ kind: "notFound", status: 404 });
+    for (const body of ["", "null", "{}", "<p>Example</p>"]) {
+      fetchMock.mockResolvedValue(new Response(body, { status: 404 }));
+      expect(await failure(deleteEntry("example"))).toMatchObject({ kind: "server", status: 404 });
+    }
+  });
+
   it("no connection is unreachable", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     expect(await failure(logOut())).toMatchObject({ kind: "unreachable", status: null });
@@ -65,6 +80,16 @@ describe("requests", () => {
     expect(url).toBe("/api/v1/auth/login");
     expect(init).toMatchObject({ method: "POST", body: '{"password":"example password"}' });
     expect(init?.headers).toMatchObject({ "X-Requested-With": "sammich" });
+  });
+
+  it("change only what they contain", async () => {
+    fetchMock.mockImplementation(async () => new Response("{}"));
+    await editEntry("example", { amount: 200 });
+    await saveTargets({ kcal: null, protein: 150, carbs: null, fat: null });
+    expect(fetchMock.mock.calls.map(([url, init]) => [init?.method, url, init?.body])).toEqual([
+      ["PATCH", "/api/v1/entries/example", '{"amount":200}'],
+      ["PUT", "/api/v1/targets", '{"kcal":null,"protein":150,"carbs":null,"fat":null}'],
+    ]);
   });
 
   it("load the day the server calls today", async () => {

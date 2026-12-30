@@ -38,7 +38,59 @@ export interface Day extends DaySummary {
   entries: Entry[];
 }
 
-export type ErrorKind = "unauthorized" | "forbidden" | "rateLimited" | "server" | "unreachable";
+/** Only the fields to change. All values of an estimate are replaced together. */
+export interface EntryChanges {
+  amount?: number;
+  /** Without an offset, so the server reads it in its timezone. */
+  eatenAt?: string;
+  estimate?: { description: string; kcal: number; protein: number; carbs: number; fat: number };
+}
+
+/** An entry that was changed, and the day it belongs to now. */
+export interface EditResult {
+  entry: Entry;
+  day: DaySummary;
+}
+
+/** Null means no target. */
+export interface TargetValues {
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}
+
+export interface Targets extends TargetValues {
+  effectiveFrom: string;
+}
+
+export interface TargetHistory {
+  /** Null if there were never any. All values are null after they were removed. */
+  current: Targets | null;
+  /** The next start date first. */
+  upcoming: Targets[];
+}
+
+export interface SavedTargets {
+  targets: Targets;
+  warnings: { code: string; message: string }[];
+}
+
+export type ErrorKind =
+  | "unauthorized"
+  | "forbidden"
+  | "rateLimited"
+  | "server"
+  | "unreachable"
+  /** The server refused the values, see "errors". */
+  | "invalid"
+  | "notFound";
+
+export interface InvalidField {
+  /** Null for rules about several fields. */
+  field: string | null;
+  message: string;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -46,6 +98,8 @@ export class ApiError extends Error {
     readonly status: number | null = null,
     /** When a blocked address may try again, in milliseconds since 1970. */
     readonly retryAt: number | null = null,
+    /** What the server refused, for "invalid". */
+    readonly errors: InvalidField[] = [],
   ) {
     super(kind);
     this.name = "ApiError";
@@ -70,7 +124,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (!response.ok) {
-      throw errorOf(response);
+      throw await errorOf(response);
     }
     return (response.status === 204 ? undefined : await response.json()) as T;
   } catch (error) {
@@ -83,8 +137,17 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   }
 }
 
-function errorOf(response: Response): ApiError {
+async function errorOf(response: Response): Promise<ApiError> {
   switch (response.status) {
+    case 400:
+    case 404: {
+      // Only Sammich's own answers have a code. A proxy in front of it also answers with 404.
+      const { code, errors } = await problemOf(response);
+      if (code === "VALIDATION_FAILED") {
+        return new ApiError("invalid", response.status, null, errors);
+      }
+      return new ApiError(code === "NOT_FOUND" ? "notFound" : "server", response.status);
+    }
     case 401:
       return new ApiError("unauthorized", 401);
     case 403:
@@ -95,6 +158,17 @@ function errorOf(response: Response): ApiError {
     }
     default:
       return new ApiError("server", response.status);
+  }
+}
+
+async function problemOf(response: Response): Promise<{ code?: string; errors?: InvalidField[] }> {
+  try {
+    return ((await response.json()) as { code?: string; errors?: InvalidField[] } | null) ?? {};
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return {};
+    }
+    throw error;
   }
 }
 
@@ -113,4 +187,27 @@ export async function logOut(): Promise<void> {
 export async function loadToday(signal: AbortSignal): Promise<Day> {
   const { date } = await request<DaySummary>("GET", "/summary/today", undefined, signal);
   return request<Day>("GET", `/days/${date}`, undefined, signal);
+}
+
+export function editEntry(id: string, changes: EntryChanges): Promise<EditResult> {
+  return request("PATCH", `/entries/${id}`, changes);
+}
+
+export async function deleteEntry(id: string): Promise<void> {
+  await request("DELETE", `/entries/${id}`);
+}
+
+/** One request, so that current and upcoming targets always fit together. */
+export function loadTargets(signal: AbortSignal): Promise<TargetHistory> {
+  return request("GET", "/targets/history", undefined, signal);
+}
+
+/** Replaces all four. Without a start date, they apply from the day the server calls today. */
+export function saveTargets(targets: TargetValues & { effectiveFrom?: string }): Promise<SavedTargets> {
+  return request("PUT", "/targets", targets);
+}
+
+/** Only for targets that have not started yet. */
+export async function deleteTargets(effectiveFrom: string): Promise<void> {
+  await request("DELETE", `/targets/${effectiveFrom}`);
 }

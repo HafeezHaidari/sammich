@@ -2,9 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { Login } from "./Login";
+import { TargetsPage } from "./TargetsPage";
 import { Today } from "./Today";
 
-type Screen = { name: "today"; justLoggedIn: boolean } | { name: "login"; note: string | null };
+const PAGES = { today: Today, targets: TargetsPage };
+
+type Screen = { name: "page"; justLoggedIn: boolean } | { name: "login"; note: string | null };
 
 const SESSION_ENDED = "Your session has ended. Log in again to continue.";
 
@@ -12,24 +15,25 @@ const SESSION_ENDED = "Your session has ended. Log in again to continue.";
 const SESSION_NOT_KEPT = "Your password was right, but this browser did not keep the login. Open Sammich with https://.";
 
 /**
- * The browser cannot see whether there is a session, because its cookie is hidden from scripts. So the today screen
- * asks the server, and a 401 leads to the login. Both have the same address.
+ * The browser cannot see whether there is a session, because its cookie is hidden from scripts. So the page asks the
+ * server, and a 401 leads to the login. Both have the same address, so the owner is on the same page afterwards.
  */
-export function Dashboard() {
-  const [screen, setScreen] = useState<Screen>({ name: "today", justLoggedIn: false });
+export function Dashboard({ page = "today" }: { page?: keyof typeof PAGES }) {
+  const [screen, setScreen] = useState<Screen>({ name: "page", justLoggedIn: false });
 
-  const onUnauthorized = useCallback((dayWasShown: boolean) => {
+  const onUnauthorized = useCallback((dataWasShown: boolean) => {
     setScreen((previous) => {
-      const wasRefused = previous.name === "today" && previous.justLoggedIn;
-      return { name: "login", note: dayWasShown ? SESSION_ENDED : wasRefused ? SESSION_NOT_KEPT : null };
+      const wasRefused = previous.name === "page" && previous.justLoggedIn;
+      return { name: "login", note: dataWasShown ? SESSION_ENDED : wasRefused ? SESSION_NOT_KEPT : null };
     });
   }, []);
 
   if (screen.name === "login") {
-    return <Login note={screen.note} onLoggedIn={() => setScreen({ name: "today", justLoggedIn: true })} />;
+    return <Login note={screen.note} onLoggedIn={() => setScreen({ name: "page", justLoggedIn: true })} />;
   }
+  const Page = PAGES[page];
   return (
-    <Today
+    <Page
       focusHeading={screen.justLoggedIn}
       onUnauthorized={onUnauthorized}
       onLoggedOut={() => setScreen({ name: "login", note: "You are logged out." })}

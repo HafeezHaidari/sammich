@@ -9,6 +9,8 @@ const TEXTS: Record<ErrorKind, { what: string; help: string }> = {
   rateLimited: { what: "Too many failed attempts from your network.", help: "Try again later." },
   server: { what: "The server has a problem.", help: "Try again in a moment. If this stays, check the server's log." },
   unreachable: { what: "Sammich cannot be reached.", help: "Check your connection and that the server is running." },
+  invalid: { what: "The server did not accept this.", help: "Check what you entered." },
+  notFound: { what: "This no longer exists.", help: "Reload the page." },
 };
 
 /** Says what happened and what helps. Place it inside of an element with role="alert". */

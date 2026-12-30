@@ -15,7 +15,17 @@
 }
 
 .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   padding: 0.625rem 0;
+}
+
+/* In rem, so that the button moves below enlarged text. */
+.content {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .item + .item {

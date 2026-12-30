@@ -1,50 +1,94 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ApiError, logOut } from "@/lib/api";
+import { useRef, useState } from "react";
+import { ApiError, deleteEntry, editEntry, type Entry, type EntryChanges, logOut } from "@/lib/api";
 import { formatDate, formatTime, isOtherTimezone } from "@/lib/format";
 import { useToday } from "@/lib/useToday";
 import { Entries } from "./Entries";
+import { EntryDialog } from "./EntryDialog";
 import { ErrorMessage } from "./ErrorMessage";
 import { Energy, Macro } from "./Nutrients";
+import { Screen } from "./Screen";
 import styles from "./Today.module.css";
 
-interface Props {
+export interface PageProps {
   /** After logging in, the focused form is gone, so the focus needs a new place. */
   focusHeading: boolean;
-  onUnauthorized: (dayWasShown: boolean) => void;
+  onUnauthorized: (dataWasShown: boolean) => void;
   onLoggedOut: () => void;
 }
 
-export function Today({ focusHeading, onUnauthorized, onLoggedOut }: Props) {
-  const { day, error, loading, refresh, pause, resume } = useToday(onUnauthorized);
+export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) {
+  const { day, error, loading, refresh, change, pause, resume } = useToday(onUnauthorized);
   const [logoutError, setLogoutError] = useState<ApiError | null>(null);
+  const [notice, setNotice] = useState<{ text: string; isSaved: boolean } | null>(null);
+  // Next to the day and not inside of it, so that no refresh can close the dialog.
+  const [editing, setEditing] = useState<{ entry: Entry; timezone: string } | null>(null);
   const loggingOut = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const retried = useRef(false);
-
-  useEffect(() => {
-    if (focusHeading) {
-      heading.current?.focus();
-    }
-  }, [focusHeading]);
-
-  // The button to try again disappears when it worked.
-  useEffect(() => {
-    if (error === null && retried.current) {
-      retried.current = false;
-      heading.current?.focus();
-    }
-  }, [error]);
+  /** What to do when the dialog closes. */
+  const afterClose = useRef({ entryIsGone: false, resultIsUnknown: false });
 
   function refreshNow() {
     setLogoutError(null);
+    setNotice(null);
     refresh();
   }
 
-  function retry() {
-    retried.current = true;
-    refreshNow();
+  function edit(entry: Entry) {
+    if (day) {
+      setNotice(null);
+      afterClose.current = { entryIsGone: false, resultIsUnknown: false };
+      setEditing({ entry, timezone: day.timezone });
+    }
+  }
+
+  /** @param send returns what to say, and whether the entry is not on this day any more */
+  async function write(send: () => Promise<{ text: string; isGone: boolean }>) {
+    try {
+      const { text, isGone } = await change(send);
+      afterClose.current = { entryIsGone: isGone, resultIsUnknown: false };
+      setNotice({ text, isSaved: true });
+    } catch (failure) {
+      const kind = failure instanceof ApiError ? failure.kind : "server";
+      if (kind !== "notFound") {
+        afterClose.current.resultIsUnknown ||= kind === "server" || kind === "unreachable";
+        throw failure;
+      }
+      afterClose.current = { entryIsGone: true, resultIsUnknown: false };
+      setNotice({ text: "This entry no longer exists. It was already deleted.", isSaved: false });
+      refresh();
+    }
+  }
+
+  function save(id: string, changes: EntryChanges) {
+    return write(async () => {
+      const { day: itsDay } = await editEntry(id, changes);
+      const isGone = itsDay.date !== day?.date;
+      return {
+        text: isGone ? `The entry was changed. It is now on ${formatDate(itsDay.date)}.` : "The entry was changed.",
+        isGone,
+      };
+    });
+  }
+
+  function remove(id: string) {
+    return write(async () => {
+      await deleteEntry(id);
+      return { text: "The entry was deleted.", isGone: true };
+    });
+  }
+
+  function onDialogClosed() {
+    setEditing(null);
+    const { entryIsGone, resultIsUnknown } = afterClose.current;
+    // The button that opened the dialog has the focus, but disappears with the next answer.
+    if (entryIsGone) {
+      heading.current?.focus();
+    }
+    if (resultIsUnknown) {
+      refresh();
+    }
   }
 
   async function endSession() {
@@ -74,68 +118,81 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: Props) {
   const isOld = day !== null && error !== null;
 
   return (
-    <main className={styles.page} aria-busy={loading}>
-      <header className={styles.header}>
-        <div>
-          <h1 ref={heading} tabIndex={-1}>
-            Today
-          </h1>
-          {day && <time dateTime={day.date}>{formatDate(day.date)}</time>}
-        </div>
-        <button type="button" onClick={endSession}>
-          Log out
-        </button>
-      </header>
-
-      <div role="alert">
-        {logoutError && (
-          <p className={styles.message}>
-            <strong>You are still logged in.</strong> <ErrorMessage error={logoutError} />
-          </p>
-        )}
-        {error && (
-          <p className={styles.message}>
-            <ErrorMessage error={error} />
-            {isOld && ` You see old data from ${time}.`}
-          </p>
-        )}
-      </div>
-      {error && (
-        <button type="button" className={styles.retry} aria-disabled={loading} onClick={retry}>
-          {loading ? "Trying again …" : "Try again"}
-        </button>
-      )}
-
-      {!day && !error && <p role="status">Loading …</p>}
-
-      {day && (
-        <>
-          <div className={styles.columns}>
-            <div className={styles.values}>
-              {!day.targetsSet && (
-                <p className={styles.card}>No targets are set. Ask Claude to suggest or set some.</p>
-              )}
-              <Energy kcal={day.kcal} />
-              <section className={styles.card} aria-label="Macronutrients">
-                <Macro name="Protein" value={day.protein} />
-                <Macro name="Carbs" value={day.carbs} />
-                <Macro name="Fat" value={day.fat} />
-              </section>
-            </div>
-            <Entries day={day} />
-          </div>
-          <footer className={styles.footer}>
-            <p>
-              {isOld && <strong className={styles.old}>Old data</strong>} As of{" "}
-              <time dateTime={day.updatedAt}>{time}</time>
-              {isOtherTimezone(day.timezone, day.updatedAt) && ` (times in ${day.timezone})`}
-            </p>
-            <button type="button" aria-disabled={loading} onClick={refreshNow}>
-              {loading ? "Refreshing …" : "Refresh"}
+    <>
+      <Screen
+        title="Today"
+        heading={heading}
+        focusHeading={focusHeading}
+        subtitle={day && <time dateTime={day.date}>{formatDate(day.date)}</time>}
+        actions={
+          <>
+            {/* A normal link, because each page has its own Content Security Policy. */}
+            <a className="button" href="/targets">
+              Targets
+            </a>
+            <button type="button" onClick={endSession}>
+              Log out
             </button>
-          </footer>
-        </>
+          </>
+        }
+        loading={loading}
+        hasData={day !== null}
+        error={error}
+        oldDataText={`${notice?.isSaved ? "Your change was saved, but you" : "You"} see old data from ${time}.`}
+        notice={notice?.text}
+        alert={
+          logoutError && (
+            <>
+              <strong>You are still logged in.</strong> <ErrorMessage error={logoutError} />
+            </>
+          )
+        }
+        onRetry={refreshNow}
+      >
+        {day && (
+          <>
+            <div className={styles.columns}>
+              <div className={styles.values}>
+                {!day.targetsSet && (
+                  <div className={styles.card}>
+                    <p>No targets are set. Set them yourself, or ask Claude to suggest some.</p>
+                    <a className="button" href="/targets">
+                      Set targets
+                    </a>
+                  </div>
+                )}
+                <Energy kcal={day.kcal} />
+                <section className={styles.card} aria-label="Macronutrients">
+                  <Macro name="Protein" value={day.protein} />
+                  <Macro name="Carbs" value={day.carbs} />
+                  <Macro name="Fat" value={day.fat} />
+                </section>
+              </div>
+              <Entries day={day} onEdit={edit} />
+            </div>
+            <footer className={styles.footer}>
+              <p>
+                {isOld && <strong className={styles.old}>Old data</strong>} As of{" "}
+                <time dateTime={day.updatedAt}>{time}</time>
+                {isOtherTimezone(day.timezone, day.updatedAt) && ` (times in ${day.timezone})`}
+              </p>
+              <button type="button" aria-disabled={loading} onClick={refreshNow}>
+                {loading ? "Refreshing …" : "Refresh"}
+              </button>
+            </footer>
+          </>
+        )}
+      </Screen>
+      {editing && (
+        <EntryDialog
+          fallback={heading}
+          entry={editing.entry}
+          timezone={editing.timezone}
+          onSave={(changes) => save(editing.entry.id, changes)}
+          onDelete={() => remove(editing.entry.id)}
+          onClose={onDialogClosed}
+        />
       )}
-    </main>
+    </>
   );
 }

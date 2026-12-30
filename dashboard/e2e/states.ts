@@ -1,16 +1,28 @@
 import type { Page } from "@playwright/test";
 import {
+  addDays,
   type Api,
   blockAddress,
   endSessions,
   expect,
   FULL_DAY,
+  openEntry,
+  openTargets,
   openToday,
   submitPassword,
   TARGETS,
+  withoutRefresh,
   withServerError,
 } from "./fixtures";
 import { ownerPassword } from "./stack";
+
+async function changeAmount(page: Page, amount: string): Promise<void> {
+  const dialog = await openEntry(page, "Example Skyr");
+  await dialog.getByLabel("Amount").fill(amount);
+  await dialog.getByRole("button", { name: "Save" }).click();
+}
+
+const saveTargets = (page: Page) => page.getByRole("button", { name: "Save targets" }).click();
 
 /** Shows every state of every screen, for the checks that apply to all of them. */
 export const STATES: { name: string; show: (page: Page, api: Api) => Promise<void> }[] = [
@@ -135,6 +147,313 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await page.getByRole("button", { name: "Log out" }).click();
       await expect(page.getByText("You are still logged in.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+    },
+  },
+  {
+    name: "today-entry-changed",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await changeAmount(page, "300");
+      await expect(page.getByText("The entry was changed.")).toBeVisible();
+      await expect(page.getByText("300 g")).toBeVisible();
+    },
+  },
+  {
+    name: "today-entry-moved",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      const { date } = await api.today();
+      await openToday(page);
+      const dialog = await openEntry(page, "Banana");
+      await dialog.getByLabel("Date").fill(addDays(date, -1));
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("It is now on")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(4);
+    },
+  },
+  {
+    name: "today-entry-gone",
+    show: async (page, api) => {
+      await api.log(FULL_DAY[0]!);
+      await openToday(page);
+      await openEntry(page, "Example Skyr");
+      await api.deleteEntry((await api.today()).entries[0]!.id);
+      await page.getByRole("dialog").getByLabel("Amount").fill("300");
+      await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("This entry no longer exists.")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(0);
+    },
+  },
+  {
+    name: "today-changed-but-old",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await withoutRefresh(page, async () => {
+        await changeAmount(page, "300");
+        await expect(page.getByText("Your change was saved, but you see old data")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "entry-product",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await openEntry(page, "Example Skyr");
+    },
+  },
+  {
+    name: "entry-estimate",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await openEntry(page, "Slice of birthday cake at the office");
+    },
+  },
+  {
+    name: "entry-invalid",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Banana");
+      await dialog.getByLabel("Energy").fill("1.234");
+      await dialog.getByLabel("Fat").fill("");
+      await dialog.getByLabel("Date").fill("");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog.getByText("Enter only digits")).toBeVisible();
+      await expect(dialog.getByText("Enter a date and a time.")).toBeVisible();
+    },
+  },
+  {
+    name: "entry-rejected",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Example Skyr");
+      await dialog.getByLabel("Amount").fill("20000");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog.getByText("Amount must be at most")).toBeVisible();
+    },
+  },
+  {
+    name: "entry-unreachable",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Example Skyr");
+      await dialog.getByLabel("Amount").fill("300");
+      await page.context().setOffline(true);
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "entry-saving",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      // Only holds the request back. It never gets an invented answer.
+      await page.route("**/api/v1/entries/*", () => {});
+      const dialog = await openEntry(page, "Example Skyr");
+      await dialog.getByLabel("Amount").fill("300");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog.getByText("Saving …")).toBeVisible();
+    },
+  },
+  {
+    name: "entry-delete",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Slice of birthday cake at the office");
+      await dialog.getByRole("button", { name: "Delete entry" }).click();
+      await expect(dialog.getByText("This cannot be undone.")).toBeVisible();
+    },
+  },
+  {
+    name: "entry-delete-failed",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Banana");
+      await dialog.getByRole("button", { name: "Delete entry" }).click();
+      await page.context().setOffline(true);
+      await dialog.getByRole("button", { name: "Yes, delete" }).click();
+      await expect(dialog.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "today-entry-deleted",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      const dialog = await openEntry(page, "Banana");
+      await dialog.getByRole("button", { name: "Delete entry" }).click();
+      await dialog.getByRole("button", { name: "Yes, delete" }).click();
+      await expect(page.getByText("The entry was deleted.")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(4);
+    },
+  },
+  {
+    name: "targets-loading",
+    show: async (page) => {
+      await page.route("**/api/v1/targets/history", () => {});
+      await page.goto("/targets");
+      await expect(page.getByText("Loading …")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-none",
+    show: async (page) => {
+      await openTargets(page);
+      await expect(page.getByText("No targets are set for today.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-full",
+    show: async (page, api) => {
+      const { date } = await api.today();
+      await api.setTargets(TARGETS);
+      await api.setTargets({ kcal: 2000, protein: 140.5, effectiveFrom: addDays(date, 7) });
+      await api.setTargets({ effectiveFrom: addDays(date, 30) });
+      await openTargets(page);
+      await expect(page.getByRole("listitem")).toHaveCount(2);
+    },
+  },
+  {
+    name: "targets-saved",
+    show: async (page) => {
+      await openTargets(page);
+      await page.getByLabel("Protein").fill("150");
+      await saveTargets(page);
+      await expect(page.getByText("The targets were saved.")).toBeVisible();
+      await expect(page.getByText("Since")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-warnings",
+    show: async (page) => {
+      await openTargets(page);
+      for (const [label, value] of [["Energy", "1000"], ["Protein", "150"], ["Carbs", "240"], ["Fat", "70"]] as const) {
+        await page.getByLabel(label).fill(value);
+      }
+      await saveTargets(page);
+      await expect(page.getByText("The kcal target does not fit")).toBeVisible();
+      await expect(page.getByText("The kcal target is below")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-invalid",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await openTargets(page);
+      await page.getByLabel("Energy").fill("2,200");
+      await page.getByLabel("Start", { exact: true }).selectOption("later");
+      await saveTargets(page);
+      await expect(page.getByText("Enter only digits")).toBeVisible();
+      await expect(page.getByText("Enter a start date.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-rejected",
+    show: async (page, api) => {
+      await openTargets(page);
+      await page.getByLabel("Energy").fill("500");
+      await page.getByLabel("Start", { exact: true }).selectOption("later");
+      await page.getByLabel("Start date").fill(addDays((await api.today()).date, -1));
+      await saveTargets(page);
+      await expect(page.getByText("Energy must be at least 800")).toBeVisible();
+      await expect(page.getByText("The start date must be between")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-unreachable",
+    show: async (page) => {
+      await openTargets(page);
+      await page.getByLabel("Protein").fill("150");
+      await page.context().setOffline(true);
+      await saveTargets(page);
+      await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-saved-but-old",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await openTargets(page);
+      await withoutRefresh(page, async () => {
+        await page.getByLabel("Protein").fill("160");
+        await saveTargets(page);
+        await expect(page.getByText("Your change was saved, but you see old data.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "targets-server-error",
+    show: async (page) => {
+      await withServerError(async () => {
+        await page.goto("/targets");
+        await submitPassword(page, ownerPassword());
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      }, "targets");
+    },
+  },
+  {
+    name: "targets-remove",
+    show: async (page, api) => {
+      await api.setTargets({ protein: 150 });
+      await openTargets(page);
+      await page.getByLabel("Protein").fill("");
+      await saveTargets(page);
+      await expect(page.getByRole("dialog", { name: "Remove all targets?" })).toBeVisible();
+    },
+  },
+  {
+    name: "targets-removed",
+    show: async (page, api) => {
+      await api.setTargets({ protein: 150 });
+      await openTargets(page);
+      await page.getByLabel("Protein").fill("");
+      await saveTargets(page);
+      await page.getByRole("button", { name: "Yes, remove" }).click();
+      await expect(page.getByText("The targets were removed.")).toBeVisible();
+      await expect(page.getByText("No targets are set for today.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-delete",
+    show: async (page, api) => {
+      await api.setTargets({ ...TARGETS, effectiveFrom: addDays((await api.today()).date, 7) });
+      await openTargets(page);
+      await page.getByRole("button", { name: "Delete From" }).click();
+      await expect(page.getByText("This cannot be undone.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-delete-failed",
+    show: async (page, api) => {
+      await api.setTargets({ ...TARGETS, effectiveFrom: addDays((await api.today()).date, 7) });
+      await openTargets(page);
+      await page.getByRole("button", { name: "Delete From" }).click();
+      await page.context().setOffline(true);
+      await page.getByRole("button", { name: "Yes, delete" }).click();
+      await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-deleted",
+    show: async (page, api) => {
+      await api.setTargets({ ...TARGETS, effectiveFrom: addDays((await api.today()).date, 7) });
+      await openTargets(page);
+      await page.getByRole("button", { name: "Delete From" }).click();
+      await page.getByRole("button", { name: "Yes, delete" }).click();
+      await expect(page.getByText("were deleted.")).toBeVisible();
+      await expect(page.getByText("None are planned.")).toBeVisible();
     },
   },
   {
