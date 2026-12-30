@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class LabelRulesTests {
 
-	private static final String TOO_MANY_DIGITS = "must have at most 10 digits before and 10 after the decimal point";
+	private static final String TOO_MANY_DIGITS = "must have at most 10 digits before and 20 after the decimal point";
 
 	// Limits, on both sides of the boundary
 
@@ -95,7 +95,7 @@ class LabelRulesTests {
 	@ValueSource(strings = { "kcal", "protein", "carbs", "fat", "fibre", "polyols", "valuesPer", "servingSize" })
 	void limitsDigits(String field) {
 		for (String value : List.of("1e1000000000", "-1e1000000000", "1e-1000000000", "0e2147483647", "10000000000",
-				"0.00000000001")) {
+				"0.000000000000000000001")) {
 			assertThat(errors(input().set(field, value))).as(value)
 				.containsExactly(new InvalidField(field, TOO_MANY_DIGITS));
 		}

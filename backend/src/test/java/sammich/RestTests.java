@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.Ordered;
@@ -33,6 +34,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import sammich.auth.Credential;
+import sammich.auth.TestRateLimiter;
 import sammich.auth.TokenKind;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +67,9 @@ public abstract class RestTests {
 	@Autowired
 	private JsonMapper jsonMapper;
 
+	@Autowired
+	private ApplicationContext context;
+
 	@BeforeAll
 	static void openClient() {
 		client = HttpClient.newHttpClient();
@@ -73,6 +78,11 @@ public abstract class RestTests {
 	@AfterAll
 	static void closeClient() {
 		client.close();
+	}
+
+	@BeforeEach
+	void resetRateLimiter() {
+		TestRateLimiter.reset(this.context);
 	}
 
 	@BeforeEach
@@ -172,6 +182,13 @@ public abstract class RestTests {
 		assertThat(problem.path("status").intValue()).isEqualTo(status);
 		assertThat(response.body()).doesNotContain("Exception", "sammich.", "org.", "java.", "SQL", "insert into");
 		return problem;
+	}
+
+	/** Checks that a client address is blocked for this many more seconds. */
+	protected void assertRateLimited(HttpResponse<String> response, long seconds) {
+		assertProblem(response, 429, "RATE_LIMITED");
+		assertThat(response.headers().allValues("Retry-After")).containsExactly(String.valueOf(seconds));
+		assertThat(response.headers().firstValue("Set-Cookie")).isEmpty();
 	}
 
 	/** Handles all requests before the application's own filter chain. */
