@@ -32,6 +32,7 @@ Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the off
 | `dashboard/` | Next.js PWA: `src/` and end-to-end tests in `e2e/` |
 | `Dockerfile` | image with the backend and the dashboard |
 | `clients/ios-widget/` | widget for the iPhone: one script for Scriptable, and its tests. Run them there with `node --test`. |
+| `clients/ios-shortcuts/`, `clients/android-http-shortcuts/` | quick logging, see `docs/guides/quick-logging.md`, with tests that run the same way |
 | `deploy/` | installation for permanent use, complete without the rest of the repository |
 | `scripts/` | create a token, load test, send the image to a server |
 | `docs/` | architecture, decisions, status, `guides/`, `tasks/` (prompts), `reports/` (worker reports) |

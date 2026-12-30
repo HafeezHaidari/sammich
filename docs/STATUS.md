@@ -4,7 +4,7 @@ Last updated: 2026-12-30
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Task 024 is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. Task 025 is written and waits for a worker.
 
 | Task | State |
 |---|---|
@@ -20,13 +20,14 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 021 Connect any AI app, server part | merged together with 022 |
 | 022 Correct the limits for apps that register | merged |
 | 023 Page `/connect`, and the kind `CLAUDE` became `ASSISTANT` | merged |
-| 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | **open** |
+| 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | merged, not tested on a phone |
+| 025 History in the dashboard (milestone 6) | **open** |
 
 ## Next
 
-1. **[Task 024](tasks/024-quick-logging.md):** guides for Shortcuts on iOS and HTTP Shortcuts on Android. This completes the work on milestone 5, apart from tests on real phones.
+1. **[Task 025](tasks/025-history.md):** history in the dashboard.
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
-3. **Rest of milestone 6:** history, installation and offline use of the dashboard, tests on the four platforms.
+3. **Rest of milestone 6:** installation and offline use of the dashboard, tests on the four platforms.
 4. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
@@ -37,7 +38,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
 | 4 | Hosting decision, deployment, backups (task 015) | works on a real installation. Open there: restart, backup on a second device, check of a restore |
-| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget done, guides open |
+| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
 | 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing, targets, tokens and design done |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | open |
 | 8 | README with setup guides, release | open |
@@ -85,13 +86,15 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - **The page `/connect` in Safari:** going back with its real page cache, and an app on the phone that opens instead of a website. The tests can only imitate both.
 - **One end-to-end test failed once** in 023, "stopped server, on the login and on the today screen" in WebKit, while four stacks ran. It passed 16 times in a row afterwards. If it fails in CI, look at its limit of 5 seconds after the restart.
+- **Another one failed once in CI** for 024, although the dashboard had not changed: "never covers a control with the focus … today screen with 100% text" in WebKit on Linux. It passed when it was repeated, and 60 times on macOS. Task 025 looks for the cause.
 - **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after the test with a real app.
 - **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
 - **The new design on real devices:** the safe areas of an iPhone (tested only in Chromium), the navigation while the address bar shrinks, the button that shows the password together with password managers, and high contrast on Windows.
 - **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
 - **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.
 - With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
-- In milestone 5: tapping the widget probably opens Safari instead of the installed PWA, which would need a second login. The Shortcuts guide must say that amounts are sent as numbers, not as text.
+- Tapping the widget probably opens Safari instead of the installed PWA, which would need a second login.
+- **Quick logging on real phones,** with the checklists in [report 024](reports/024-quick-logging.md). The iPhone shortcuts ran only in Apple's simulator, the Android scripts only against an imitation of the app. Its source code was compared by the overseer.
 - On real devices: password managers and Face ID, the on-screen keyboard (also over a dialog), the pickers for date and time, the back button of Android with an open dialog, screen readers, Firefox, and a server with amd64.
 
 ## After v1

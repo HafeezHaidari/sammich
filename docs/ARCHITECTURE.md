@@ -545,12 +545,14 @@ The limits of 1200 and 1500 kcal apply to every goal.
 
 ### Errors
 
-REST returns `application/problem+json` with an extra `code`. MCP tools return a result with `isError` true and one text content with JSON: `code`, `message`, and `errors` for `VALIDATION_FAILED`. Neither exposes stack traces or SQL. Requests to `/mcp` that are rejected before a tool runs get the REST format.
+REST returns `application/problem+json` with an extra `code`. MCP tools return a result with `isError` true and one text content with JSON: `code`, `message`, and `errors` for `VALIDATION_FAILED`. REST has the text in `detail` instead of `message`, and also `status` and `title`. Neither exposes stack traces or SQL. Requests to `/mcp` that are rejected before a tool runs get the REST format. An example for REST:
 
 ```json
 {
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "The request is not valid.",
   "code": "VALIDATION_FAILED",
-  "message": "The request is not valid.",
   "errors": [{"field": "items[0].amount", "message": "is required"}]
 }
 ```
@@ -601,6 +603,16 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - Errors of the server with a `field` are shown next to that field, all others above the buttons. The input stays.
 - A refresh in the background never closes a dialog or changes what was typed.
 
+**History page** (`/history`, task 025)
+
+- **A week** (`/history`, or `/history?week=2026-12-21` with its Monday) lists its days, the newest first: date, kcal consumed with target, remaining value and a bar, protein, and a mark for estimates. A day without entries says so. Days after today are not listed. Links lead to the week before and, except in the current week, to the next one.
+- **A day** (`/history?date=2026-12-28`) shows the same as the today screen, with its date as heading and the same way to edit and delete entries. Links lead to its week and to the days before and after it, but not to days after today. The day of today in the list leads to the today screen.
+- The server says which day is today: `GET /summary/today` first, then `GET /days?from=&to=` or `GET /days/{date}`. Each day is compared with the targets that applied to it.
+- **The week starts on Monday,** in every language.
+- Exactly one parameter with a real date in the allowed range is accepted. A `week` that is not a Monday shows the week with this day. Everything else is never sent: the page says that the address is not valid and links to the current week.
+- The parameters are part of normal links, so going back, reloading and the login lead to the same place.
+- If an entry moves to another day, a message names that day, as on the today screen.
+
 **Targets page** (`/targets`)
 
 - It shows the targets that apply today, the upcoming ones with their start dates, and a form.
@@ -650,7 +662,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - **Both modes** use the values for `light` and `dark` in `DESIGN.md`. Exceptions for contrast: borders of inputs and secondary buttons use `outline`, and `aqua` and `aero-mint` only colour bars and icons, never text.
 - **States that the design does not have** (over a target, old data, errors, warnings, estimates, dialogs) use its colours and components. Over a target uses `error`, always with text and an icon.
 - **Fonts, icons and pictures come from Sammich itself.** Nothing is loaded from another server. Icons are inline SVG.
-- **Navigation:** Today, Targets, Tokens. From 40 rem on in the bar at the top, below that at the bottom of the screen. It never covers content or the control with the focus.
+- **Navigation:** Today, History, Targets, Tokens. From 40 rem on in the bar at the top, below that at the bottom of the screen. It never covers content or the control with the focus.
 
 **Rules for its code**
 
@@ -692,6 +704,16 @@ One script for the app [Scriptable](https://scriptable.app/docs/), `clients/ios-
 **Sizes:** `small`, `medium`, `accessoryCircular`, `accessoryRectangular` and `accessoryInline`. All others get the layout of `medium`. Without a target, the consumed value is shown. A negative `remaining` is shown as "over", never only by colour.
 
 **Tapping** opens the dashboard at the saved address.
+
+## Quick logging on the phone
+
+Repeated meals are logged without an AI app, with a token of the kind `SHORTCUT` and `docs/guides/quick-logging.md`.
+
+- **iPhone:** the user builds shortcuts by hand in Apple's app Shortcuts. The tests in `clients/ios-shortcuts/` read the texts and patterns of the guide, so a change of the guide can break them.
+- **Android:** scripts to paste into the app [HTTP Shortcuts](https://http-shortcuts.rmy.ch/scripting). All logic is in `clients/android-http-shortcuts/shared.js`, tested against an imitation of the app's functions.
+- **One tap sends at most one `POST`,** with a new key. Nothing is repeated, and after a 401 or 403 nothing more is sent in the same run. After a missing answer, the user is told to look at the dashboard first.
+- **Amounts** follow the rule for forms: a comma or a point, at most two decimals, no separator for thousands. The iPhone must ask for text and not for a number, because it can read `1,5` as 15.
+- The phone calculates nothing.
 
 ## Deployment
 

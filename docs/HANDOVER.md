@@ -1,32 +1,34 @@
 # Handover
 
-Snapshot of 2026-12-30, after the merge of 023. 024 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-30, after the merge of 024. 025 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget. **6** has the today screen, editing, targets, tokens and the new design.
-- **Last task:** [023](tasks/023-connect-page.md), the page `/connect` and the kind `ASSISTANT`. Reviewed and merged.
-- **Current task:** [024](tasks/024-quick-logging.md), quick logging on both phones, handed over on 2026-12-30. See "024 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens and the new design.
+- **Last task:** [024](tasks/024-quick-logging.md), quick logging on both phones. Reviewed and merged.
+- **Current task:** [025](tasks/025-history.md), history in the dashboard, handed over on 2026-12-30. See "025 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 024, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 025, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 024 creates `task/024-quick-logging` in `.claude/worktrees/024-quick-logging`.
+None, until the worker of 025 creates `task/025-history` in `.claude/worktrees/025-history`.
 
-## 024 in detail
+## 025 in detail
 
 **Look at this in the review:**
 
-- The scripts for Android are tested only against an imitation of the app. Compare the functions they use with its documentation.
-- An amount with a decimal comma must never become another amount.
-- One tap sends at most one `POST`, and nothing repeats a request after a 401.
-- The guide must not claim that something was tried on a phone.
+- Editing must exist only once, and the tests of the today screen must pass unchanged.
+- Dates: device and server in different timezones, New Year, clock changes, and midnight while the page is open.
+- A slow answer must not appear under another week or day.
+- No sum or average is calculated in the browser.
+- Part 1, the test that fails sometimes: the measurement on Linux has to justify what was changed. A longer wait alone is not a reason.
+- The duration of the end-to-end tests in CI. The slowest part took 17 minutes for 023, and the limit is 30.
 
-**After the merge**, ask the user to follow the checklist of the report on the iPhone. A test on Android needs a device that the user may not have.
+**After the merge**, the next task is installing the dashboard and using it offline.
 
-**Checked for 023 by the overseer:** the diff, 1373 backend tests, CI, the pictures of ten states, and a throwaway stack: a token created by the earlier `main` works after the update, both scripts refuse `CLAUDE`, and in Chromium an app connected up to `/mcp` after a login with ten more Enter and a double click on "Allow", with one decision. Also a request decided in another tab, a lost connection, a stranger's frame (blocked), and no names or IDs in the logs. **Not repeated:** the 20 runs in a row, and going back with the real cache of Chromium, because the browser did not keep the page in that check.
+**Checked for 024 by the overseer:** the guide, the scripts and tests, 383 tests of the clients, CI, and a throwaway stack. The unchanged scripts and the texts of the iPhone guide got the promised answers: 200, 201, the same key again, a duplicate, an amount as text, a wrong ID, 401, 403 and 429, and `1,5` was stored as 1.5. The functions of the app HTTP Shortcuts were compared with its source code: scope of "Global Scripting", key of `showSelection`, cancelled dialogs, `Content-Type`, and answers without a connection. **Not repeated:** the shortcuts in Apple's simulator.
 
 ## Pending user actions
 
@@ -38,7 +40,8 @@ None of them blocks the next task. The exact commands for the user's device are 
 4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
 5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
 6. **Connect Claude with OAuth** after the update, with [the guide](guides/connect-ai-apps.md#claude). It is the first test with a real app. The connector with the token can stay until it works.
-7. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
+7. **Try quick logging on the iPhone** with [the guide](guides/quick-logging.md) and the checklist in [report 024](reports/024-quick-logging.md). It works with every version that has tokens. Building the first shortcut takes about 30 minutes.
+8. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
 
 After 1 to 4: tag `milestone-4`.
 
@@ -90,7 +93,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | `backend/` | `./mvnw verify` | build and all tests, one to two minutes. Docker must run. |
 | `dashboard/` | `npm install --prefix "$TMPDIR/sammich-node" node@24`, then `export PATH="$TMPDIR/sammich-node/node_modules/node/bin:$PATH"` | Node 24 without changing the system. Check `node -v` first. |
 | `dashboard/` | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | all checks without a browser, Node 24 |
-| `clients/ios-widget/` | `node --test` | tests of the widget, Node 24, nothing to install |
+| `clients/ios-widget/`, `clients/ios-shortcuts/`, `clients/android-http-shortcuts/` | `node --test` | tests of the clients, Node 24, nothing to install |
 | `dashboard/` | `npx playwright install chromium webkit` | the browsers for the tests. macOS can delete them from its cache. |
 | `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 13 minutes each. Four parts at once take 7 to 9 minutes: `E2E_STACK=1` to `4`, each browser with `--fully-parallel --shard=1/2` and `2/2`. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
@@ -104,6 +107,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30:
 
+- **After 024:** 383 tests of the clients, and CI with all jobs. One end-to-end job needed a second run, see "To check later" in `STATUS.md`.
 - **After 023:** 1373 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
 - **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all nine tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.
 - **End-to-end tests** of the same dashboard: 1065 passed, 3 skipped as intended, because only Chromium can simulate the safe areas of an iPhone.

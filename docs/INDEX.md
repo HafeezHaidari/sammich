@@ -19,6 +19,7 @@
 | `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. On demand to record what an AI app sends. |
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
+| `docs/guides/quick-logging.md` | logging repeated meals with Shortcuts on the iPhone and HTTP Shortcuts on Android. Tests read its texts. | on demand: quick logging and support for the user |
 | `docs/HOSTING.md` | comparison of hosting options | history: superseded by "Hosting" in `DECISIONS.md` and the guide for self-hosting |
 | `docs/guides/connect-ai-apps.md` | connecting ChatGPT, Gemini, Mistral, Claude and others | on demand: AI apps and support for the user |
 
@@ -28,7 +29,7 @@
 
 | Name | Label |
 |---|---|
-| `024-quick-logging` | **required** until it is merged. Logging repeated meals with Shortcuts on the iPhone and HTTP Shortcuts on Android. No report yet. |
+| `025-history` | **required** until it is merged. Earlier days in the dashboard. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -56,5 +57,6 @@
 | `021-any-ai-app` | the server part of OAuth, neutral input schemas, `Accept` and `Origin` for every AI app. Its report describes the API for the page `/connect`, the threats, and what each provider needs. |
 | `022-oauth-app-limits` | 10 redirect addresses, and the oldest waiting app makes room. Its report explains the order of the locks. |
 | `023-connect-page` | the page on which the owner allows an AI app, and the kind `ASSISTANT` instead of `CLAUDE`. Its report has all texts of the page. |
+| `024-quick-logging` | guide and scripts for logging repeated meals on both phones. Its report has the checklists for real phones. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

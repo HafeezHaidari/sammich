@@ -67,8 +67,18 @@ Settled during task 015:
 - **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
 - **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
 
+## 2026-12-30: History
+
+- **Weeks and days, without averages or charts.** Trends come after v1 together with `log_weight`. An average would also have to come from the server, because the dashboard calculates nothing.
+- **Weeks start on Monday,** as in ISO 8601 and in the default timezone's region. A setting for it is not worth its cost.
+- **Dates are in the address,** so that going back and reloading work without code of our own.
+- **Installation and offline use are a task of their own** after the history, because a service worker affects every page.
+
 ## 2026-12-30: Quick logging on the phone
 
+- **The iPhone asks for text, not for a number.** The worker of 024 found that iOS reads `1,5` as 15 with the language English and the region Germany.
+- **The iPhone sends its JSON as text,** for the same reason, and because pasting is easier than building it from fields.
+- **CI also runs for changes of `quick-logging.md`,** because tests read it. Part of 025.
 - **Guides and scripts to paste instead of files to import.** A shortcut for the iPhone has to be signed with an Apple account, and a link to iCloud would depend on one. A file for Android could contain a token when a user passes it on.
 - **Before the history of the dashboard,** because logging matters more than looking back, and it completes milestone 5.
 - **Errors of `/oauth/authorize` stay JSON for now.** An app that works never shows them. Decide again after the test with a real app.
