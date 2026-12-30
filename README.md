@@ -3,9 +3,13 @@
 Sammich is an open-source, self-hosted nutrition tracker for one user.
 
 > **In development.** Sammich has authentication, but there is no release yet.
-> Do not expose it to the internet permanently before the first release.
+> The permanent installation works, but its public address has not been tested yet.
 
-## Start
+## Install
+
+For permanent use on your own machine, with a public address, nightly backups and updates, follow [Install Sammich on your own machine](docs/guides/self-hosting.md).
+
+## Start from the source
 
 You need Docker with Compose.
 

@@ -12,9 +12,9 @@ None at the moment.
 - **The user is involved only for** spending money (including hosting), creating accounts, entering credentials, making the app reachable from the internet, making the repository public, deleting real data, and tests on the physical iPhone or in the Claude app.
 - **Merges** need passing tests and every acceptance criterion met. They use `--no-ff`, so each task stays visible as one unit. `main` is never rewritten. Each completed milestone gets a tag `milestone-N`.
 - **After two failed fixes for the same problem** the approach changes.
-- **Through milestone 3, the worker uses a branch in the main checkout.** Only one worker runs at a time, so a worktree adds nothing. The overseer changes nothing while a task is running. Parallel workers later get their own worktrees.
+- **Through milestone 3, the worker uses a branch in the main checkout** (superseded: every worker now has its own worktree)**.** Only one worker runs at a time, so a worktree adds nothing. The overseer changes nothing while a task is running. Parallel workers later get their own worktrees.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
-- **The repository stays local until CI needs GitHub** (task 003). Creating the repository there is a request to the user, and it starts private.
+- **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
 ## 2026-12-30: GitHub
 
@@ -27,6 +27,7 @@ None at the moment.
 - **A device in the user's home, reachable through Tailscale Funnel.** Decided by the user. It costs nothing per month, needs no open port at the router, and the connection is decrypted only on the device itself.
 - **The user's own domain is not used.** Funnel supports only names below `ts.net`. The address is entered once per client, so its name matters little. If a nicer address is wanted later, only `SAMMICH_PUBLIC_URL`, the proxy settings and the addresses in the clients change.
 - **Funnel is officially a beta.** Clients depend only on an HTTPS address, so another tunnel or proxy can replace it.
+- **The device is called "Box 4" by the user.** Named only in the handover request of 2026-12-30. System, processor and memory are not known, and the setup does not need them. Nothing in the repository may depend on it.
 - **The test with Claude runs on the home device, not on the Mac.** On 2026-12-30, Cloudflare handed out temporary addresses without publishing them in DNS, not even for its own test page. On macOS, Funnel needs the command-line variant of Tailscale. The test on the device also covers a part of milestone 4.
 
 ## 2026-12-30: Deployment
@@ -38,12 +39,33 @@ None at the moment.
 - **While the repository is private, images are sent over SSH.** Nobody else can download them yet. Publishing them is the user's decision, together with making the repository public.
 - **Backups are plain dumps in a folder.** Every storage works with that, and another computer can fetch them. They are not encrypted, which the guide says.
 
+Settled during task 015:
+
+- **Tailscale 1.106.6**, because 1.106.7 has no container image and the tag `stable` still points to 1.104.7.
+- **`TS_BOOT_TIMEOUT` is set, although the documentation does not list it.** Without it, the container stops after 60 seconds without a login, and every restart shows a new link.
+- **Tailscale keeps the right `DAC_OVERRIDE`**, otherwise it could not read an auth key with mode 600.
+- **The backup folder has a mark.** Without it, a missing drive would lead to backups on the wrong disk.
+- **`deploy/create-token.sh` is a copy** of `scripts/create-token.sh`, because `deploy/` must work alone. A script compares both.
+
+## 2026-12-30: Handover
+
+- **`scripts/claude-test.sh` and `compose.claude-test.yaml` were removed.** They opened a Cloudflare Quick Tunnel, which never worked, and the test now runs on the real installation. The part that records what Claude sends is in `guides/test-with-claude.md`. The old files are in the tag `pre-cleanup`.
+- **The `Dockerfile` is in the root**, because the image contains the backend and the dashboard.
+
 ## 2026-12-30: Dashboard
 
 - **It starts before milestones 4 and 5**, because it depends on neither and the hosting decision takes the user's time. The worker uses its own worktree, since the user tests from the main checkout.
 - **Only Next.js and React at runtime**, with CSS Modules. Few screens do not justify a UI library, and every dependency has to be kept up to date.
 - **English texts, numbers in the browser's format.** Translations can follow after v1.
 - **End-to-end tests run against the real stack in Chromium and WebKit.** WebKit in Playwright is close to Safari on the iPhone, but not the same.
+
+Settled during task 014:
+
+- **Times use the server's timezone**, and the screen says so if the device has another one.
+- **After midnight, yesterday's data disappears at once**, also within the 30 seconds between two refreshes.
+- **A "Refresh" button exists**, because an open tab does not update by itself.
+- **Without HTTPS, Safari cannot log in.** It does not store the `Secure` cookie. The login says so, and the tests use a small HTTPS proxy.
+- **ESLint 9 and TypeScript 6**, because plugins of the Next.js configuration do not support ESLint 10 and TypeScript 7 yet.
 
 ## 2026-12-30: Memory
 
@@ -96,7 +118,7 @@ Requested by the user as an extension of v1. Milestone 2 was already merged, so 
 ## 2026-12-30: Editing entries
 
 - **`SERVING` is rejected if the product changed between g and ml since the entry was logged.** A serving in ml would otherwise be calculated with values per 100 g.
-- **Numbers will allow 20 decimals instead of 10** (task 009), because clients send a third as 0.3333333333333333.
+- **Numbers allow 20 decimals instead of 10**, because clients send a third as 0.3333333333333333.
 
 ## 2026-12-30: Logging meals
 
@@ -146,7 +168,7 @@ Requested by the user as an extension of v1. Milestone 2 was already merged, so 
 - **Claude authenticates with a static bearer token** in a request header, supported for custom connectors on all plans. An OAuth server for one user would be a lot of security-critical code for little gain. If the user's connector dialog does not offer it, fall back to OAuth.
 - **One opaque token mechanism for all clients.** Token kinds have fixed permissions. No configurable scopes. Only SHA-256 hashes are stored, which is sufficient for 256-bit random tokens.
 - **Rate limiting counts failures only and never blocks a valid token.** All Claude users share Anthropic's outbound addresses, so blocking an address would let a stranger lock the user out. Dashboard login is the exception: it uses a password, so all attempts from a blocked address are rejected.
-- **Localhost only until authentication exists.** Authentication is the first task of milestone 3.
+- **Localhost only until authentication exists** (done with tasks 008 and 009)**.** Authentication is the first task of milestone 3.
 
 ## 2026-12-29: Domain
 

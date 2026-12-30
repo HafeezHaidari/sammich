@@ -4,11 +4,14 @@ Open-source, self-hosted nutrition tracker for one user. Claude logs meals throu
 
 If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task, commit it on its branch and write the report it asks for.
 
+If you were asked to lead the project, you are the overseer. Read `docs/OVERSEER.md` and `docs/HANDOVER.md` instead of the rules for workers below.
+
 ## Read first
 
 - `docs/ARCHITECTURE.md`: components, data model, API and tool contracts. **The contracts are binding.**
 - `docs/DECISIONS.md`: what was decided and why
 - `docs/STATUS.md`: what is done and what is next
+- `docs/INDEX.md`: all other documents
 
 Never ask the user questions. The user only passes tasks on.
 
@@ -17,7 +20,7 @@ Never ask the user questions. The user only passes tasks on.
 
 ## Stack
 
-Java 25, Spring Boot 4.2, Spring AI 2.1, Maven (wrapper), PostgreSQL 18, Flyway, Testcontainers. Dashboard from milestone 6: Next.js 16 static export, TypeScript, Node 24.
+Java 25, Spring Boot 4.2, Spring AI 2.1, Maven (wrapper), PostgreSQL 18, Flyway, Testcontainers. Dashboard: Next.js 16 static export, TypeScript, Node 24.
 
 Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the official docs for the version in `pom.xml` instead of relying on memory.
 
@@ -28,9 +31,11 @@ Spring Boot 4 and Spring AI 2 renamed many artifacts and packages. Check the off
 | `backend/` | Spring Boot application, package `sammich` |
 | `dashboard/` | Next.js PWA: `src/` and end-to-end tests in `e2e/` |
 | `Dockerfile` | image with the backend and the dashboard |
-| `clients/ios-widget/` | Scriptable widget (milestone 5) |
-| `docs/` | architecture, decisions, status, `tasks/` (prompts), `reports/` (worker reports) |
-| `compose.yaml` | production-like stack |
+| `clients/ios-widget/` | Scriptable widget (milestone 5, does not exist yet) |
+| `deploy/` | installation for permanent use, complete without the rest of the repository |
+| `scripts/` | create a token, load test, send the image to a server |
+| `docs/` | architecture, decisions, status, `guides/`, `tasks/` (prompts), `reports/` (worker reports) |
+| `compose.yaml` | stack for development |
 
 ## Commands
 
@@ -51,7 +56,7 @@ Run from `dashboard/`, with Node 24:
 | `npm run build` | static export to `out/` |
 | `npm run e2e` | end-to-end tests with their own Compose stack. Needs `npx playwright install chromium webkit` once. |
 
-From the repository root: `docker compose up --build -d` starts the stack. It needs a `.env` file, see `.env.example`.
+From the repository root: `docker compose up --build -d` starts the stack. It needs a `.env` file, see `.env.example`. After a change to a Compose file or to `scripts/create-token.sh`, run `deploy/tests/compare-compose.sh`.
 
 ## Rules
 

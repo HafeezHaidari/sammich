@@ -4,66 +4,81 @@ Last updated: 2026-12-30
 
 ## Now
 
-Milestone 3: authentication, then the MCP server
+Milestones 3 and 4 wait for one thing: the installation on the user's home device. Everything that can be done without the user is merged.
 
 | Task | State |
 |---|---|
-| 008 Authentication | merged |
-| 009 Rate limiting, proxies and size limits | merged |
-| 010 MCP server | merged |
-| 011 Suggest and plan targets | merged |
-| 012 Memory limit and setup for the test with Claude | merged |
-| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | after task 015, on the home device |
-| 014 Dashboard with login and today screen (milestone 6, not blocked) | in progress in its own worktree |
-| 015 Universal deployment and backups | handed over |
+| 001 to 012 | merged |
+| 013 Test with Claude on the iPhone, see `guides/test-with-claude.md` | waits for the installation |
+| 014 Dashboard with login and today screen (milestone 6) | merged |
+| 015 Universal deployment and backups (milestone 4) | merged |
+
+No task is with a worker.
 
 ## Next
 
-Milestone 4: universal deployment and backups, then the installation on the user's home device
+- **Next task, not written yet:** 016, the dashboard's second part: edit and delete entries, and the form for targets (milestone 6). It should also fix the first problem below. It does not depend on the user.
+- **User:** installation with `guides/self-hosting.md`, then task 013.
 
 ## Milestones
 
 | # | Content | State |
 |---|---|---|
-| 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30 |
-| 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30 |
-| 3 | Authentication, then MCP server, tested from the Claude iPhone app through a temporary HTTPS tunnel. Memory measurement. | in progress |
-| 4 | Hosting decision, deployment, backups | open |
+| 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30, tag `milestone-1` |
+| 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
+| 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | only 013 is open |
+| 4 | Hosting decision, deployment, backups (task 015) | tools done, not installed yet |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | open |
-| 6 | PWA dashboard: today screen first, then history, and a simple form for targets (parallel with 5) | open |
+| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen done |
 | 7 | Barcode lookup, weight and trends. Compare the weight trend with the logged intake and suggest adjusted targets, never change them automatically. | open |
 | 8 | README with setup guides, release | open |
 
-**Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data.
+**Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on the real device.
 
 **Milestone 6 includes** testing installation, login and the today screen in iOS Safari, Android Chrome, macOS Safari and Linux Chromium. Emulators are fine where no device is available. The README states what was not tested on real hardware.
 
 ## Measurements
 
-Task 012, 2026-12-30, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start. Highest values under heavy load: 382 and 207 MiB. The review measured 288 and 127 MiB on 1 CPU. Before the fix, the app was killed at 768 MB.
+- **Memory**, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start, at most 382 and 207 MiB under heavy load (task 012). The dashboard changes little (task 014).
+- **Whole installation:** also the backup container with 2 to 20 MiB and Tailscale with 20 to 61 MiB, the latter only without a login (task 015).
+- **Smallest limit of the app that survives load:** 320 MB.
+- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of the today screen: 141 KB.
+- **A year of meals:** 756 KB per backup, 12 seconds for a restore.
 
 ## Needed from the user
 
-Nothing now. After task 015:
-
-- a Tailscale account, and the installation on the home device with the steps from its report
-- task 013, the test with Claude, about 15 minutes
-- later the decision to make the repository and the images public, so that others can install Sammich
+See "Pending user actions" in `HANDOVER.md`.
 
 ## Open problems
 
-- Assumed, not confirmed: the "Add custom connector" dialog in Claude offers "API key" or "Request headers". Checked with the iPhone test in milestone 3.
-- Tapping the widget probably opens Safari instead of the installed PWA, which would require a second login. No Apple documentation found; test in milestone 5.
-- Expired and revoked sessions are never removed from the table. Harmless for years; clean up in milestone 6 or later.
-- Milestone 4 must set `SAMMICH_TRUSTED_PROXIES` for the chosen proxy or tunnel, see `docs/reports/009-hardening.md`.
-- The dashboard must stop sending requests after the first 401. Repeated ones count as failed attempts and block the login.
-- `/mcp` accepts `Accept` only without q-values and not as `*/*`. Check in the test with Claude what it sends, and whether it sends `Origin`.
-- Publishing to GHCR has not run yet. Check image, labels and visibility with the first `v*` tag in milestone 4.
-- More than 400 slow connections still lock others out until they close. Only a proxy or tunnel with a limit per address can prevent this. Milestone 4.
-- Commits contain the user's real e-mail address. Settle this before the repository becomes public.
-- `cloudflared` or another tunnel client is not installed on the development Mac. Needed in milestone 3.
+**Bugs and weak points**
+
+- **An ended session costs one failed attempt every time the dashboard is opened**, because the browser keeps the cookie. Ten times within 15 minutes block the login. The server could remove an invalid cookie with its 401, which changes the contract.
+- **CI does not check `deploy/`.** Run `shellcheck` for `deploy/` and `scripts/`, and `deploy/tests/compare-compose.sh`.
+- **Logs of `app` and `db` have no size limit** in both Compose files.
+- Expired and revoked sessions are never removed from the table. Harmless for years.
+- Products cannot be deleted, neither through REST nor MCP.
+- Upcoming targets copy omitted values when they are saved, so a later change of today's targets does not reach them.
+- Requests that are not valid HTTP get Tomcat's own page, and `/error` answers with JSON when it is opened directly.
+
+**Limits that are accepted**
+
+- Whoever can reach the public address can try passwords, 10 per address in 15 minutes. Guessing from many addresses is limited only by the length of the password.
+- More than 400 slow connections lock others out until they close. Only a proxy with a limit per address prevents this.
+- Own clients can block the login at home, for example a widget with a revoked token. Every client must stop after the first 401.
+- A stolen token works until it is revoked, and nothing reports its use.
+- `docker inspect` shows the owner password to whoever can use Docker.
+- `suggest_targets` cannot know pregnancy, illness or eating disorders. It only says that the result does not apply then.
+
+**To check later**
+
+- With Claude (013): the dialog of the connector offers "API key" or "Request headers", what Claude sends as `Accept` and `Origin`, and whether it asks before `set_targets`.
+- With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
+- In milestone 5: tapping the widget probably opens Safari instead of the installed PWA, which would need a second login. The Shortcuts guide must say that amounts are sent as numbers, not as text.
+- On real devices: password managers and Face ID, the on-screen keyboard, screen readers, Firefox, and a server with amd64.
 
 ## Post-v1 candidates
 
 - Android widget: minimal Kotlin app in `clients/android-widget/`, reads `GET /api/v1/summary/today` with a read-only token and opens the PWA
 - Meal templates stored on the server
+- Translations

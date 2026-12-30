@@ -262,6 +262,14 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
   - Results contain the remaining values of the day and warnings that are meant for the user.
 - Product names and descriptions are data. They are never placed in tool descriptions or instructions.
 
+**Protocol**
+
+- `Accept` must name `application/json` and `text/event-stream`, without q-values. `*/*` is not enough. Otherwise the answer is `REQUEST_NOT_SUPPORTED` with 406.
+- Only `POST` is supported. Requests with protocol version 2026-07-28 get "method not found", so newer clients fall back to `initialize`. The header `MCP-Protocol-Version` is not checked.
+- An unknown tool or method is an error of the protocol with status 200. A message that cannot be read is `VALIDATION_FAILED` with 400.
+- The loggers of the MCP SDK are off, because they write messages. Unexpected errors are logged by our own code, without content.
+- `SafeTransport` and the router function in `sammich.mcp` work around behaviour of Spring AI 2.1.1. Check them with every update; the tests notice changes.
+
 ## REST API
 
 Base path `/api/v1`. JSON only.
@@ -319,10 +327,12 @@ An access token in responses, always without its value:
 - `UNAUTHORIZED` means that there is no valid credential, `FORBIDDEN` that its kind may not do this. The answer does not tell why a credential is invalid.
 - Below `/api/` and `/mcp`, both are decided before anything else, so an unknown path is also `UNAUTHORIZED` without a credential.
 - Outside of them, only `GET` and `HEAD` are allowed, for the static files of the dashboard.
+- With a valid credential, an unknown path or an unsupported method below `/api/` is `FORBIDDEN`, because only listed combinations are allowed.
+- The owner password is compared byte by byte, so an umlaut in another Unicode form does not match.
 
 ### Protection against abuse
 
-**Failed attempts** are counted per client address, for IPv6 per /64 network. A failure is a login with a wrong password, or a request with an invalid token or session. A request without any credential is not a failure.
+**Failed attempts** are counted per client address, for IPv6 per /64 network. A failure is a login with a wrong password, or a request with an invalid token or session. A request without any credential is not a failure, and neither is an `Authorization` header without a bearer token or an empty cookie.
 
 - After 10 failures within 15 minutes, the address is blocked until 15 minutes after its first counted failure.
 - While it is blocked, every login gets `RATE_LIMITED`, even with the right password. An invalid token or session also gets `RATE_LIMITED` instead of `UNAUTHORIZED`. Attempts during the block do not extend it.
@@ -388,7 +398,7 @@ Targets are written and read as:
 {"effectiveFrom": "2026-12-29", "kcal": 2200, "protein": 150, "carbs": null, "fat": 70}
 ```
 
-- `GET /targets` returns the targets that apply today. If there are none, all five fields are null.
+- `GET /targets` returns the targets that apply today. If there are none, all five fields are null. After all targets were removed, `effectiveFrom` is the day of the removal and the four values are null.
 - `PUT /targets` takes the four values and an optional `effectiveFrom`, default today. Omitted values become null. The response is `{"targets": …, "warnings": […]}`.
 - `effectiveFrom` lies between today and 365 days ahead, so past days are never evaluated differently. Setting targets again for the same start date replaces them. Targets with a later start date stay as they are.
 - Each target is greater than 0 and at most 100,000 after rounding to 1 decimal. For kcal, the minimum is 800.
@@ -481,6 +491,13 @@ The limits of 1200 and 1500 kcal apply to every goal.
 - EFSA 2010, [fat 20 to 35% of energy](https://www.efsa.europa.eu/en/press/news/nda100326)
 - WHO, [BMI below 18.5](https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index)
 
+### Input
+
+- JSON is read strictly: unknown and duplicate fields, and numbers sent as text, are rejected.
+- Numbers have at most 20 decimals.
+- Errors come in steps: first everything that can be checked without the database, together, then unknown products and missing serving sizes.
+- An empty `query` parameter is an error. Only a missing one lists recent products.
+
 ### Errors
 
 REST returns `application/problem+json` with an extra `code`. MCP tools return a result with `isError` true and one text content with JSON: `code`, `message`, and `errors` for `VALIDATION_FAILED`. Neither exposes stack traces or SQL. Requests to `/mcp` that are rejected before a tool runs get the REST format.
@@ -529,6 +546,18 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Headers** of all static files: `Content-Security-Policy` with only the own origin, no inline scripts except by hash, no framing and no plugins, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that turns off camera, microphone and location.
 
+**Serving:** `sammich.dashboard` lists the files of the export at startup, so no other file can be reached. Files with a hash in their name are cached for a year, all others are checked before every use. Unknown paths outside of `/api/` and `/mcp` show the 404 page of the dashboard. Only these files are compressed, because answers of the API can contain a token. A new page `src/app/example/page.tsx` is served at `/example` without changes in the backend. `sammich.dashboard.location` can point to a local build; without the files, the backend works without a dashboard.
+
+**Rules for its code**
+
+1. Only `src/lib/api.ts` sends requests. Every failure is an `ApiError` with a `kind`.
+2. Requests that depend on each other run one after the other, so that an ended session causes a single 401. The today screen sends two, because only the server knows which day it is.
+3. A 401 goes to `onUnauthorized` of `Dashboard`, which shows the login and removes the screen with its timers.
+4. `ErrorMessage` turns an `ApiError` into text, inside of `role="alert"` and next to a button to try again.
+5. Values are shown with `src/lib/format.ts`, times in the `timezone` of the day.
+6. CSS Modules, the colours of `globals.css`, and sizes in `rem`. Inline styles and scripts are blocked.
+7. Logic is tested with Vitest, screens in `e2e/`. Each new state goes into `e2e/states.ts`, which covers it with accessibility checks and screenshots.
+
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 
 ## Deployment
@@ -541,15 +570,20 @@ Internet ──► HTTPS: Tailscale Funnel (container) or any reverse proxy or t
                                └── backup ──► folder ──► second device
 ```
 
-- The folder `deploy/` is complete without the rest of the repository.
+- The folder `deploy/` is complete without the rest of the repository. `docs/guides/self-hosting.md` is its guide, and `./sammich.sh` its only command.
+- Its Compose project is `sammich-server`, so it never shares data with the development stack `sammich`. `deploy/tests/compare-compose.sh` checks that `app` and `db` have the same settings in both Compose files.
+- The network has a fixed subnet: `.1` is the host, `.2` is Tailscale, `.3` to `.127` are free for other proxies. `SAMMICH_TRUSTED_PROXIES` names exactly the proxy. Trusting `.1` is safe only because the app is published on `127.0.0.1`.
 - The app itself speaks only HTTP and is published only on `127.0.0.1`. Whatever is in front of it ends HTTPS and must append to or replace `X-Forwarded-For`.
 - Everything specific to an installation is in `.env`.
 - All containers start again by themselves after a reboot.
 - Backups are made every night and copied to a second device. A restore is part of the normal tools and is tested.
+- Each backup is a `.dump` from `pg_dump` and a `.rows` file with the number of rows per table at the same moment. The `.dump` gets its name last, so a file with that name is always complete. 14 daily, 8 weekly and 10 other backups are kept. They are not encrypted.
+- An update makes a backup first. If the new version does not become healthy, the script prints the command that restores the old version and its data.
+- The app image is built from the `Dockerfile` in the root, with the dashboard inside. While no image is published, `scripts/send-image.sh` builds it and loads it on the server over SSH.
 
 ## Security
 
-Implemented in milestone 3, before the app is reachable from the internet. Until then it listens on localhost only.
+The app is published only on `127.0.0.1`. A proxy or tunnel in front of it adds HTTPS.
 
 - **Credentials** are described under "Authentication". They are never accepted in URLs.
 - **Failed attempts, request size and `Origin`** are limited as described under "Protection against abuse". Forwarded headers are trusted only from configured proxies.
@@ -557,11 +591,12 @@ Implemented in milestone 3, before the app is reachable from the internet. Until
 - **Logs** contain no bodies, names, values, tokens or authorization headers. PostgreSQL adds row data to constraint errors, so:
   - input is validated before writing
   - the JDBC driver runs with `logServerErrorDetail=false`
-  - PostgreSQL runs with `log_error_verbosity=terse`
+  - PostgreSQL runs with `log_error_verbosity=terse` and `log_min_error_statement=panic`
+  - several loggers of Tomcat, Hibernate and the MCP SDK are limited, see `application.yaml`
 
 ## Configuration
 
-Environment variables only. `.env.example` lists all of them without working values.
+Environment variables only. `.env.example` lists all of them without working values. An empty value of `SAMMICH_TIMEZONE`, `SAMMICH_PUBLIC_URL` or `SAMMICH_TRUSTED_PROXIES` stops the application; to use the default, leave the variable out.
 
 | Variable | Required | Purpose | From |
 |---|---|---|---|
@@ -573,3 +608,5 @@ Environment variables only. `.env.example` lists all of them without working val
 | `SAMMICH_OWNER_PASSWORD` | yes | dashboard login, at least 12 characters | task 008 |
 | `SAMMICH_PUBLIC_URL` | for internet access | public address without a path, for example `https://sammich.example.com`. `http` only for localhost. | task 009 |
 | `SAMMICH_TRUSTED_PROXIES` | no | comma-separated IP addresses or CIDR ranges of proxies whose `X-Forwarded-For` is trusted | task 009 |
+
+Only in `deploy/`, see `deploy/.env.example`: `SAMMICH_VERSION` and `SAMMICH_BACKUP_USER` (both required), `SAMMICH_IMAGE`, `SAMMICH_BACKUP_DIR`, `SAMMICH_BACKUP_TIME`, `SAMMICH_NETWORK`, `SAMMICH_TAILSCALE_NAME`, `SAMMICH_TAILSCALE_KEY_FILE`, and `COMPOSE_FILE`, which turns Funnel on. `SAMMICH_HTTP_BIND` does not exist there.
