@@ -22,6 +22,16 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 - **The overseer pushes a task branch when CI has to check it before the merge.**
 - **Images are published only for `v*` tags**, not for every push to `main`. Nothing needs them before milestone 4, and it keeps storage and minutes low.
 
+## 2026-12-30: Logging meals
+
+- **Items of one call get `created_at` values one microsecond apart**, in the order of the request. This keeps their order without another column.
+- **`eatenAt` before 2000 is rejected**, because such a day could be stored but not read.
+- **Estimates are limited to 10,000 kcal and 1,000 g per macro.** Larger values are typing errors.
+- **An unknown product in a meal is a validation error with the item's path**, not `NOT_FOUND`, so the client knows which item is wrong.
+- **Deleted meals do not count as possible duplicates.** Deleting and logging again is a correction.
+- **Two simultaneous calls without a key are not flagged as duplicates.** The flag is a hint. Reliable protection needs the key.
+- **`.gitignore` excludes only `/backend/target/`**, so a source folder named `target` can no longer go missing.
+
 ## 2026-12-30: Database
 
 - **Product search combines "contains" with word similarity from 0.45.** Measured: with the defaults, "Skir Natur" does not find "Skyr Natur (Example Dairy)" (0.57), "Joghurt" scores exactly 0.50 for "Jogurt Natur", and "Ei" finds "Hühnerei" only through "contains" (0.33). A search shows candidates, so an extra result costs less than a missed one.

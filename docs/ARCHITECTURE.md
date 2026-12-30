@@ -94,14 +94,14 @@ Tokens are revoked, never deleted.
 ## Calculation rules
 
 - **Entry total** = per-100 value × amount ÷ 100, rounded `HALF_UP` to 2 decimals and stored.
-- **Serving** amount = number of servings × `serving_size`. A product without a serving size rejects `SERVING`.
+- **Serving** amount = number of servings × `serving_size`, rounded `HALF_UP` to 2 decimals. A product without a serving size rejects `SERVING`.
 - **Day total** = sum of stored entry totals.
 - **Output rounding** for entries and days: kcal to whole numbers, macros to 1 decimal, `HALF_UP`. Products are returned as stored, so replacing a product loses nothing.
 - **JSON numbers** have no trailing zeros: 63, not 63.00.
 - **Remaining** = target − rounded consumed value. It can be negative.
 - **Percent** = rounded consumed value ÷ target × 100, rounded `HALF_UP` to a whole number. It can exceed 100.
 - **Editing an amount** recalculates from the entry's snapshot, never from the current product.
-- **`eatenAt`** defaults to now. It accepts ISO 8601 with an offset, or without one, which is then read in the configured timezone. More than 24 hours in the future is rejected.
+- **`eatenAt`** defaults to now. It accepts an ISO 8601 date and time with an offset, or without one, which is then read in the configured timezone. In the hour skipped by a clock change, the time moves forward by one hour; in the repeated hour, the first one counts. More than 24 hours in the future and days before 2000-01-01 are rejected.
 
 ### Label input
 
@@ -149,7 +149,7 @@ A warning has a `code` and a `message`.
 
 ### Day
 
-The day summary plus `entries`, ordered by `eatenAt`, then by the time they were logged.
+The day summary plus `entries`, ordered by `eatenAt`, then by the time they were logged, then by their position in the log request.
 
 ### Entry
 
@@ -201,7 +201,11 @@ Search results also contain `lastLoggedAt` and `lastAmount`, both null if the pr
 
 - 1 to 30 items. Each has either `productId` with `amount`, or `estimate` with a description of 1 to 200 characters.
 - `unit` is `BASE` (g or ml, default) or `SERVING`.
-- `amount` is greater than 0. The resulting amount in g or ml is at most 10,000.
+- `amount` is rounded to 2 decimals. The resulting amount in g or ml is at least 0.01 and at most 10,000.
+- `unit` is not allowed for estimates.
+- The values of an estimate are all required and rounded to 2 decimals: kcal from 0 to 10,000, macros from 0 to 1,000 g.
+- `idempotencyKey` has 8 to 100 characters and is compared exactly.
+- Errors name the item, for example `items[0].amount`. An unknown product is a `VALIDATION_FAILED` for `items[0].productId`, and a missing serving size one for `items[0].unit`.
 - The whole call succeeds or nothing is stored.
 
 ### Log response
@@ -216,11 +220,12 @@ Search results also contain `lastLoggedAt` and `lastAmount`, both null if the pr
 }
 ```
 
+- **Same content** means the same items in the same order and the same `eatenAt`, or none in both. Numbers are compared by value, so 250 equals 250.0. `request_hash` is calculated from this content without the key.
 - **Same key, same content:** nothing new is stored. `replayed` is true and `entries` holds the original entries that still exist.
 - **Same key, different content:** `IDEMPOTENCY_CONFLICT`.
-- **Possible duplicate:** the meal is stored. `possibleDuplicateOf` holds the ID of a log call with the same `request_hash` from the last 10 minutes.
+- **Possible duplicate:** the meal is stored. `possibleDuplicateOf` holds the ID of the newest log call with the same content from the last 10 minutes that still has entries. It is null for a replay.
 - Two simultaneous calls with the same key must store one meal.
-- `day` is the summary of the day the meal was logged to.
+- `day` is the summary of the day the meal was logged to: the day of `eatenAt`, or of the first call if `eatenAt` was missing. This also holds for a replay whose entries were moved or deleted.
 
 ## MCP tools
 

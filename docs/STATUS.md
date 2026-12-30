@@ -9,8 +9,8 @@ Milestone 2: services and REST for products, meals and targets, with tests
 | Task | State |
 |---|---|
 | 004 Products, errors and log hygiene | merged |
-| 005 Timezone, targets and days | handed over |
-| 006 Logging meals with idempotency | not written |
+| 005 Timezone, targets and days | merged |
+| 006 Logging meals with idempotency | handed over |
 | 007 Editing and deleting entries | not written |
 
 ## Next
