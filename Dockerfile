@@ -1,14 +1,26 @@
-# The jar is platform-independent, so it is always built on the native platform.
+# The dashboard and the jar are platform-independent, so both are always built on the native platform.
+FROM --platform=$BUILDPLATFORM node:24-slim AS dashboard
+WORKDIR /build
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Dependencies change rarely. This layer stays cached until the lock file changes.
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY dashboard/ ./
+RUN npm run build
+
 FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS build
 WORKDIR /build
 
 # Dependencies change rarely. This layer stays cached until pom.xml changes.
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
+COPY backend/.mvn .mvn
+COPY backend/mvnw backend/pom.xml ./
 RUN ./mvnw -B -q dependency:go-offline
 
 # Tests need Docker and run in ./mvnw verify, not here.
-COPY src src
+COPY backend/src src
+COPY --from=dashboard /build/out src/main/resources/dashboard
 RUN ./mvnw -B -q package -Dmaven.test.skip=true \
 	&& cp target/sammich-*.jar sammich.jar \
 	&& java -Djarmode=tools -jar sammich.jar extract --layers --destination extracted

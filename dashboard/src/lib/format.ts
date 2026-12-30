@@ -1,0 +1,63 @@
+/** Formats values of the API for the browser's language. Nothing here changes a value. */
+
+function languages(): readonly string[] {
+  return navigator.languages;
+}
+
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat(languages()).format(value);
+}
+
+/** For "over by 180", which the API sends as a remaining value of -180. */
+export function formatWithoutSign(value: number): string {
+  return new Intl.NumberFormat(languages(), { signDisplay: "never" }).format(value);
+}
+
+/** For the API's whole percentages: 66 becomes "66%". */
+export function formatPercent(value: number): string {
+  return new Intl.NumberFormat(languages(), { style: "unit", unit: "percent" }).format(value);
+}
+
+/** Digits only, because the texts around it are English whatever the browser's language is. */
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat(languages(), {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatTime(instant: string, timezone: string): string {
+  return new Intl.DateTimeFormat(languages(), {
+    timeZone: intlTimezone(timezone),
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(instant));
+}
+
+/** The day of an instant in a timezone, as the API writes it: 2026-12-29. */
+export function dateIn(timezone: string, milliseconds: number): string {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: intlTimezone(timezone),
+    calendar: "gregory",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(milliseconds));
+  const part = (type: string) => parts.find((candidate) => candidate.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** Tells whether times on the screen differ from the clock of this device. */
+export function isOtherTimezone(timezone: string, instant: string): boolean {
+  const time = (timeZone?: string) =>
+    new Intl.DateTimeFormat("en", { timeZone, dateStyle: "short", timeStyle: "short" }).format(new Date(instant));
+  return time() !== time(intlTimezone(timezone));
+}
+
+/** Java also accepts offsets such as "UTC+02:00" and "Z", which browsers know only as "+02:00" and "UTC". */
+function intlTimezone(timezone: string): string {
+  return timezone === "Z" ? "UTC" : timezone.replace(/^(?:UTC|GMT|UT)(?=[+-])/, "");
+}

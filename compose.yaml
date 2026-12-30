@@ -2,9 +2,9 @@ name: sammich
 
 services:
   app:
-    build: ./backend
+    build: .
     restart: unless-stopped
-    # The same value twice means no swap. The options in backend/Dockerfile are made for 512 MB.
+    # The same value twice means no swap. The options in the Dockerfile are made for 512 MB.
     mem_limit: ${SAMMICH_APP_MEMORY:-512m}
     memswap_limit: ${SAMMICH_APP_MEMORY:-512m}
     depends_on:

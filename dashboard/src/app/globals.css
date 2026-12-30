@@ -1,0 +1,120 @@
+/* Colours by role. Components use only these. Sizes are in rem, so that they follow the browser's text size. */
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-muted: #5c5c5c;
+  --border: #d9d9d9;
+  --control-border: #767676;
+  --accent: #2370cd;
+  --accent-text: #ffffff;
+  --track: #cce3fd;
+  --over: #b42526;
+  --over-track: #f7d5d5;
+  --warning-surface: #fff3d6;
+  --warning-border: #a86f00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-muted: #a8a8a8;
+    --border: #383838;
+    --control-border: #8a8a8a;
+    --accent: #6aabf1;
+    --accent-text: #0b0b0b;
+    --track: #14345f;
+    --over: #ff8a8a;
+    --over-track: #552020;
+    --warning-surface: #33270a;
+    --warning-border: #d28e05;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Gets the focus after logging in, but is no control. */
+h1:focus {
+  outline: none;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.narrow {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.notice {
+  padding: 1rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}

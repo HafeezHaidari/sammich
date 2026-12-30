@@ -1,0 +1,89 @@
+.energy {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.headline {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.large {
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+.macro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.remaining,
+.over {
+  font-weight: 600;
+}
+
+.over {
+  color: var(--over);
+}
+
+.detail {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  vertical-align: -0.1em;
+}
+
+/* Safari shows its own bar unless "appearance" is off, and each engine names the filled part differently. */
+.bar {
+  appearance: none;
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+  height: 0.5rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: var(--track);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.barOver {
+  background: var(--over-track);
+  color: var(--over);
+}
+
+.bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+.bar::-webkit-progress-value {
+  border-radius: 0.25rem;
+  background: currentColor;
+}
+
+.bar::-moz-progress-bar {
+  border-radius: 0.25rem;
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: Highlight;
+  }
+}
