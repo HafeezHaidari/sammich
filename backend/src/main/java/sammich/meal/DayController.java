@@ -1,7 +1,6 @@
 package sammich.meal;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import sammich.common.Dates;
 import sammich.common.InvalidField;
 import sammich.common.ValidationException;
 
@@ -37,7 +37,7 @@ class DayController {
 	@GetMapping("/days/{date}")
 	Day day(@PathVariable String date) {
 		List<InvalidField> errors = new ArrayList<>();
-		LocalDate day = parse("date", date, errors);
+		LocalDate day = Dates.parse("date", date, errors);
 		throwIfInvalid(errors);
 		return this.days.day(day);
 	}
@@ -45,24 +45,10 @@ class DayController {
 	@GetMapping("/days")
 	RangeResponse range(@RequestParam(required = false) String from, @RequestParam(required = false) String to) {
 		List<InvalidField> errors = new ArrayList<>();
-		LocalDate first = parse("from", from, errors);
-		LocalDate last = parse("to", to, errors);
+		LocalDate first = Dates.parse("from", from, errors);
+		LocalDate last = Dates.parse("to", to, errors);
 		throwIfInvalid(errors);
 		return new RangeResponse(this.days.range(first, last));
-	}
-
-	/** Returns null if the text is missing or not a date. Only the second is an error here. */
-	static LocalDate parse(String field, String text, List<InvalidField> errors) {
-		if (text == null) {
-			return null;
-		}
-		try {
-			return LocalDate.parse(text);
-		}
-		catch (DateTimeParseException ex) {
-			errors.add(new InvalidField(field, "must be a valid date in the format 2026-12-29"));
-			return null;
-		}
 	}
 
 	private static void throwIfInvalid(List<InvalidField> errors) {

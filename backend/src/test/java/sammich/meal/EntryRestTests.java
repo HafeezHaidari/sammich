@@ -455,7 +455,7 @@ class EntryRestTests extends RestTests {
 		String progress = "{\"consumed\":%s,\"target\":null,\"remaining\":null,\"percent\":null}";
 		return """
 				{"date":"%s","timezone":"Europe/Berlin","updatedAt":"2026-12-29T08:15:00Z","kcal":%s,"protein":%s,\
-				"carbs":%s,"fat":%s,"entryCount":%d,"estimatedCount":%d}""".formatted(date, progress.formatted(kcal),
+				"carbs":%s,"fat":%s,"targetsSet":false,"entryCount":%d,"estimatedCount":%d}""".formatted(date, progress.formatted(kcal),
 				progress.formatted(protein), progress.formatted(carbs), progress.formatted(fat), entryCount,
 				estimatedCount);
 	}

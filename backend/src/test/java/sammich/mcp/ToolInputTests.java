@@ -47,8 +47,20 @@ class ToolInputTests extends McpTests {
 			delete_entry    | {"entryId": 5, "id": 5} | entryId: must be a UUID / id: is not a known field
 			set_targets     | {"kcal": 2200, "fibre": 30} | fibre: is not a known field
 			set_targets     | {"kcal": "2200"} | kcal: must be a number
-			set_targets     | {"kcal": 0, "fat": 100001} | kcal: must be at least 0.1 and at most 100000 / fat: must be at least 0.1 and at most 100000
+			set_targets     | {"kcal": 0, "fat": 100001} | kcal: must be at least 800 and at most 100000 / fat: must be at least 0.1 and at most 100000
 			set_targets     | {"energy": 2200} | null: At least one of kcal, protein, carbs and fat must be set / energy: is not a known field
+			set_targets     | {"kcal": 799} | kcal: must be at least 800, because eating less is safe only under medical supervision
+			set_targets     | {"effectiveFrom": "2027-01-01"} | null: At least one of kcal, protein, carbs and fat must be set
+			set_targets     | {"kcal": 2200, "effectiveFrom": 5} | effectiveFrom: must be a text
+			set_targets     | {"kcal": 2200, "effectiveFrom": "tomorrow"} | effectiveFrom: must be a valid date in the format 2026-12-29
+			set_targets     | {"kcal": 2200, "effectiveFrom": "2026-12-28", "x": 1} | effectiveFrom: must be between today, 2026-12-29, and 365 days ahead, 2027-12-29. Past days keep their targets / x: is not a known field
+			get_targets     | {"date": "2026-12-29"} | date: is not a known field
+			suggest_targets | {} | heightCm: is required / weightKg: is required / birthYear: is required / sexForFormula: is required / activityLevel: is required / goal: is required
+			suggest_targets | {"heightCm": 180, "weightKg": 85, "birthYear": 1990, "sexForFormula": "MALE", "activityLevel": "LIGHT", "goal": "LOSE"} | weeklyRateKg: is required for LOSE
+			suggest_targets | {"heightCm": 180, "weightKg": 85, "birthYear": 1990, "sexForFormula": "MALE", "activityLevel": "LIGHT", "goal": "MAINTAIN", "bodyFat": 20} | bodyFat: is not a known field
+			suggest_targets | {"heightCm": "180", "weightKg": true, "birthYear": "1990", "sexForFormula": "male", "activityLevel": 1.6, "goal": "lose", "weeklyRateKg": "0.5"} | heightCm: must be a number / weightKg: must be a number / birthYear: must be a whole number / sexForFormula: must be FEMALE or MALE / activityLevel: must be SEDENTARY or LIGHT or MODERATE or HIGH / goal: must be LOSE or MAINTAIN or GAIN / weeklyRateKg: must be a number
+			suggest_targets | {"heightCm": 180, "weightKg": 85, "birthYear": 1990, "sexForFormula": "MALE", "activityLevel": "LIGHT", "goal": "LOSE", "weeklyRateKg": "0.5"} | weeklyRateKg: must be a number
+			suggest_targets | {"heightCm": 1e1000000000, "weightKg": 1e-1000000000, "birthYear": 1990.5, "sexForFormula": "MALE", "activityLevel": "LIGHT", "goal": "MAINTAIN"} | heightCm: must have at most 10 digits before and 20 after the decimal point / weightKg: must have at most 10 digits before and 20 after the decimal point / birthYear: must be a whole number
 			""")
 	void invalidInputIsRejectedWithPath(String tool, String arguments, String expected) {
 		assertThat(errorsOf(tool, arguments)).containsExactlyInAnyOrder(expected.split(" / "));

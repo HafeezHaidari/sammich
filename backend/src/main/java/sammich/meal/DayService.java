@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+import sammich.common.Dates;
 import sammich.common.DayCalendar;
 import sammich.common.InvalidField;
 import sammich.common.ValidationException;
@@ -19,11 +20,6 @@ import sammich.meal.DayQueries.DayTotals;
 /** What was eaten on a day and what is left. Used by REST and the MCP tools. */
 @Service
 public class DayService {
-
-	/** The first day that can be read, so nothing may be logged before it. */
-	static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
-
-	private static final LocalDate MAX_DATE = LocalDate.of(2099, 12, 31);
 
 	private static final int MAX_DAYS = 92;
 
@@ -54,7 +50,7 @@ public class DayService {
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Day day(LocalDate date) {
 		List<InvalidField> errors = new ArrayList<>();
-		checkDate("date", date, errors);
+		Dates.check("date", date, errors);
 		throwIfInvalid(errors);
 		return new Day(summary(date), this.queries.findEntries(date));
 	}
@@ -62,8 +58,8 @@ public class DayService {
 	/** Returns one summary per day, oldest first. Both dates are included. */
 	public List<DaySummary> range(LocalDate from, LocalDate to) {
 		List<InvalidField> errors = new ArrayList<>();
-		checkDate("from", from, errors);
-		checkDate("to", to, errors);
+		Dates.check("from", from, errors);
+		Dates.check("to", to, errors);
 		if (from != null && to != null) {
 			if (from.isAfter(to)) {
 				errors.add(new InvalidField(null, "from must not be after to"));
@@ -88,17 +84,13 @@ public class DayService {
 				DayRules.progress(DayRules.kcal(consumed.kcal()), targets.kcal()),
 				DayRules.progress(DayRules.macro(consumed.protein()), targets.protein()),
 				DayRules.progress(DayRules.macro(consumed.carbs()), targets.carbs()),
-				DayRules.progress(DayRules.macro(consumed.fat()), targets.fat()), day.entryCount(),
-				day.estimatedCount());
+				DayRules.progress(DayRules.macro(consumed.fat()), targets.fat()), isAnySet(targets),
+				day.entryCount(), day.estimatedCount());
 	}
 
-	private static void checkDate(String field, LocalDate date, List<InvalidField> errors) {
-		if (date == null) {
-			errors.add(new InvalidField(field, "is required"));
-		}
-		else if (date.isBefore(MIN_DATE) || date.isAfter(MAX_DATE)) {
-			errors.add(new InvalidField(field, "must be between " + MIN_DATE + " and " + MAX_DATE));
-		}
+	/** A day can also have a row without any value, which removes earlier targets. */
+	private static boolean isAnySet(Totals targets) {
+		return targets.kcal() != null || targets.protein() != null || targets.carbs() != null || targets.fat() != null;
 	}
 
 	private static void throwIfInvalid(List<InvalidField> errors) {

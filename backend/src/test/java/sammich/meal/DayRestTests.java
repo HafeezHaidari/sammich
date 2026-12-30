@@ -32,7 +32,7 @@ class DayRestTests extends RestTests {
 			"protein":{"consumed":0,"target":null,"remaining":null,"percent":null},\
 			"carbs":{"consumed":0,"target":null,"remaining":null,"percent":null},\
 			"fat":{"consumed":0,"target":null,"remaining":null,"percent":null},\
-			"entryCount":0,"estimatedCount":0""";
+			"targetsSet":false,"entryCount":0,"estimatedCount":0""";
 
 	@Autowired
 	private TestClock clock;
@@ -65,7 +65,7 @@ class DayRestTests extends RestTests {
 				"protein":{"consumed":98.5,"target":150,"remaining":51.5,"percent":66},\
 				"carbs":{"consumed":160,"target":null,"remaining":null,"percent":null},\
 				"fat":{"consumed":48.2,"target":70,"remaining":21.8,"percent":69},\
-				"entryCount":5,"estimatedCount":1}""");
+				"targetsSet":true,"entryCount":5,"estimatedCount":1}""");
 	}
 
 	@Test
@@ -85,7 +85,7 @@ class DayRestTests extends RestTests {
 				"protein":{"consumed":28.8,"target":null,"remaining":null,"percent":null},\
 				"carbs":{"consumed":37,"target":null,"remaining":null,"percent":null},\
 				"fat":{"consumed":1,"target":null,"remaining":null,"percent":null},\
-				"entryCount":2,"estimatedCount":1,"entries":[\
+				"targetsSet":true,"entryCount":2,"estimatedCount":1,"entries":[\
 				{"id":"%s","productId":"%s","name":"Skyr Natur (Example Dairy)","estimated":false,"amount":250,\
 				"basis":"G","kcal":158,"protein":27.5,"carbs":10,"fat":0.5,"eatenAt":"2026-12-29T07:15:00Z"},\
 				{"id":"%s","productId":null,"name":"Example Estimate","estimated":true,"amount":null,\
@@ -98,11 +98,12 @@ class DayRestTests extends RestTests {
 		insertTargets("2026-12-28", "2000", null, null, null);
 		insertEstimate("2026-12-29", "2026-12-29T08:00:00Z", "500", "0", "0", "0");
 		String empty = "\"timezone\":\"Europe/Berlin\",\"updatedAt\":\"2026-12-29T18:42:00Z\"," + EMPTY + "}";
-		String withTarget = empty.replaceFirst("\"target\":null,\"remaining\":null,\"percent\":null",
+		String withTarget = empty.replace("\"targetsSet\":false", "\"targetsSet\":true").replaceFirst("\"target\":null,\"remaining\":null,\"percent\":null",
 				"\"target\":2000,\"remaining\":2000,\"percent\":0");
 		String withEntry = empty
 			.replaceFirst("\"consumed\":0,\"target\":null,\"remaining\":null,\"percent\":null",
 					"\"consumed\":500,\"target\":2000,\"remaining\":1500,\"percent\":25")
+			.replace("\"targetsSet\":false", "\"targetsSet\":true")
 			.replace("\"entryCount\":0,\"estimatedCount\":0", "\"entryCount\":1,\"estimatedCount\":1");
 
 		HttpResponse<String> response = get(DAYS + "?from=2026-12-27&to=2026-12-30");

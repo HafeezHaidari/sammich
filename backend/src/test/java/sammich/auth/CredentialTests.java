@@ -124,7 +124,7 @@ class CredentialTests extends AuthTests {
 			assertProblem(send(withCookie(parts[1], session).method(parts[0], BodyPublishers.noBody())), 403, "FORBIDDEN");
 		}
 		assertThat(count("targets")).isZero();
-		assertThat(send(withJson(session(path, session), "PUT", "{\"kcal\": 1}")).statusCode()).isEqualTo(200);
+		assertThat(send(withJson(session(path, session), "PUT", "{\"kcal\": 2200}")).statusCode()).isEqualTo(200);
 	}
 
 	/** An invalid cookie is answered like none, with and without the header. */

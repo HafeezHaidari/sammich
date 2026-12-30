@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -95,6 +96,32 @@ class McpLogHygieneTests extends McpTests {
 
 		assertThat(count("meal_log")).isZero();
 		assertNoData(output);
+	}
+
+	/** Body data and results are as sensitive as meals. The values are long, so that they cannot appear by chance. */
+	@Test
+	void suggestionsLeaveNoDataInLog(CapturedOutput output) {
+		this.clock.set("8137-06-01T12:00:00Z");
+		String input = """
+				{"heightCm": 187.3519, "weightKg": 93.7153, "birthYear": 8101, "sexForFormula": "MALE", \
+				"activityLevel": "LIGHT", "goal": "LOSE", "weeklyRateKg": 0.4729}""";
+		JsonNode suggestion = callJson("suggest_targets", input);
+		assertThat(suggestion.path("targets").path("kcal").intValue()).isEqualTo(2570);
+		assertThat(suggestion.path("calculation").path("maintenanceKcal").intValue()).isEqualTo(3093);
+
+		// Rejected by the input, and by the result.
+		assertError("suggest_targets", input.replace("0.4729", "1.4729"), "VALIDATION_FAILED");
+		assertError("suggest_targets", input.replace("93.7153", "\"93.7153\""), "VALIDATION_FAILED");
+		assertError("suggest_targets", input.replace("187.3519", "1187.3519"), "VALIDATION_FAILED");
+		assertError("suggest_targets", input.replace("8101", "8136"), "VALIDATION_FAILED");
+		assertError("suggest_targets", input.replace("heightCm", NAME), "VALIDATION_FAILED");
+		assertThat(assertError("suggest_targets", input.replace("93.7153", "65.7153").replace("8101", "8041").replace("LIGHT", "SEDENTARY"),
+				"VALIDATION_FAILED").toString()).contains("The result of 1370 kcal");
+
+		callText("get_targets", "{}");
+		assertNoData(output);
+		assertThat(output.getAll()).doesNotContain("187.35", "93.71", "65.71", "0.4729", "1.4729")
+			.doesNotContainPattern("\\b(8101|8136|8041|2570|3093|1370)\\b");
 	}
 
 	private void assertNoData(CapturedOutput output) {

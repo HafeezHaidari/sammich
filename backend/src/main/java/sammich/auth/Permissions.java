@@ -45,6 +45,8 @@ final class Permissions {
 			rule(PUT, "/api/v1/products/{id}", SESSION),
 			rule(GET, "/api/v1/targets", SESSION),
 			rule(PUT, "/api/v1/targets", SESSION),
+			rule(GET, "/api/v1/targets/history", SESSION),
+			rule(DELETE, "/api/v1/targets/{date}", SESSION),
 			rule(POST, "/api/v1/auth/logout", SESSION),
 			rule(GET, "/api/v1/tokens", SESSION),
 			rule(POST, "/api/v1/tokens", SESSION),

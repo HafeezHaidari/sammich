@@ -47,12 +47,16 @@ class TargetRestTests extends RestTests {
 	void writesAndReadsTargetsWithDocumentedJson() {
 		assertThat(get(TARGETS).body()).isEqualTo(NONE);
 
-		for (HttpResponse<String> response : List.of(
-				put(TARGETS, "{\"kcal\": 2200.00, \"protein\": 1.5e2, \"carbs\": null, \"fat\": 70}"), get(TARGETS))) {
+		HttpResponse<String> saved = put(TARGETS,
+				"{\"kcal\": 2200.00, \"protein\": 1.5e2, \"carbs\": null, \"fat\": 70}");
+		HttpResponse<String> read = get(TARGETS);
+
+		for (HttpResponse<String> response : List.of(saved, read)) {
 			assertThat(response.statusCode()).isEqualTo(200);
 			assertThat(response.headers().firstValue("Content-Type")).hasValue("application/json");
-			assertThat(response.body()).isEqualTo(EXAMPLE);
 		}
+		assertThat(saved.body()).isEqualTo(saved(EXAMPLE));
+		assertThat(read.body()).isEqualTo(EXAMPLE);
 	}
 
 	@Test
@@ -61,7 +65,7 @@ class TargetRestTests extends RestTests {
 
 		String replaced = """
 				{"effectiveFrom":"2026-12-29","kcal":2000,"protein":null,"carbs":180.5,"fat":null}""";
-		assertThat(put(TARGETS, "{\"kcal\": 2000, \"carbs\": 180.5}").body()).isEqualTo(replaced);
+		assertThat(put(TARGETS, "{\"kcal\": 2000, \"carbs\": 180.5}").body()).isEqualTo(saved(replaced));
 		assertThat(get(TARGETS).body()).isEqualTo(replaced);
 		assertThat(countTargets()).isEqualTo(1);
 	}
@@ -90,7 +94,7 @@ class TargetRestTests extends RestTests {
 		insertTargets("2026-12-01", "2200", "150", "200", "70");
 
 		String removed = NONE.replace("\"effectiveFrom\":null", "\"effectiveFrom\":\"2026-12-29\"");
-		assertThat(put(TARGETS, "{}").body()).isEqualTo(removed);
+		assertThat(put(TARGETS, "{}").body()).isEqualTo(saved(removed));
 		assertThat(get(TARGETS).body()).isEqualTo(removed);
 		assertThat(kcalTarget("2026-12-28").toString()).isEqualTo("2200");
 		assertThat(kcalTarget("2026-12-29").isNull()).isTrue();
@@ -118,11 +122,11 @@ class TargetRestTests extends RestTests {
 			}
 
 			assertThat(responses).extracting(HttpResponse::statusCode).containsExactly(200, 200);
-			assertThat(responses).extracting((response) -> json(response).path("kcal").intValue())
+			assertThat(responses).extracting((response) -> json(response).path("targets").path("kcal").intValue())
 				.containsExactly(2000, 1800);
 			assertThat(countTargets()).isEqualTo(1);
 			// One of the two requests won completely.
-			assertThat(responses).extracting(HttpResponse::body).contains(get(TARGETS).body());
+			assertThat(responses).extracting(HttpResponse::body).contains(saved(get(TARGETS).body()));
 		}
 	}
 
@@ -132,12 +136,33 @@ class TargetRestTests extends RestTests {
 	@CsvSource({ "0.05, 0.1", "0.1, 0.1", "2200.04, 2200", "2200.05, 2200.1", "100000, 100000",
 			"100000.04, 100000" })
 	void roundsAcceptedTargets(String value, String stored) {
-		for (String field : List.of("kcal", "protein", "carbs", "fat")) {
+		for (String field : List.of("protein", "carbs", "fat")) {
 			HttpResponse<String> response = put(TARGETS, "{\"" + field + "\": " + value + "}");
 
 			assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 			assertThat(response.body()).contains("\"" + field + "\":" + stored);
 		}
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "799.95, 800", "800, 800", "2200.04, 2200", "2200.05, 2200.1", "100000, 100000",
+			"100000.04, 100000" })
+	void roundsAcceptedEnergy(String value, String stored) {
+		HttpResponse<String> response = put(TARGETS, "{\"kcal\": " + value + "}");
+
+		assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+		assertThat(response.body()).contains("\"kcal\":" + stored + ",");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "799", "799.94", "0.1" })
+	void rejectsUnsafeEnergy(String value) {
+		JsonNode problem = assertProblem(put(TARGETS, "{\"kcal\": " + value + "}"), 400, "VALIDATION_FAILED");
+
+		assertThat(problem.path("errors")).hasSize(1);
+		assertThat(problem.path("errors").get(0).path("field").asString()).isEqualTo("kcal");
+		assertThat(problem.path("errors").get(0).path("message").asString()).startsWith("must be at least 800, because");
+		assertThat(countTargets()).isZero();
 	}
 
 	@ParameterizedTest
@@ -156,13 +181,14 @@ class TargetRestTests extends RestTests {
 	@Test
 	void reportsAllErrorsTogether() {
 		JsonNode problem = assertProblem(
-				put(TARGETS, "{\"effectiveFrom\": \"2026-12-29\", \"kcal\": 0, \"protein\": true, \"fibre\": 30}"), 400,
+				put(TARGETS, "{\"effectiveFrom\": \"2026-12-28\", \"kcal\": 0, \"protein\": true, \"fibre\": 30}"), 400,
 				"VALIDATION_FAILED");
 
 		assertThat(problem.path("errors").values())
 			.extracting((error) -> error.path("field").asString(), (error) -> error.path("message").asString())
-			.containsExactlyInAnyOrder(tuple("effectiveFrom", "is not a known field"),
-					tuple("kcal", "must be at least 0.1 and at most 100000"), tuple("protein", "must be a number"),
+			.containsExactlyInAnyOrder(tuple("effectiveFrom",
+					"must be between today, 2026-12-29, and 365 days ahead, 2027-12-29. Past days keep their targets"),
+					tuple("kcal", "must be at least 800 and at most 100000"), tuple("protein", "must be a number"),
 					tuple("fibre", "is not a known field"));
 		assertThat(countTargets()).isZero();
 	}
@@ -186,6 +212,11 @@ class TargetRestTests extends RestTests {
 			throw new IllegalStateException(ex);
 		}
 		return put(TARGETS, json);
+	}
+
+	/** The response of PUT without warnings. */
+	private static String saved(String targets) {
+		return "{\"targets\":" + targets + ",\"warnings\":[]}";
 	}
 
 	private JsonNode kcalTarget(String date) {

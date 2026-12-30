@@ -24,7 +24,8 @@ class ToolListTests extends McpTests {
 		assertThat(server.protocolVersion()).isEqualTo("2025-11-25");
 		assertThat(server.serverInfo().name()).isEqualTo("sammich");
 		assertThat(server.serverInfo().version()).matches("\\d+\\.\\d+\\.\\d+(-SNAPSHOT)?");
-		assertThat(server.instructions()).startsWith("Sammich is").contains("kcal, not kJ", "search_products", "estimate");
+		assertThat(server.instructions()).startsWith("Sammich is").contains("kcal, not kJ", "search_products", "estimate", "suggest_targets", "never guessed",
+				"explicitly agreed");
 		assertThat(server.capabilities().tools()).isNotNull();
 		assertThat(server.capabilities().tools().listChanged()).isFalse();
 		assertThat(server.capabilities().resources()).isNull();
@@ -36,8 +37,8 @@ class ToolListTests extends McpTests {
 	@Test
 	void clientListsAllTools() {
 		assertThat(this.client.listTools().tools()).extracting(Tool::name)
-			.containsExactly("delete_entry", "get_day", "log_meal", "save_product", "search_products", "set_targets",
-					"update_entry");
+			.containsExactly("delete_entry", "get_day", "get_targets", "log_meal", "save_product", "search_products",
+					"set_targets", "suggest_targets", "update_entry");
 	}
 
 	/**
@@ -60,7 +61,7 @@ class ToolListTests extends McpTests {
 		JsonNode tools = json(raw("{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}")).path("result")
 			.path("tools");
 
-		assertThat(tools).hasSize(7);
+		assertThat(tools).hasSize(9);
 		for (JsonNode tool : tools) {
 			assertThat(tool.path("title").asString()).isNotBlank();
 			assertThat(tool.path("annotations").path("openWorldHint").booleanValue()).isFalse();

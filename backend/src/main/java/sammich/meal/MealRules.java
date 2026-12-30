@@ -13,6 +13,7 @@ import java.time.format.ResolverStyle;
 import java.time.temporal.TemporalAccessor;
 import java.util.List;
 
+import sammich.common.Dates;
 import sammich.common.DayCalendar;
 import sammich.common.InvalidField;
 import sammich.common.Numbers;
@@ -129,8 +130,8 @@ final class MealRules {
 			errors.add(new InvalidField("eatenAt", "must not be more than 24 hours in the future"));
 			return null;
 		}
-		if (calendar.dayOf(instant).isBefore(DayService.MIN_DATE)) {
-			errors.add(new InvalidField("eatenAt", "must not be before " + DayService.MIN_DATE));
+		if (calendar.dayOf(instant).isBefore(Dates.MIN)) {
+			errors.add(new InvalidField("eatenAt", "must not be before " + Dates.MIN));
 			return null;
 		}
 		return instant;
