@@ -1,11 +1,11 @@
 ---
-name: "Lumis Aero"
-description: "A futuristic, neat, and subtly Frutiger Aero design system for Lumis, a daily calorie, hydration, and activity tracker."
+name: "Sammich Aero"
+description: "A futuristic, neat, and subtly Frutiger Aero design system for Sammich, a daily calorie, hydration, and activity tracker."
 ---
 
 ## Overview
 
-Lumis blends futuristic precision with a clean, optimistic Frutiger Aero sensibility: airy ice-white surfaces, luminous azure and aqua accents, subtle translucent glass panels, and crisp geometric typography. The interface feels weightless, hygienic, and motivating—never cluttered or heavy. Every metric (calories, water intake, and active movement) is presented with clear hierarchy, generous breathing room, and tactile, capsule-shaped controls.
+Sammich blends futuristic precision with a clean, optimistic Frutiger Aero sensibility: airy ice-white surfaces, luminous azure and aqua accents, subtle translucent glass panels, and crisp geometric typography. Inspired by neat, balanced layers, every metric (calories, water intake, and active movement) is presented with clear hierarchy, generous breathing room, and tactile, capsule-shaped controls.
 
 ## Colors
 

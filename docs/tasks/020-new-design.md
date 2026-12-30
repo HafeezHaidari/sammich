@@ -27,19 +27,21 @@ Build the following.
 | Part | Result |
 |---|---|
 | **Base** | colours of both modes, fonts, radii, spacing, shadows and motion as variables in `globals.css`. No other file contains a colour. |
-| **Frame** | bar at the top with the icon and the name Sammich, background with the gradient, navigation as described under "Design". "Log out" stays on the today screen, now in the bar. |
-| **Today** | date above the heading "Today". Card "Calorie budget" with ring, percentage, consumed value and target, and next to the ring the bars for protein, carbs and fat with consumed value, target and remaining value. Then "Today's meals" as cards, two columns on the desktop. The time of the data and "Refresh" stay. |
-| **Login** | as in the design, with one field "Owner password", a button to show the password, and the heading "Welcome back". From 64 rem on with the second card with `orb.jpg` and the text "Clarity for every calorie." |
+| **Frame** | bar at the top with the logo in a round badge and the name Sammich, background with the gradient, navigation as described under "Design". "Log out" stays on the today screen, now in the bar. |
+| **Today** | date above the heading "Today". Card "Daily stack" with ring, percentage, consumed value and target, and next to the ring the bars for protein, carbs and fat with consumed value, target and remaining value. Then "Today's meals" as cards, two columns on the desktop. The time of the data and "Refresh" stay. |
+| **Login** | as in the design, with one field "Owner password", a button to show the password, and the heading "Welcome back". On the phone with `layers.jpg` as the small tile above. From 64 rem on with the second card instead: logo, picture, "Stack your day in clean, balanced layers.", below it "Track your calories, protein, carbs and fat in one calm place.", and the chips Calories, Protein, Carbs and Fat. |
 | **Targets, Tokens, dialogs, 404 page** | the same cards, inputs, chips and buttons |
 | **All states** | see `states.ts`. Each has to look as if it had been part of the design. |
-| **Icon** | the sandwich of `icon.svg` stays, with the blue gradient of the design |
+| **Logo and icon** | `docs/design/aerocal/logo.svg` in the bar and on the login, `icon.svg` instead of the old `dashboard/src/app/icon.svg`. The shapes stay unchanged. Where the logo stands without its badge, it has one colour, as its comment says. The three bars in the pictures are not used. |
 
 **Hints**
 
+- A few places of the design still say "Lumis". That was the earlier name and always means Sammich.
+- The kcal of a meal stay on one line next to a long name. In the picture of the phone, they break.
 - The ring needs no calculation: `pathLength="100"` and the percentage of the API as `stroke-dasharray`, both as attributes of the SVG, because inline styles are blocked. Above 100 it is full.
 - An element with `backdrop-filter` becomes the frame of reference for `position: fixed` inside of it. A navigation at the bottom of the screen must not be inside of such a bar.
 - The fonts are on Google Fonts and in the packages of Fontsource. Download the WOFF2 files for Latin and Latin Extended once, add them with the text of their licence, and load Latin Extended only when it is needed. Do not add a package.
-- `docs/design/aerocal/orb.jpg` may be converted to a smaller format and copied into `dashboard/`.
+- `docs/design/aerocal/layers.jpg` may be converted to a smaller format and copied into `dashboard/`.
 
 ## 3. Contracts
 
@@ -67,7 +69,7 @@ Build the following.
 9. With "reduce motion", nothing moves. Without `backdrop-filter`, everything is readable.
 10. JavaScript of each page stays below 200 KB compressed. The fonts that a page in English loads are together below 130 KB, the picture is below 60 KB and is loaded only where it is shown. The text is visible before the fonts have arrived. The report names all sizes.
 11. The button for the password shows and hides it, has a name that says what it does, keeps the focus and the text, and the password is hidden again when the form is sent. Password managers still recognise the form: the names and `autocomplete` of the fields stay.
-12. No file outside of `globals.css` contains a colour, apart from `icon.svg` and the widget. The widget has the same values.
+12. No file outside of `globals.css` contains a colour, apart from the logo, `icon.svg` and the widget. The widget has the same values.
 13. All new tests, and the keyboard tests, pass 20 times in a row in both browsers at 375 × 667.
 
 ## 6. Branch and commands

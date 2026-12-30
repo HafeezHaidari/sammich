@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumis — Sign in</title>
+  <title>Sammich — Sign in</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -164,19 +164,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Left: Futuristic Frutiger Aero Brand Showcase -->
       <section class="lg:col-span-6 flex flex-col gap-gutter-lg p-gutter-xl rounded-xl bg-light-surface-container-lowest/75 backdrop-blur-md border border-light-outline-variant/50 shadow-sm">
         <div class="flex items-center gap-gutter-sm">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-b from-aqua to-light-primary flex items-center justify-center shadow-sm border border-light-surface-bright/50">
-            <span class="material-symbols-outlined text-title-lg text-light-on-primary" aria-hidden="true">water_drop</span>
+          <div class="w-10 h-10 rounded-full bg-gradient-to-b from-light-primary-container to-light-primary flex items-center justify-center shadow-sm border border-light-surface-bright/50">
+            <svg class="w-5 h-5 text-light-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+              <rect x="3" y="10.25" width="18" height="3.5" rx="1.75" fill="currentColor" opacity="0.7"></rect>
+              <rect x="4" y="15.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+            </svg>
           </div>
-          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">Lumis</span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">Sammich</span>
         </div>
 
         <div class="relative rounded-lg overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant/40">
-          <img src="../orb.jpg" alt="Luminous crystal water sphere representing daily energy balance" class="w-full h-64 object-cover">
+          <img src="../layers.jpg" alt="Three translucent Frutiger Aero glass layers stacked in balance" class="w-full h-64 object-cover">
         </div>
 
         <div class="flex flex-col gap-gutter-sm">
           <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
-            Clarity for every calorie, drop, and step.
+            Stack your day in clean, balanced layers.
           </h1>
           <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
             Track your daily nutrition budget, hydration rhythm, and active minutes in one calm, weightless space.
@@ -219,7 +223,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant pointer-events-none flex items-center">
                   <span class="material-symbols-outlined text-title-md">mail</span>
                 </span>
-                <input type="email" name="email" value="maya@lumis.app" placeholder="you@lumis.app" inputmode="email" autocomplete="email" required class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
+                <input type="email" name="email" value="maya@sammich.app" placeholder="you@sammich.app" inputmode="email" autocomplete="email" required class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
               </div>
             </label>
 
@@ -250,7 +254,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Primary CTA -->
             <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-gradient-to-b from-light-primary-container to-light-primary text-light-on-primary shadow-sm border-t border-light-surface-bright/40 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow focus-visible:ring-offset-2 active:scale-95 transition-transform duration-state-change ease-state-change mt-gutter-xs">
-              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to Lumis</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to Sammich</span>
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
             </button>
 
@@ -260,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </form>
 
           <footer class="pt-gutter-md border-t border-light-outline-variant/50 flex items-center justify-center gap-gutter-xs">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">New to Lumis?</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">New to Sammich?</span>
             <a href="#create-account" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">Create an account</a>
           </footer>
         </article>

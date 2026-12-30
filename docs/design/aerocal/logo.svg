@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Two slices of toast with a green filling. For the round badge: slices white, filling #9fe8dc. In one colour: all currentColor. -->
+  <path fill="#fff" d="M10.75 2.9a2.8 2.8 0 0 1 2.5 0l7 3.5a1.25 1.25 0 0 1 0 2.24l-7 3.5a2.8 2.8 0 0 1-2.5 0l-7-3.5a1.25 1.25 0 0 1 0-2.24z"/>
+  <path fill="none" stroke="#9fe8dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.7 12.2c1.5 0 1.7 1.5 3.2 1.7s1.7 1.6 3.2 1.8c1.3.2 2.5.2 3.8 0 1.5-.2 1.7-1.6 3.2-1.8s1.7-1.7 3.2-1.7"/>
+  <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3.9 16.7l6.85 3.42a2.8 2.8 0 0 0 2.5 0l6.85-3.42"/>
+</svg>

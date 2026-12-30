@@ -56,11 +56,13 @@ Settled during task 015:
 
 Requested by the user: the dashboard gets the design of the project "AeroCal Calorie Tracker" in Google Stitch.
 
-- **A copy is in `docs/design/aerocal/`**, because workers cannot reach the project in Stitch. The portrait of the invented user was removed. If the design changes in Stitch, the copy has to be renewed.
+- **A copy is in `docs/design/aerocal/`**, because workers cannot reach the project in Stitch. The portrait of the invented user was removed. If the design changes in Stitch, the copy has to be renewed. Last renewed on 2026-12-30, after the user had changed the name, the logo, the picture and some texts.
 - **Only the look is adopted, not the invented features.** The design shows water, activity, streaks, meal types, planned meals and accounts with e-mail. None of them exists in the data model, and accounts are out of scope for v1. Showing them without a function would be misleading. Water and meal types are candidates for after v1.
 - **No Tailwind and no icon font.** The HTML of Stitch is a reference and no source code: it loads scripts and fonts from other servers, which the Content Security Policy blocks for good reason. CSS Modules stay.
 - **Fonts are part of the repository.** Alata, Instrument Sans and Spline Sans Mono have the SIL Open Font License, which allows that.
 - **Some colours of the design are too weak** for borders and text (1.7:1 for borders of inputs, 3.7:1 and 4.1:1 for text). The dashboard uses stronger ones of the same palette there.
+- **The logo was drawn anew**, which the user left open. The three bars of the design sit in a circle at the top left, where apps have their menu button. The new one keeps the idea of layers: two slices of toast with a green filling, like the picture on the login.
+- **"Daily stack"** is the heading of the card for calories, as the user has chosen it.
 - **018 and 019 are merged first.** 019 changes the same files, and the widget gets the new colours afterwards.
 
 ## 2026-12-30: Test with Claude, widget and tokens

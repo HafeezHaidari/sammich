@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumis — Today</title>
+  <title>Sammich — Today</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -163,10 +163,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top Mobile Header -->
     <header class="sticky top-0 z-20 bg-light-surface-container-lowest/80 backdrop-blur-md border-b border-light-outline-variant/50 px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
       <div class="flex items-center gap-gutter-sm">
-        <div class="w-8 h-8 rounded-full bg-gradient-to-b from-aqua to-light-primary flex items-center justify-center shadow-sm border border-light-surface-bright/50">
-          <span class="material-symbols-outlined text-title-md text-light-on-primary" aria-hidden="true">water_drop</span>
+        <div class="w-8 h-8 rounded-full bg-gradient-to-b from-light-primary-container to-light-primary flex items-center justify-center shadow-sm border border-light-surface-bright/50">
+          <svg class="w-4 h-4 text-light-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+            <rect x="3" y="10.25" width="18" height="3.5" rx="1.75" fill="currentColor" opacity="0.7"></rect>
+            <rect x="4" y="15.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+          </svg>
         </div>
-        <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Lumis</span>
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Sammich</span>
       </div>
 
       <div class="flex items-center gap-gutter-sm">
@@ -198,7 +202,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 shadow-sm flex flex-col gap-gutter-md">
         <header class="flex items-center justify-between gap-gutter-sm">
           <div>
-            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Calorie budget</h2>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Daily stack</h2>
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">1,420 of 2,100 kcal</p>
           </div>
           <span class="px-gutter-md py-1 rounded-full bg-light-secondary-container/70 text-light-on-secondary-container">
@@ -314,7 +318,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="#meal-lunch" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 shadow-sm flex flex-col gap-gutter-xs">
             <header class="flex items-center justify-between gap-gutter-sm">
               <div>
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lunch · Salmon &amp; Quinoa</h3>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lunch · Turkey Avocado Sourdough</h3>
                 <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">12:40 PM</p>
               </div>
               <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">540 kcal</span>

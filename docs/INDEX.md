@@ -16,7 +16,7 @@
 | `README.md` | public start page: install, start, access, memory, development | on demand: what users see |
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
 | `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. Still useful to record what a client sends. |
-| `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, and `orb.jpg`. | on demand: work on the dashboard's look |
+| `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/HOSTING.md` | comparison of hosting options, superseded | history |
 
 ## Tasks and reports
