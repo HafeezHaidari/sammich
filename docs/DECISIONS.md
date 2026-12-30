@@ -25,6 +25,9 @@ Newest first within each section. Add a new entry instead of rewriting an old on
 ## 2026-12-30: Logging meals
 
 - **Items of one call get `created_at` values one microsecond apart**, in the order of the request. This keeps their order without another column.
+- **Only the resulting amount is rounded, not the number of servings.** Corrected after task 006: a third of a 150 g serving would otherwise be 49.5 g.
+- **Editing in servings uses the product's current serving size**, because the entry stores none. The nutrition values still come from the entry's snapshot.
+- **Editing an estimate replaces all its values.** A partial change would need rules for which values still belong together.
 - **`eatenAt` before 2000 is rejected**, because such a day could be stored but not read.
 - **Estimates are limited to 10,000 kcal and 1,000 g per macro.** Larger values are typing errors.
 - **An unknown product in a meal is a validation error with the item's path**, not `NOT_FOUND`, so the client knows which item is wrong.

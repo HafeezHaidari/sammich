@@ -94,13 +94,13 @@ Tokens are revoked, never deleted.
 ## Calculation rules
 
 - **Entry total** = per-100 value × amount ÷ 100, rounded `HALF_UP` to 2 decimals and stored.
-- **Serving** amount = number of servings × `serving_size`, rounded `HALF_UP` to 2 decimals. A product without a serving size rejects `SERVING`.
+- **Serving** amount = number of servings × `serving_size`, rounded `HALF_UP` to 2 decimals. The number of servings itself is not rounded, so a third of a 150 g serving is 50 g. A product without a serving size rejects `SERVING`.
 - **Day total** = sum of stored entry totals.
 - **Output rounding** for entries and days: kcal to whole numbers, macros to 1 decimal, `HALF_UP`. Products are returned as stored, so replacing a product loses nothing.
 - **JSON numbers** have no trailing zeros: 63, not 63.00.
 - **Remaining** = target − rounded consumed value. It can be negative.
 - **Percent** = rounded consumed value ÷ target × 100, rounded `HALF_UP` to a whole number. It can exceed 100.
-- **Editing an amount** recalculates from the entry's snapshot, never from the current product.
+- **Editing an amount** recalculates from the entry's snapshot, never from the current product. For `SERVING`, only the conversion to g or ml uses the product's current serving size.
 - **`eatenAt`** defaults to now. It accepts an ISO 8601 date and time with an offset, or without one, which is then read in the configured timezone. In the hour skipped by a clock change, the time moves forward by one hour; in the repeated hour, the first one counts. More than 24 hours in the future and days before 2000-01-01 are rejected.
 
 ### Label input
@@ -201,7 +201,7 @@ Search results also contain `lastLoggedAt` and `lastAmount`, both null if the pr
 
 - 1 to 30 items. Each has either `productId` with `amount`, or `estimate` with a description of 1 to 200 characters.
 - `unit` is `BASE` (g or ml, default) or `SERVING`.
-- `amount` is rounded to 2 decimals. The resulting amount in g or ml is at least 0.01 and at most 10,000.
+- The amount in g or ml, after converting servings, is rounded to 2 decimals and lies between 0.01 and 10,000.
 - `unit` is not allowed for estimates.
 - The values of an estimate are all required and rounded to 2 decimals: kcal from 0 to 10,000, macros from 0 to 1,000 g.
 - `idempotencyKey` has 8 to 100 characters and is compared exactly.
@@ -303,6 +303,21 @@ Base path `/api/v1`. JSON only.
 - **Order without a query:** most recently logged first, then never logged products by name.
 
 `POST /meals` returns 201, or 200 for a replay.
+
+### Entries
+
+`PATCH /entries/{id}` takes any of these fields. Missing and null fields stay as they are, but at least one must be set:
+
+```json
+{"amount": 200, "unit": "BASE", "eatenAt": "2026-12-29T12:30:00", "estimate": null}
+```
+
+- `amount` and `unit` are allowed only for entries with a product. `unit` needs `amount` and defaults to `BASE`.
+- `estimate` is allowed only for estimates. It replaces description and all four values, with the limits of the log request.
+- `eatenAt` follows the same rules as for logging, and works for both kinds.
+- The response is `{"entry": …, "day": …}`, where `day` is the summary of the entry's day after the change.
+
+`DELETE /entries/{id}` returns `{"deleted": …, "day": …}` with status 200: the deleted entry and the summary of its day. Deleting it again is `NOT_FOUND`.
 
 ### Targets and days
 
