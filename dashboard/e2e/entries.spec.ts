@@ -7,6 +7,7 @@ import {
   endSessions,
   expect,
   FULL_DAY,
+  loseAnswer,
   openEntry,
   openToday,
   returnToTab,
@@ -485,4 +486,91 @@ test("in German, values have a comma and can be saved as they are shown", async 
   await expect(page.getByText("Fat 0,7 g").first()).toBeVisible();
   expect((await api.today()).entries).toMatchObject([{ kcal: 1050, protein: 1.5, fat: 0.7 }]);
   await context.close();
+});
+
+test("a first value is sent again if the refresh after a change failed", async ({ page, api, apiRequests }) => {
+  await api.log(SKYR, BANANA);
+  await openToday(page);
+  await withoutRefresh(page, async () => {
+    const dialog = await openEntry(page, "Example Skyr");
+    await dialog.getByLabel("Amount").fill("300");
+    await save(page);
+    await expect(page.getByText("Your change was saved, but you see old data from")).toBeVisible();
+    expect((await api.today()).entries[0]).toMatchObject({ amount: 300 });
+
+    await openEntry(page, "Example Skyr");
+    await expect(dialog.getByLabel("Amount")).toHaveValue("250");
+    await dialog.getByLabel("Amount").fill("250");
+    await dialog.getByRole("button", { name: "Save" }).dblclick();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("The entry was changed.")).toBeVisible();
+    expect((await api.today()).entries[0]).toMatchObject({ amount: 250 });
+
+    // The same for an estimate. What was not edited is not sent.
+    const other = await openEntry(page, "Banana");
+    await other.getByLabel("Energy").fill("105");
+    await save(page);
+    await expect(other).toBeHidden();
+    await openEntry(page, "Banana");
+    await save(page);
+    await expect(other).toBeHidden();
+  });
+  expect(changes(apiRequests).map((request) => request.postDataJSON())).toEqual([
+    { amount: 300 },
+    { amount: 250 },
+    { estimate: { description: "Banana", kcal: 105, protein: 1.3, carbs: 27, fat: 0.4 } },
+  ]);
+  await expect(page.getByText("Old data", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Old data", { exact: true })).toBeHidden();
+  await expectScreenToMatch(page, api);
+});
+
+test("a dialog with an old value compares with the new data behind it", async ({ page, api }) => {
+  await api.log(SKYR);
+  await page.clock.install();
+  await openToday(page);
+  const dialog = await openEntry(page, "Example Skyr");
+  await withoutRefresh(page, async () => {
+    await dialog.getByLabel("Amount").fill("300");
+    await save(page);
+    await expect(page.getByText("Your change was saved, but you see old data from")).toBeVisible();
+    await openEntry(page, "Example Skyr");
+  });
+  await page.clock.fastForward("00:31");
+  await returnToTab(page);
+  await expect(page.locator("li")).toContainText("300 g");
+  await expect(dialog.getByLabel("Amount")).toHaveValue("250");
+  await dialog.getByLabel("Amount").fill("250");
+  await save(page);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("250 g")).toBeVisible();
+  expect((await expectScreenToMatch(page, api)).entries[0]).toMatchObject({ amount: 250 });
+});
+
+test("after a deletion without an answer, closing the dialog loads the day", async ({ page, api, apiRequests }) => {
+  await api.log(SKYR, BANANA);
+  await openToday(page);
+  await loseAnswer(page);
+  const dialog = await openEntry(page, "Banana");
+  await dialog.getByRole("button", { name: "Delete entry" }).click();
+  await dialog.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(dialog.getByText("Sammich cannot be reached.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Keep entry" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  expect((await expectScreenToMatch(page, api)).entryCount).toBe(1);
+
+  // If the session has ended in the meantime, this refresh is the only request that finds out.
+  await loseAnswer(page);
+  const other = await openEntry(page, "Example Skyr");
+  await other.getByLabel("Amount").fill("300");
+  await save(page);
+  await expect(other.getByText("Sammich cannot be reached.")).toBeVisible();
+  endSessions();
+  apiRequests.length = 0;
+  await other.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Your session has ended. Log in again to continue.")).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(apiRequests).toHaveLength(1);
 });

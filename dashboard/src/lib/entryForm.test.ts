@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entry } from "./api";
-import { changesOf, inputOf } from "./entryForm";
+import { changesOf, changesOfEdited, inputOf } from "./entryForm";
 
 const PRODUCT: Entry = {
   id: "0b8f7c52-6f0e-4c43-9d55-0f6b5a0c9e11",
@@ -70,4 +70,28 @@ it("names every field that cannot be read", () => {
     "estimate.carbs",
     "eatenAt",
   ]);
+});
+
+describe("a form that was edited", () => {
+  const edited = (latest: Entry | undefined, input: object, isUpToDate: boolean) =>
+    changesOfEdited(latest, PRODUCT, BERLIN, input, isUpToDate).changes;
+
+  it("is compared with the newest data", () => {
+    expect(edited(PRODUCT, { amount: "187.5" }, true)).toEqual({});
+    // The form still shows 187.5, but another client has changed it.
+    const latest = { ...PRODUCT, amount: 300, eatenAt: "2026-12-30T10:00:00Z" };
+    expect(edited(latest, { amount: "187.5" }, true)).toEqual({ amount: 187.5 });
+    expect(edited(latest, { amount: "300" }, true)).toEqual({});
+  });
+
+  it("is not compared with old data, or with an entry that is not there any more", () => {
+    for (const latest of [PRODUCT, undefined]) {
+      expect(edited(latest, { amount: "187.5" }, latest === undefined)).toEqual({ amount: 187.5 });
+      expect(edited(latest, { time: "00:15" }, latest === undefined)).toEqual({ eatenAt: "2026-12-30T00:15" });
+      expect(edited(latest, {}, latest === undefined)).toEqual({});
+    }
+    expect(changesOfEdited(ESTIMATE, ESTIMATE, BERLIN, { fat: "0.5" }, false).changes).toEqual({
+      estimate: { description: "Banana", kcal: 158, protein: 27.5, carbs: 10, fat: 0.5 },
+    });
+  });
 });

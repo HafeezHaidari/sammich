@@ -13,13 +13,24 @@ interface State<T> {
   /** Why the last refresh failed. Together with data, the data is old. */
   error: ApiError | null;
   loading: boolean;
+  isUpToDate: boolean;
 }
 
 export interface Loaded<T> {
   data: T | null;
   error: ApiError | null;
   loading: boolean;
+  /**
+   * Whether a form may compare with the data. False from a change that was stored, or may have been, and from a failed
+   * refresh, until the next refresh works.
+   */
+  isUpToDate: boolean;
   refresh: () => void;
+  /**
+   * Loads the data again if it is not up to date. Call it after a failed change, or when the dialog of the change
+   * closes. Returns whether it was necessary.
+   */
+  refreshIfOld: () => boolean;
   /**
    * Sends a change and then loads the data again. No other request runs in the meantime, so an earlier answer can
    * never replace the new data, and an ended session causes a single 401. Fails only if the change itself fails.
@@ -29,6 +40,11 @@ export interface Loaded<T> {
   pause: () => void;
   /** Repeats a request that was interrupted. */
   resume: () => void;
+}
+
+/** Whether the change may have been stored although it failed, because no clear answer arrived. */
+function isUnclear(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.kind === "unreachable" || error.kind === "server";
 }
 
 /**
@@ -43,7 +59,13 @@ export function useLoad<T>(
   onUnauthorized: (dataWasShown: boolean) => void,
   isOver?: (data: T, arrivedAt: number) => boolean,
 ): Loaded<T> {
-  const [state, setState] = useState<State<T>>({ data: null, arrivedAt: 0, error: null, loading: true });
+  const [state, setState] = useState<State<T>>({
+    data: null,
+    arrivedAt: 0,
+    error: null,
+    loading: true,
+    isUpToDate: false,
+  });
   const current = useRef(state);
   const running = useRef<AbortController | null>(null);
   const stopped = useRef(false);
@@ -66,7 +88,7 @@ export function useLoad<T>(
     try {
       const data = await load(controller.signal);
       if (!controller.signal.aborted) {
-        update({ data, arrivedAt: Date.now(), error: null, loading: false });
+        update({ data, arrivedAt: Date.now(), error: null, loading: false, isUpToDate: true });
       }
     } catch (error) {
       if (controller.signal.aborted) {
@@ -77,7 +99,8 @@ export function useLoad<T>(
         onUnauthorized(current.current.data !== null);
         return;
       }
-      update({ error: error instanceof ApiError ? error : new ApiError("server"), loading: false });
+      const reason = error instanceof ApiError ? error : new ApiError("server");
+      update({ error: reason, loading: false, isUpToDate: false });
     } finally {
       if (running.current === controller) {
         running.current = null;
@@ -91,6 +114,14 @@ export function useLoad<T>(
       void start();
     }
   }, [start, update]);
+
+  const refreshIfOld = useCallback(() => {
+    const isOld = !current.current.isUpToDate;
+    if (isOld) {
+      refresh();
+    }
+    return isOld;
+  }, [refresh]);
 
   const pause = useCallback(() => {
     stopped.current = true;
@@ -114,6 +145,7 @@ export function useLoad<T>(
       pause();
       try {
         const result = await send();
+        update({ isUpToDate: false });
         // Whatever ran before may have been answered with the values from before the change.
         wasInterrupted.current = true;
         resume();
@@ -122,12 +154,15 @@ export function useLoad<T>(
         if (error instanceof ApiError && error.kind === "unauthorized") {
           onUnauthorized(true);
         } else {
+          if (isUnclear(error)) {
+            update({ isUpToDate: false });
+          }
           resume();
         }
         throw error;
       }
     },
-    [onUnauthorized, pause, resume],
+    [onUnauthorized, pause, resume, update],
   );
 
   useEffect(() => {
@@ -145,7 +180,7 @@ export function useLoad<T>(
       const { data, arrivedAt } = current.current;
       const over = data !== null && isOver !== undefined && isOver(data, arrivedAt);
       if (over) {
-        update({ data: null, loading: true });
+        update({ data: null, loading: true, isUpToDate: false });
       }
       return over;
     };
@@ -170,6 +205,6 @@ export function useLoad<T>(
     };
   }, [isOver, refresh, update]);
 
-  const { data, error, loading } = state;
-  return { data, error, loading, refresh, change, pause, resume };
+  const { data, error, loading, isUpToDate } = state;
+  return { data, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume };
 }

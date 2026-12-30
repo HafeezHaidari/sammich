@@ -82,6 +82,22 @@ jobs:
       - name: Build
         run: npm run build
 
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the scripts with shellcheck
+        env:
+          IMAGE: koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+        run: docker run --rm -v "$PWD:/w:ro" -w /w "$IMAGE" deploy/*.sh deploy/tests/*.sh scripts/*.sh
+
+      - name: Compare the Compose files
+        run: deploy/tests/compare-compose.sh
+
   # Starts its own stack with random passwords and removes it, see dashboard/e2e/setup.ts.
   e2e:
     runs-on: ubuntu-24.04
@@ -90,8 +106,10 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        part: [1, 2]
     env:
       BROWSER: ${{ matrix.browser }}
+      PART: ${{ matrix.part }}
     defaults:
       run:
         shell: bash
@@ -113,8 +131,10 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps "$BROWSER"
 
-      - name: Run all tests against the real stack
-        run: npm run e2e -- --project="$BROWSER-*"
+      # Without --fully-parallel, whole files are divided, and one part takes much longer. Each part still runs
+      # one test at a time.
+      - name: Run one half of the tests against the real stack
+        run: npm run e2e -- --project="$BROWSER-*" --fully-parallel --shard="$PART/2"
 
   stack:
     runs-on: ubuntu-24.04
@@ -219,7 +239,7 @@ jobs:
   publish:
     # A manual run never publishes, not even one started on a tag.
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [test, dashboard, e2e, stack, image]
+    needs: [test, dashboard, scripts, e2e, stack, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

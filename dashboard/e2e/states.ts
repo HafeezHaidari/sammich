@@ -9,6 +9,7 @@ import {
   openEntry,
   openTargets,
   openToday,
+  returnToTab,
   submitPassword,
   TARGETS,
   withoutRefresh,
@@ -378,7 +379,24 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await page.getByLabel("Protein").fill("150");
       await page.context().setOffline(true);
       await saveTargets(page);
-      await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+      const form = page.getByRole("region", { name: "Change targets" });
+      await expect(form.getByText("Sammich cannot be reached.")).toBeVisible();
+      await expect(page.getByText("You see old data.")).toBeVisible();
+    },
+  },
+  {
+    name: "targets-old-not-edited",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await page.clock.install();
+      await openTargets(page);
+      await page.clock.fastForward("00:31");
+      await withoutRefresh(page, async () => {
+        await returnToTab(page);
+        await expect(page.getByText("You see old data.")).toBeVisible();
+        await saveTargets(page);
+        await expect(page.getByText("You have not edited anything")).toBeVisible();
+      });
     },
   },
   {

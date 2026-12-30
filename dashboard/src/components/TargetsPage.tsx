@@ -3,7 +3,7 @@
 import { type RefObject, useRef, useState } from "react";
 import { ApiError, deleteTargets, loadTargets, saveTargets, type Targets } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
-import { hasNoValue } from "@/lib/targetsForm";
+import { hasNoValue, type TargetsChange } from "@/lib/targetsForm";
 import { useLoad } from "@/lib/useLoad";
 import { useSubmit } from "@/lib/useSubmit";
 import { Dialog, type DialogHandle, Question } from "./Dialog";
@@ -14,7 +14,7 @@ import styles from "./TargetsPage.module.css";
 import type { PageProps } from "./Today";
 
 export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
-  const { data, error, loading, refresh, change } = useLoad(loadTargets, onUnauthorized);
+  const { data, error, loading, isUpToDate, refresh, refreshIfOld, change } = useLoad(loadTargets, onUnauthorized);
   const [notice, setNotice] = useState<string | null>(null);
   // Next to the list and not inside of it, so that no refresh can close the dialog.
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -29,7 +29,22 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
     refresh();
   }
 
+  async function save(targets: TargetsChange) {
+    setNotice(null);
+    setWasSaved(false);
+    try {
+      const saved = await change(() => saveTargets(targets));
+      setWasSaved(true);
+      return saved;
+    } catch (failure) {
+      // Nobody may know whether they were stored.
+      refreshIfOld();
+      throw failure;
+    }
+  }
+
   async function remove(effectiveFrom: string) {
+    setWasSaved(false);
     try {
       await change(() => deleteTargets(effectiveFrom));
       setNotice(`The targets from ${formatDate(effectiveFrom)} were deleted.`);
@@ -39,7 +54,6 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
         throw failure;
       }
       setNotice(`The targets from ${formatDate(effectiveFrom)} were already deleted, or they have started.`);
-      setWasSaved(false);
       refresh();
     }
     isDeleted.current = true;
@@ -107,12 +121,8 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
             </div>
             <TargetsForm
               targets={data}
-              onSave={async (targets) => {
-                setNotice(null);
-                const saved = await change(() => saveTargets(targets));
-                setWasSaved(true);
-                return saved;
-              }}
+              isUpToDate={isUpToDate}
+              onSave={save}
             />
           </div>
         )}
@@ -124,8 +134,10 @@ export function TargetsPage({ focusHeading, onUnauthorized }: PageProps) {
           onDelete={() => remove(deleting)}
           onClose={() => {
             setDeleting(null);
-            // The button that opened the dialog has the focus, but disappears with the next answer.
-            if (isDeleted.current) {
+            // Nobody may know whether they were deleted.
+            const mayBeDeleted = refreshIfOld();
+            // The button that opened the dialog has the focus, but may disappear with the next answer.
+            if (isDeleted.current || mayBeDeleted) {
               isDeleted.current = false;
               upcomingHeading.current?.focus();
             }
