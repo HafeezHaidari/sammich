@@ -19,6 +19,8 @@ https://sammich.example.com/mcp
 
 Both ways give the same access: reading and changing meals, products and targets, but not your tokens or your password. Every access is in the list under **Tokens** in the dashboard and can be revoked there.
 
+**Barcodes:** the app can look up the number under a barcode in [Open Food Facts](https://world.openfoodfacts.org) (licence: [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)). Everybody can edit this database, so compare the name and the values with the package before you let the app save them.
+
 ## Allow an app with OAuth
 
 1. In the app, enter the address and start connecting. The app opens a page of Sammich in the browser.

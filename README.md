@@ -36,6 +36,8 @@ The script asks for the owner password and prints the token. It is shown only on
 
 To put the dashboard on your home screen or into your Dock, follow [Install the dashboard as an app](docs/guides/install-dashboard.md).
 
+AI apps can also look up a barcode. The suggested values come from [Open Food Facts](https://world.openfoodfacts.org), a public database that everybody can edit, under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+
 To see on your iPhone what is left today, follow [Add the widget to your iPhone](docs/guides/ios-widget.md).
 
 To log repeated meals with a few taps on an iPhone or Android phone, follow [Log repeated meals from your phone](docs/guides/quick-logging.md).

@@ -12,6 +12,7 @@ Commands are typed in a terminal **on the server**, in the folder `sammich`, unl
 - `bash`, `curl` and `openssl`. Most systems have them. On Debian, Ubuntu and Raspberry Pi OS: `sudo apt install curl openssl`
 - Access to the server over SSH, or a keyboard and a screen
 - For the address on the internet: a free [Tailscale](https://tailscale.com) account, or [your own domain](#other-ways-to-a-public-address)
+- For looking up barcodes: connections from the server to `world.openfoodfacts.org` on port 443. Only the barcode is sent, and everything else works without it.
 
 Your user must be allowed to use Docker. If `docker ps` answers "permission denied", run this, then log out and in again:
 
