@@ -181,5 +181,5 @@ All new states were looked at in both modes and both sizes. Two things were corr
 
 ## Open problems
 
-- If the browser kept the **today screen** in memory, going back to it can show values from before a change in the history, until the next refresh after 30 seconds. The history itself loads again in this case. The today screen was not to change. The correction would be to move `useRefreshAfterReturn` into `useLoad`.
+- If the browser kept the **today screen** in memory, going back to it can show values from before a change in the history, until the owner refreshes it or returns to the tab later. The history itself loads again in this case. The today screen was not to change. The correction would be to move `useRefreshAfterReturn` into `useLoad`.
 - Docker's build cache has grown. It is shared with other projects, so it was not cleared. All containers, volumes, networks and images of this task are removed.
