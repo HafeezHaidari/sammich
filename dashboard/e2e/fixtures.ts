@@ -258,6 +258,18 @@ export async function returnToTab(page: Page): Promise<void> {
   });
 }
 
+/**
+ * The connection comes back, but the request that the page then sends by itself still gets lost. So the button to try
+ * again stays.
+ */
+export async function reconnectInVain(page: Page): Promise<void> {
+  await page.route("**/api/**", (route) => route.abort());
+  const lost = page.waitForEvent("requestfailed", (request) => request.url().includes("/api/"));
+  await page.context().setOffline(false);
+  await lost;
+  await page.unroute("**/api/**");
+}
+
 /** Ends all sessions on the server. The browser keeps its cookie. */
 export function endSessions(): void {
   sql("UPDATE access_token SET revoked_at = now()");

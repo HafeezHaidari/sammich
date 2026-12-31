@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { registerServiceWorker } from "@/lib/serviceWorker";
+import { readStoredDay } from "@/lib/storedDay";
 import { ConnectPage } from "./ConnectPage";
 import { HistoryPage } from "./HistoryPage";
 import { Login } from "./Login";
@@ -30,6 +32,15 @@ export function Dashboard({ page = "today" }: { page?: keyof typeof PAGES }) {
       return { name: "login", note: dataWasShown ? SESSION_ENDED : wasRefused ? SESSION_NOT_KEPT : null };
     });
   }, []);
+
+  useEffect(() => {
+    // Removes a day that is over, on whatever page the owner starts.
+    readStoredDay();
+    // The page for agreeing never depends on stored files.
+    if (page !== "connect") {
+      void registerServiceWorker();
+    }
+  }, [page]);
 
   if (screen.name === "login") {
     return (

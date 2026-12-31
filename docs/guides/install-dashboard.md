@@ -10,6 +10,7 @@ You need the address of your dashboard with `https://`, for example `https://sam
 - [Android](#android)
 - [Mac with Safari](#mac-with-safari)
 - [Windows, Linux and Mac with Chrome or Edge](#windows-linux-and-mac-with-chrome-or-edge)
+- [Without a connection](#without-a-connection)
 - [Remove the app](#remove-the-app)
 
 ## iPhone and iPad
@@ -48,6 +49,19 @@ Source: [Use Safari web apps on Mac](https://support.apple.com/en-us/104996)
 **Edge:** open your dashboard, select **Settings and more** (…), then **More tools > Apps > Install this site as an app**.
 
 Sources: [Use web apps on a computer](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DDesktop), [Install, manage, or uninstall apps in Microsoft Edge](https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge). For Firefox on Windows, see [its own page](https://support.mozilla.org/en-US/kb/web-apps-firefox-windows).
+
+## Without a connection
+
+After one visit with a login, the dashboard also opens without a connection, installed or in the browser.
+
+- **Today** shows the last day that this device has loaded, with the time and the mark **Old data**. After midnight, it is not shown any more.
+- **History, Targets and Tokens** open, but only say that Sammich cannot be reached.
+- **Changes need a connection.** Nothing is saved for later.
+- When the connection comes back, the page loads by itself. If your server was down instead, use **Try again**.
+
+That day is stored in the browser of this device, not encrypted by Sammich. It is removed when you log out. If you revoke the login on another device, it is removed as soon as this one reaches the server again.
+
+Browsers can delete stored files, for example when space is short or after a long time without a visit. The next visit with a connection stores them again. Safari and private windows can have stricter rules.
 
 ## Remove the app
 

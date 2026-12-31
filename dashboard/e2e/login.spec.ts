@@ -22,7 +22,7 @@ test("logs in, survives a reload and logs out", async ({ page, context, apiReque
   await expect(page.getByLabel("Owner password")).toBeVisible();
 });
 
-test("leaves nothing in the browser's storage or the address", async ({ page }) => {
+test("leaves only the day in the browser's storage, and nothing in the address", async ({ page, api }) => {
   await openToday(page);
   const stored = await page.evaluate(async () => ({
     local: { ...localStorage },
@@ -32,8 +32,16 @@ test("leaves nothing in the browser's storage or the address", async ({ page }) 
     cookies: document.cookie,
     history: JSON.stringify(history.state),
   }));
-  expect(stored).toMatchObject({ local: {}, session: {}, databases: [], caches: [], cookies: "" });
-  expect(stored.history).not.toContain(ownerPassword());
+  // Only this one, see "Installation and offline use" in docs/ARCHITECTURE.md. offline.spec.ts also has the caches.
+  const { local, history: state, ...others } = stored;
+  expect(others).toEqual({ session: {}, databases: [], caches: [], cookies: "" });
+  expect(Object.keys(local)).toEqual(["sammich.today"]);
+  const { day, arrivedAt, ...rest } = JSON.parse(local["sammich.today"]!);
+  expect(rest).toEqual({});
+  expect(arrivedAt).toEqual(expect.any(Number));
+  expect({ ...day, updatedAt: "" }).toEqual({ ...(await api.today()), updatedAt: "" });
+  expect(JSON.stringify(local)).not.toContain(ownerPassword());
+  expect(state).not.toContain(ownerPassword());
   expect(new URL(page.url())).toMatchObject({ pathname: "/", search: "", hash: "" });
 });
 

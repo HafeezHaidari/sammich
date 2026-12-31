@@ -291,7 +291,8 @@ test("no violation of the policy, error in the console or request to another ori
     const status = /^Failed to load resource: the server responded with a status of (\d+)/.exec(message.text())?.[1];
     if (status) {
       failed.push(`${status} ${new URL(message.location().url).pathname}`);
-    } else {
+    } else if (message.text() !== "Service Worker registration blocked by Playwright") {
+      // That one is from the setting for these tests. offline.spec.ts looks at the console with a service worker.
       problems.push(`${message.type()} ${message.text()}`);
     }
   });

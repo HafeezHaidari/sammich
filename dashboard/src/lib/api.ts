@@ -1,5 +1,7 @@
 /** The only module that sends requests. Types follow "Shared JSON" in docs/ARCHITECTURE.md. */
 
+import { removeStoredDay } from "./storedDay";
+
 export interface Progress {
   consumed: number;
   target: number | null;
@@ -181,6 +183,8 @@ async function errorOf(response: Response): Promise<ApiError> {
       return new ApiError(code === "NOT_FOUND" ? "notFound" : "server", response.status);
     }
     case 401:
+      // Here and not in the pages, so that it is gone before any of them shows the login.
+      removeStoredDay();
       return new ApiError("unauthorized", 401);
     case 403:
       return new ApiError("forbidden", 403);
@@ -210,6 +214,7 @@ export async function logIn(password: string): Promise<void> {
 
 export async function logOut(): Promise<void> {
   await request("POST", "/auth/logout");
+  removeStoredDay();
 }
 
 /**

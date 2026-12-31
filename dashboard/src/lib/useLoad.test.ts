@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api";
-import { REFRESH_INTERVAL_MS, useLoad } from "./useLoad";
+import { REFRESH_INTERVAL_MS, type Store, useLoad } from "./useLoad";
 
 const load = vi.fn<(signal: AbortSignal) => Promise<string>>();
 const onUnauthorized = vi.fn();
@@ -106,4 +106,74 @@ describe("going back to a page that the browser has kept", () => {
     expect(load).toHaveBeenCalledTimes(2);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("a connection that comes back", () => {
+  const goOnline = () => act(async () => window.dispatchEvent(new Event("online")));
+
+  it("loads the data again and removes the error", async () => {
+    load.mockRejectedValueOnce(new ApiError("unreachable"));
+    const result = await start();
+    expect(result.current).toMatchObject({ data: null, error: { kind: "unreachable" } });
+    await goOnline();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(result.current).toMatchObject({ data: "answer 1", error: null });
+  });
+
+  it("does not wait for a request from before", async () => {
+    load.mockReturnValueOnce(new Promise(() => {}));
+    const result = await start();
+    await goOnline();
+    expect(load.mock.calls[0]![0].aborted).toBe(true);
+    expect(result.current).toMatchObject({ data: "answer 1", loading: false });
+  });
+
+  it("sends nothing after a 401", async () => {
+    load.mockRejectedValueOnce(new ApiError("unauthorized", 401));
+    await start();
+    await goOnline();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a store", () => {
+  const read = vi.fn<Store<string>["read"]>();
+  const store = { read, write: vi.fn<Store<string>["write"]>() };
+  async function startWithStore() {
+    const { result } = renderHook(() => useLoad(load, onUnauthorized, undefined, store));
+    await act(async () => {});
+    return result;
+  }
+  beforeEach(() => {
+    read.mockReset().mockReturnValue({ data: "stored", arrivedAt: 7 });
+    store.write.mockReset();
+  });
+
+  it("gets every answer, and is not read when loading works", async () => {
+    const result = await startWithStore();
+    expect(store.write.mock.calls).toEqual([["answer 1", expect.any(Number)]]);
+    expect(read).not.toHaveBeenCalled();
+    load.mockRejectedValueOnce(new ApiError("unreachable"));
+    await act(async () => result.current.refresh());
+    expect(result.current.data).toBe("answer 1");
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each([new ApiError("unreachable"), new ApiError("server", 502)])("is shown as old after %s", async (error) => {
+    load.mockRejectedValueOnce(error);
+    const result = await startWithStore();
+    expect(result.current).toMatchObject({ data: "stored", error, loading: false, isUpToDate: false });
+    expect(store.write).not.toHaveBeenCalled();
+    await act(async () => result.current.refresh());
+    expect(result.current).toMatchObject({ data: "answer 1", error: null, isUpToDate: true });
+  });
+
+  it.each([new ApiError("rateLimited", 429), new ApiError("forbidden", 403), new ApiError("unauthorized", 401)])(
+    "is not shown after %s",
+    async (error) => {
+      load.mockRejectedValueOnce(error);
+      expect((await startWithStore()).current.data).toBeNull();
+      expect(read).not.toHaveBeenCalled();
+    },
+  );
 });

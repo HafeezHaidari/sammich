@@ -11,6 +11,7 @@ import {
   loseDecision,
   openConnect,
   openTokens,
+  reconnectInVain,
   registerApp,
   returnToTab,
   submitPassword,
@@ -420,7 +421,7 @@ test("errors when loading are explained and can be tried again", async ({ page, 
   await context.setOffline(true);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Sammich cannot be reached." })).toBeVisible();
-  await context.setOffline(false);
+  await reconnectInVain(page);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("app.example.org");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();

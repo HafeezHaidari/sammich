@@ -13,9 +13,12 @@ const TEXTS: Record<ErrorKind, { what: string; help: string }> = {
   notFound: { what: "This no longer exists.", help: "Reload the page." },
 };
 
+/** These come from a proxy in front of Sammich that gets no answer from it. */
+const GATEWAY_ERRORS = [502, 503, 504];
+
 /** Says what happened and what helps. Place it inside of an element with role="alert". */
 export function ErrorMessage({ error }: { error: ApiError }) {
-  const { what, help } = TEXTS[error.kind];
+  const { what, help } = TEXTS[GATEWAY_ERRORS.includes(error.status ?? 0) ? "unreachable" : error.kind];
   return (
     <>
       <strong>{what}</strong> {error.retryAt === null ? help : <RetryTime key={error.retryAt} at={error.retryAt} />}

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Day } from "../src/lib/api";
-import { dailyStack, expect, FULL_DAY, openToday, returnToTab, submitPassword, TARGETS, test, withServerError } from "./fixtures";
+import { dailyStack, expect, FULL_DAY, openToday, reconnectInVain, returnToTab, submitPassword, TARGETS, test, withServerError } from "./fixtures";
 import { ownerPassword } from "./stack";
 
 const main = (page: Page) => page.getByRole("main");
@@ -88,7 +88,7 @@ test("no connection keeps the data, marked as old, until trying again works", as
   await expect(page.getByText("Banana")).toBeVisible();
   await expect(page.locator("footer time")).toHaveText(time!);
 
-  await context.setOffline(false);
+  await reconnectInVain(page);
   await api.log(FULL_DAY[3]!);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Example Lentil Soup")).toBeVisible();
