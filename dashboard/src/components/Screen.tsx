@@ -90,6 +90,7 @@ export function Screen(props: Props) {
         onFocus={({ target }) => {
           if (target.matches(":focus-visible")) {
             target.scrollIntoView({ block: "nearest" });
+            stayInViewWithFonts(target);
           }
         }}
       >
@@ -131,6 +132,17 @@ export function Screen(props: Props) {
       </main>
     </>
   );
+}
+
+/** A font that arrives later makes the texts above longer, and would push the control below the navigation. */
+function stayInViewWithFonts(control: Element) {
+  if (document.fonts.status === "loading") {
+    void document.fonts.ready.then(() => {
+      if (document.activeElement === control) {
+        control.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
 }
 
 function Message({ children }: { children: ReactNode }) {
