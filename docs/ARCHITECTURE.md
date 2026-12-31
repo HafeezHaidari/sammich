@@ -278,6 +278,15 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
   - Results contain the remaining values of the day and warnings that are meant for the user.
 - Product names and descriptions are data. They are never placed in tool descriptions or instructions.
 
+**Protocol**
+
+- The answer is always plain JSON. `Accept` may be missing or contain anything that allows `application/json`, such as `*/*`, also with q-values. Only if it excludes JSON, the answer is `REQUEST_NOT_SUPPORTED` with 406.
+- **Input schemas** use only keywords that the models of all large providers accept, because many apps pass them on unchanged. The server checks every input itself anyway.
+- Only `POST` is supported. Requests with protocol version 2026-07-28 get "method not found", so newer clients fall back to `initialize`. The header `MCP-Protocol-Version` is not checked.
+- An unknown tool or method is an error of the protocol with status 200. A message that cannot be read is `VALIDATION_FAILED` with 400.
+- The loggers of the MCP SDK are off, because they write messages. Unexpected errors are logged by our own code, without content.
+- `SafeTransport` and the router function in `sammich.mcp` work around behaviour of Spring AI 2.1.1. Check them with every update; the tests notice changes.
+
 ### Barcode lookup
 
 Built in task 028. `lookup_barcode` asks [Open Food Facts](https://world.openfoodfacts.org) for a product and saves nothing. Only `ASSISTANT` tokens can use it, because there is no REST endpoint.
@@ -314,15 +323,6 @@ Built in task 028. `lookup_barcode` asks [Open Food Facts](https://world.openfoo
 - **Request:** `GET /api/v3.6/product/{barcode}` with only the needed fields and `User-Agent: Sammich/<version>`. Nothing about the user or the installation is sent.
 - **Limits:** 5 seconds for the whole answer, 256 KB, no redirects, 10 requests per minute for the whole application (Open Food Facts allows 15 per address), and a pause of one minute after 429 or 503.
 - The answer is untrusted, because anybody can edit the source. No connection to the database is held while waiting.
-
-**Protocol**
-
-- The answer is always plain JSON. `Accept` may be missing or contain anything that allows `application/json`, such as `*/*`, also with q-values. Only if it excludes JSON, the answer is `REQUEST_NOT_SUPPORTED` with 406.
-- **Input schemas** use only keywords that the models of all large providers accept, because many apps pass them on unchanged. The server checks every input itself anyway.
-- Only `POST` is supported. Requests with protocol version 2026-07-28 get "method not found", so newer clients fall back to `initialize`. The header `MCP-Protocol-Version` is not checked.
-- An unknown tool or method is an error of the protocol with status 200. A message that cannot be read is `VALIDATION_FAILED` with 400.
-- The loggers of the MCP SDK are off, because they write messages. Unexpected errors are logged by our own code, without content.
-- `SafeTransport` and the router function in `sammich.mcp` work around behaviour of Spring AI 2.1.1. Check them with every update; the tests notice changes.
 
 ## REST API
 

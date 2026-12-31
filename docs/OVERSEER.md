@@ -1,6 +1,6 @@
 # Overseer brief
 
-The complete brief of the user in one version, last consolidated on 2026-12-30. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment, any AI model, new design, activity data and handover. Where they differ, the newest one is written here.
+The complete brief of the user in one version, last consolidated on 2026-12-31. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment, any AI model, new design, activity data, handover and token usage. Where they differ, the newest one is written here.
 
 **Start:** read this file, then `HANDOVER.md`, `STATUS.md`, `../CLAUDE.md`, `ARCHITECTURE.md` and `DECISIONS.md`. `INDEX.md` lists everything else. On the user's computer, also read `local/INSTANCE.md`, see "Setup neutrality".
 
@@ -122,24 +122,39 @@ Collect these requests and ask once, with a recommendation and exact steps. Neve
 
 Every task is a file `docs/tasks/NNN-name.md` that needs nothing else to be understood:
 
-1. Goal and context, with the files to read first
+1. Goal and context, with the exact files and sections to read, the relevant classes, and the few rules from other documents that matter
 2. Exact scope, and the files that may change
 3. Contracts to follow
 4. Explicit non-goals
 5. Testable acceptance criteria and required tests
 6. Branch and commands to run before finishing
-7. Format of the report: changes, test output, deviations, open problems
+7. What the report must have beyond the format in `CLAUDE.md`
 
-- Keep each task small enough to review in one sitting. `tasks/020-new-design.md` and `tasks/021-any-ai-app.md` are good patterns.
+- **One worker finishes a task in a fresh session without compaction.** Do not split so far that every task has to find out the same things about the code again.
+- Batch small related fixes into one task.
+- `tasks/028-barcode-lookup.md` is a good pattern. Older tasks are longer than they should be now.
 - At most two workers at the same time, only if their files do not overlap, each in its own worktree. Settle shared contracts first.
-- Workers never ask the user. They choose the safest option within their scope, or document the blocker. They commit on their branch, write `docs/reports/NNN-name.md`, and never merge or push.
+- Workers never ask the user. They choose the safest option within their scope, or document the blocker. They commit on their branch, write `docs/reports/NNN-name.md`, and never merge or push. After two failed attempts at the same problem, they stop and report.
+
+## Token usage
+
+Requested by the user on 2026-12-31.
+
+- Workers read `CLAUDE.md`, their task, and what it names. They never need this file, `HANDOVER.md` or old reports: copy the few relevant rules into the task.
+- **Each task has a recommended model and effort level.** Sonnet by default, Opus only for security, architecture or difficult bugs.
+- `CLAUDE.md` stays below 200 lines. Special workflows go into skills or documents that are read on demand.
+- Workers run only affected tests while they work, and the full suite once at the end. The same goes for quiet output and short reports, see `CLAUDE.md`. It applies to the overseer too.
+- Never print whole logs, lockfiles, generated files or large diffs.
+- Review from the diff and the test results. Open complete files only when the diff is not enough.
 
 ## Handing over
 
 1. Write the task and commit it before you hand it over.
-2. End the reply with one short block per worker that can be pasted: how to create the worktree, the file to read, and the instruction to execute it completely. Example:
+2. End the reply with one short block per worker that can be pasted: `/clear`, how to create the worktree, the file to read, and the instruction to execute it completely. Name the model and the effort level above the block. Example:
 
 ```text
+Run `/clear` first.
+
 You are a worker on Sammich. Create your own worktree from the main checkout:
 git worktree add .claude/worktrees/NNN-name -b task/NNN-name main
 Work only in that worktree.
@@ -152,8 +167,8 @@ Commit everything on the branch, including docs/reports/NNN-name.md. Do not merg
 
 The user replies only "NNN done". Then:
 
-1. Never accept a report as proof. Read the report and the diff, run the tests, and check every acceptance criterion. Try the risky parts yourself with a throwaway stack.
-2. Push the branch, so that CI checks it. It takes about 12 minutes.
+1. Never accept a report as proof. Read the report and the diff, look at the test results, and check every acceptance criterion. What CI runs on the same commit does not have to run here too. Try the risky parts yourself with a throwaway stack.
+2. Push the branch, so that CI checks it. It takes about 20 minutes.
 3. If it passes, merge it with `--no-ff`, delete branch and worktree, update the documents, and hand over the next task in the same reply.
 4. If it does not, hand over a task that fixes it. After two failed fixes for the same problem, change the approach.
 

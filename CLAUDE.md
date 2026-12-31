@@ -8,10 +8,11 @@ If you were asked to lead the project, you are the overseer. Read `docs/OVERSEER
 
 ## Read first
 
-- `docs/ARCHITECTURE.md`: components, data model, API and tool contracts. **The contracts are binding.**
-- `docs/DECISIONS.md`: what was decided and why
-- `docs/STATUS.md`: what is done and what is next
-- `docs/INDEX.md`: all other documents
+Your task file names the files and sections to read. Read only those, and search further only if something is missing.
+
+- Read a long document by section: `grep -n '^#' docs/ARCHITECTURE.md`, then only the lines you need. **Its contracts are binding.**
+- Do not read `docs/OVERSEER.md`, `docs/HANDOVER.md`, `docs/STATUS.md` or old reports, unless your task names them.
+- `docs/DECISIONS.md` says why something was decided, `docs/INDEX.md` lists all documents. Search in them instead of reading them.
 
 Never ask the user questions. The user only passes tasks on.
 
@@ -59,6 +60,18 @@ Run from `dashboard/`, with Node 24:
 
 From the repository root: `docker compose up --build -d` starts the stack. It needs a `.env` file, see `.env.example`. After a change to a Compose file or to `scripts/create-token.sh`, run `deploy/tests/compare-compose.sh`.
 
+**Keep the output short.** Send long output to a file, and show only the failures and the result, at most the last 100 lines. For the backend:
+
+```bash
+mkdir -p target && ./mvnw -B -ntp verify > target/verify.log 2>&1; echo "exit $?"
+grep -E '^\[ERROR\]|Tests run:[^T]*$|BUILD' target/verify.log | tail -100
+```
+
+For the dashboard, add `-- --reporter=dot` to `npm test` and `npm run e2e`.
+
+- Run only the affected tests while you work, and the full suite once at the end.
+- Never print whole logs, lockfiles, generated files or large diffs. Start with `git diff --stat`.
+
 ## Rules
 
 **Domain**
@@ -87,7 +100,8 @@ From the repository root: `docker compose up --build -d` starts the stack. It ne
 - Do not add dependencies the task does not name. If one seems necessary, find a way without it or document the blocker.
 - Keep code simple. Do not build for features that are not in the task.
 - One branch per task, named in the task. Commit all your work there. Do not merge, push or rewrite history.
-- Finish every task with `docs/reports/NNN-name.md` on the same branch: changes, test output, acceptance criteria, deviations, open problems.
+- Finish every task with `docs/reports/NNN-name.md` on the same branch: result, acceptance criteria, test numbers, deviations, open problems. **At most 30 lines,** and no code that the diff already shows.
+- After two failed attempts at the same problem, stop. Commit what works and report what you tried.
 - Never weaken, skip or delete a test to make it pass.
 - Commit messages: imperative, for example `Add product search`.
 - Code, comments and docs are in English.

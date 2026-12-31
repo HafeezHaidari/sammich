@@ -25,6 +25,7 @@ None, until the worker of 028 creates `task/028-barcode-lookup` in `.claude/work
 - A result with `FOUND` can be saved unchanged. Compare a few real products with their packages or the page of the source.
 - No test needs the internet, and no dependency was added.
 - The texts of the tool: neutral, and clear that nothing was saved.
+- **Measure yourself, because the task leaves it out:** the memory of the app container (512 MB) before and after 20 lookups, some at once, and the tool with real barcodes in the image.
 
 **After the merge**, milestone 7 is complete. Milestone 8 follows: README with setup guides, and the release. The address of the repository belongs into the `User-Agent` once it is public.
 

@@ -16,6 +16,12 @@ None at the moment.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
+## 2026-12-31: Token usage
+
+- **Workers read only what their task names.** Requested by the user. Before, every worker read all of the architecture, the decisions and the status, about 1,300 lines, for tasks that needed a few sections. The rules are in `OVERSEER.md`, "Token usage", and in `CLAUDE.md`.
+- **A worker stops after two failed attempts at the same problem,** and the overseer decides about another way. Reports have at most 30 lines. Finished tasks and reports stay as they are.
+- **Sonnet is the default for workers.** 028 is an exception, because it handles hostile answers from the internet.
+
 ## 2026-12-31: Barcode lookup
 
 - **A tool that suggests, and `save_product` that saves.** Anybody can edit Open Food Facts, so the user compares the values with the package first. It also keeps one way to save a product.
