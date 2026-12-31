@@ -1,10 +1,11 @@
 "use client";
 
-import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ApiError, type ConnectionRequest, decideConnection, loadConnection } from "@/lib/api";
 import { connectionRequestId } from "@/lib/connectionRequest";
 import { isUnclear, useLoad } from "@/lib/useLoad";
+import { useSearch } from "@/lib/useSearch";
 import { Brand } from "./Brand";
 import styles from "./ConnectPage.module.css";
 import { ErrorMessage } from "./ErrorMessage";
@@ -21,15 +22,12 @@ const READY_AFTER_MS = 1000;
 /** How a decision ended. After each of these, it is never offered again. */
 type Outcome = "allowed" | "refused" | "ended" | "unreachable" | "server";
 
-const neverChanges = () => () => {};
-
 /**
  * The page on which the owner allows or refuses an app, see "Page for agreeing" in docs/ARCHITECTURE.md. It has no links,
  * so that nothing leads away from the decision by accident.
  */
 export function ConnectPage({ focusHeading, onUnauthorized }: PageProps) {
-  // The page is built without an address, so the first render does not know it.
-  const search = useSyncExternalStore(neverChanges, () => location.search, () => null);
+  const search = useSearch();
   if (search === null) {
     return <Loading moveFocus={focusHeading} />;
   }

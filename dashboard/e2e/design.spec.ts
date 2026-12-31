@@ -7,8 +7,10 @@ import {
   difficultDay,
   expect,
   FULL_DAY,
+  logWeek,
   openConnect,
   openEntry,
+  openHistory,
   openTargets,
   openToday,
   openTokens,
@@ -85,6 +87,20 @@ test.describe("navigation at the bottom", () => {
   for (const [name, open, prepare] of [
     ["today screen", openToday, async (api) => api.log(...difficultDay(20))],
     [
+      "week of the history",
+      async (page) => {
+        await openHistory(page);
+        await page.getByRole("link", { name: "Previous week" }).click();
+        await expect(page.getByRole("link", { name: "Next week" })).toBeVisible();
+      },
+      logWeek,
+    ],
+    [
+      "day of the history",
+      async (page) => openHistory(page, "?date=2026-03-11"),
+      async (api) => api.logOn("2026-03-11", ...difficultDay(8)),
+    ],
+    [
       "targets page",
       openTargets,
       async (api) => {
@@ -104,7 +120,7 @@ test.describe("navigation at the bottom", () => {
         }
       },
     ],
-  ] as [string, (page: Page) => Promise<void>, (api: Api) => Promise<void>][]) {
+  ] as [string, (page: Page) => Promise<void>, (api: Api) => Promise<unknown>][]) {
     for (const size of ["100%", "200%"]) {
       test(`never covers a control with the focus or the end of the ${name} with ${size} text`, async ({
         page,
@@ -271,6 +287,7 @@ test("everything stays readable without a blurred background", async ({ page, ap
 for (const [name, open] of [
   ["login", (page: Page) => page.goto("/")],
   ["today screen", openToday],
+  ["history", openHistory],
   ["targets page", openTargets],
   ["tokens page", openTokens],
   ["page for agreeing", openConnect],
@@ -326,7 +343,7 @@ test("the picture is small and is loaded only for the login", async ({ page, api
   await openToday(page);
   expect(pictures).toHaveLength(1);
   expect((await pictures[0]!).length).toBeLessThan(60_000);
-  for (const path of ["/", "/targets", "/tokens", "/unknown"]) {
+  for (const path of ["/", "/history", "/targets", "/tokens", "/unknown"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");

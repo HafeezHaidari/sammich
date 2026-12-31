@@ -102,14 +102,21 @@ function Ring({ percent }: { percent: number }) {
   );
 }
 
-const FILLS = { Protein: styles.protein, Carbs: styles.carbs, Fat: styles.fat };
+const FILLS = { Energy: styles.energyBar, Protein: styles.protein, Carbs: styles.carbs, Fat: styles.fat };
 
-export function Macro({ name, value }: { name: keyof typeof FILLS; value: Progress }) {
+interface MacroProps {
+  name: keyof typeof FILLS;
+  value: Progress;
+  unit?: "g" | "kcal";
+}
+
+/** A line with a bar, for a macronutrient or for the energy of a day in a list. */
+export function Macro({ name, value, unit = "g" }: MacroProps) {
   if (!hasTarget(value)) {
     return (
       <div className={styles.macro}>
         <h3>{name}</h3>
-        <p className={styles.detail}>{formatNumber(value.consumed)} g eaten</p>
+        <p className={styles.detail}>{formatNumber(value.consumed)} {unit} eaten</p>
       </div>
     );
   }
@@ -119,7 +126,7 @@ export function Macro({ name, value }: { name: keyof typeof FILLS; value: Progre
       <h3>{name}</h3>
       <p className={styles.remaining}>
         {isOver && <WarningIcon className={styles.warning} />}
-        {formatWithoutSign(value.remaining)} g {isOver ? "over" : "left"}
+        {formatWithoutSign(value.remaining)} {unit} {isOver ? "over" : "left"}
       </p>
       {/* The element itself stops at 100. */}
       <progress
@@ -130,7 +137,7 @@ export function Macro({ name, value }: { name: keyof typeof FILLS; value: Progre
         aria-valuetext={formatPercent(value.percent)}
       />
       <p className={styles.detail}>
-        {formatNumber(value.consumed)} of {formatNumber(value.target)} g eaten
+        {formatNumber(value.consumed)} of {formatNumber(value.target)} {unit} eaten
       </p>
     </div>
   );

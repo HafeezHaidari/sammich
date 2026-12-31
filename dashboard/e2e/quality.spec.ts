@@ -13,6 +13,7 @@ import {
   loseAnswer,
   openConnect,
   openEntry,
+  openHistory,
   openTargets,
   openToday,
   openTokens,
@@ -64,11 +65,11 @@ test("everything works with the keyboard", async ({ page, api, browserName }) =>
   await page.keyboard.press(`Shift+${tab}`);
   await expect(logout).toBeFocused();
   expect(await logout.evaluate((button) => getComputedStyle(button).outlineStyle)).toBe("solid");
-  for (const name of ["Tokens", "Targets", "Today"]) {
+  for (const name of ["Tokens", "Targets", "History", "Today"]) {
     await page.keyboard.press(`Shift+${tab}`);
     await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
   }
-  for (const name of ["Targets", "Tokens"]) {
+  for (const name of ["History", "Targets", "Tokens"]) {
     await page.keyboard.press(tab);
     await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
   }
@@ -316,6 +317,14 @@ test("no violation of the policy, error in the console or request to another ori
   await entry.getByLabel("Energy").fill("106");
   await entry.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("106 kcal")).toBeVisible();
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("link", { name: "Previous week" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(7);
+  await page.getByRole("listitem").first().getByRole("link").click();
+  await expect(page.getByText("Nothing is logged for this day.")).toBeVisible();
+  await page.goto("/history?date=../tokens/example");
+  await expect(page.getByText("This address is not valid.")).toBeVisible();
+  expect(failed).toEqual([]);
   await page.getByRole("link", { name: "Targets", exact: true }).click();
   await page.getByLabel("Protein").fill("");
   await page.getByRole("button", { name: "Save targets" }).click();
@@ -374,6 +383,7 @@ test("no violation of the policy, error in the console or request to another ori
 
 for (const [name, open] of [
   ["today screen", openToday],
+  ["history", openHistory],
   ["targets page", openTargets],
   ["tokens page", openTokens],
   ["page for agreeing", openConnect],

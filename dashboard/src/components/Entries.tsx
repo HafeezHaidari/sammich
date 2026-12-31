@@ -3,14 +3,22 @@ import type { Day, Entry } from "@/lib/api";
 import { formatNumber, formatTime } from "@/lib/format";
 import styles from "./Entries.module.css";
 
-export function Entries({ day, onEdit }: { day: Day; onEdit: (entry: Entry) => void }) {
+interface Props {
+  day: Day;
+  heading: string;
+  /** Shown instead of the list if there are no entries. */
+  emptyText: string;
+  onEdit: (entry: Entry) => void;
+}
+
+export function Entries({ day, heading, emptyText, onEdit }: Props) {
   return (
     <section className={styles.section} aria-labelledby="meals">
       <h2 id="meals" className={styles.heading}>
-        {"Today's meals"}
+        {heading}
       </h2>
       {day.entries.length === 0 ? (
-        <p className="card">Nothing is logged for today yet.</p>
+        <p className="card">{emptyText}</p>
       ) : (
         <ul className={styles.list}>
           {day.entries.map((entry) => (

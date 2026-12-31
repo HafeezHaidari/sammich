@@ -10,16 +10,20 @@ import {
   endSessions,
   expect,
   FULL_DAY,
+  logWeek,
   loseAnswer,
   loseDecision,
+  mondayOf,
   openConnect,
   openEntry,
+  openHistory,
   openTargets,
   openToday,
   openTokens,
   refuseCopying,
   registerApp,
   returnToTab,
+  setPastTargets,
   submitPassword,
   TARGETS,
   withoutRefresh,
@@ -76,6 +80,14 @@ export const DIFFICULT_APPS = {
   },
   "foreign-letters": { redirectUri: "https://xn--bcher-kva.xn--fiqs8s.example.org/callback" },
 } as const;
+
+/** A day in the past for the history, and what it has. */
+const PAST_DAY = "2026-03-11";
+async function openPastDay(page: Page, api: Api): Promise<void> {
+  setPastTargets("2026-03-01", TARGETS);
+  await api.logOn(PAST_DAY, ...FULL_DAY);
+  await openHistory(page, `?date=${PAST_DAY}`);
+}
 
 /** Shows every state of every screen, for the checks that apply to all of them. */
 export const STATES: { name: string; show: (page: Page, api: Api) => Promise<void> }[] = [
@@ -393,6 +405,131 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
       await dialog.getByRole("button", { name: "Delete entry" }).click();
       await dialog.getByRole("button", { name: "Yes, delete" }).click();
       await expect(page.getByText("The entry was deleted.")).toBeVisible();
+      await expect(page.getByRole("listitem")).toHaveCount(4);
+    },
+  },
+  {
+    name: "history-loading",
+    show: async (page) => {
+      await page.route("**/api/v1/summary/today", () => {});
+      await page.goto("/history");
+      await expect(page.getByText("Loading …")).toBeVisible();
+    },
+  },
+  {
+    name: "history-week",
+    show: async (page, api) => {
+      await openHistory(page, `?week=${await logWeek(api)}`);
+      await expect(page.getByRole("listitem")).toHaveCount(7);
+    },
+  },
+  {
+    name: "history-current-week",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await api.log(...FULL_DAY);
+      await openHistory(page);
+      await expect(page.getByRole("listitem").first()).toContainText("Today");
+    },
+  },
+  {
+    name: "history-week-not-started",
+    show: async (page, api) => {
+      await openHistory(page, `?week=${addDays(mondayOf((await api.today()).date), 7)}`);
+      await expect(page.getByText("This week has not started yet.")).toBeVisible();
+    },
+  },
+  {
+    name: "history-week-old",
+    show: async (page, api) => {
+      await openHistory(page, `?week=${await logWeek(api)}`);
+      await page.context().setOffline(true);
+      await page.getByRole("button", { name: "Refresh" }).click();
+      await expect(page.getByText("Old data", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "history-week-server-error",
+    show: async (page) => {
+      await withServerError(async () => {
+        await page.goto("/history");
+        await submitPassword(page, ownerPassword());
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "history-week-unreachable",
+    show: async (page) => {
+      await withoutRefresh(page, async () => {
+        await page.goto("/history");
+        await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "history-week-blocked",
+    show: async (page) => {
+      await openHistory(page);
+      await blockAddress(page);
+      endSessions();
+      await page.reload();
+      await expect(page.getByText("Too many failed attempts")).toBeVisible();
+    },
+  },
+  {
+    name: "history-invalid-address",
+    show: async (page) => {
+      await page.goto("/history?date=2026-02-30");
+      await expect(page.getByText("This address is not valid.")).toBeVisible();
+    },
+  },
+  {
+    name: "history-day",
+    show: openPastDay,
+  },
+  {
+    name: "history-day-empty",
+    show: async (page) => {
+      await openHistory(page, `?date=${PAST_DAY}`);
+      await expect(page.getByText("There are no targets for this day.")).toBeVisible();
+      await expect(page.getByText("Nothing is logged for this day.")).toBeVisible();
+    },
+  },
+  {
+    name: "history-day-old",
+    show: async (page, api) => {
+      await openPastDay(page, api);
+      await page.context().setOffline(true);
+      await page.getByRole("button", { name: "Refresh" }).click();
+      await expect(page.getByText("Old data", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "history-day-server-error",
+    show: async (page) => {
+      await withServerError(async () => {
+        await page.goto(`/history?date=${PAST_DAY}`);
+        await submitPassword(page, ownerPassword());
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      });
+    },
+  },
+  {
+    name: "history-day-entry",
+    show: async (page, api) => {
+      await openPastDay(page, api);
+      await openEntry(page, "Example Skyr");
+    },
+  },
+  {
+    name: "history-day-entry-moved",
+    show: async (page, api) => {
+      await openPastDay(page, api);
+      const dialog = await openEntry(page, "Banana");
+      await dialog.getByLabel("Date").fill(addDays(PAST_DAY, 1));
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("It is now on")).toBeVisible();
       await expect(page.getByRole("listitem")).toHaveCount(4);
     },
   },

@@ -33,6 +33,11 @@ export function formatDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** In English, like the texts around it: "Monday". */
+export function formatWeekday(date: string): string {
+  return new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(new Date(`${date}T00:00:00Z`));
+}
+
 export function formatTime(instant: string, timezone: string): string {
   return new Intl.DateTimeFormat(languages(), {
     timeZone: intlTimezone(timezone),

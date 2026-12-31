@@ -7,6 +7,7 @@ import {
   formatNumber,
   formatPercent,
   formatTime,
+  formatWeekday,
   formatWithoutSign,
   isOtherTimezone,
   quote,
@@ -56,6 +57,12 @@ describe("dates and times", () => {
     useLanguage("en-US");
     expect(formatDate("2026-12-29")).toBe("12/29/2026");
     expect(plain(formatTime("2026-12-29T18:42:00Z", "Europe/Berlin"))).toBe("7:42 PM");
+  });
+
+  it("name the day of the week in English in every language", () => {
+    useLanguage("de-DE");
+    expect(formatWeekday("2026-12-28")).toBe("Monday");
+    expect(formatWeekday("2027-01-03")).toBe("Sunday");
   });
 
   it("use the timezone of the server", () => {
