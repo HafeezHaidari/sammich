@@ -40,6 +40,16 @@ To see on your iPhone what is left today, follow [Add the widget to your iPhone]
 
 To log repeated meals with a few taps on an iPhone or Android phone, follow [Log repeated meals from your phone](docs/guides/quick-logging.md).
 
+## Tested platforms
+
+The dashboard was installed and used with invented data in December 2026, see the [report](docs/reports/027-four-platforms.md):
+
+- **iOS Safari:** 26.3 and 18.6, in Apple's simulator
+- **Linux:** Chromium 156 on Debian 13, in a container
+- **Not tested:** Android Chrome and macOS Safari
+
+**Nothing was tested on real hardware,** neither a phone nor a Mac. Automatic tests cover Chromium and WebKit from Playwright, which are not the same as Chrome and Safari.
+
 ## Memory
 
 Containers have fixed limits without swap: 512 MB for the app and 256 MB for the database. A server with 1 GB should be enough to run both, but not to build the image. That was calculated, not tested. `SAMMICH_APP_MEMORY` in `.env` changes the limit of the app, for example `768m`. Its heap gets 40% of the limit. With less than 320 MB, the app is killed under load.
