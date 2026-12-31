@@ -217,8 +217,22 @@ export async function logOut(): Promise<void> {
  * after the other, so an ended session causes a single failed one.
  */
 export async function loadToday(signal: AbortSignal): Promise<Day> {
-  const { date } = await request<DaySummary>("GET", "/summary/today", undefined, signal);
-  return request<Day>("GET", `/days/${date}`, undefined, signal);
+  const { date } = await loadSummary(signal);
+  return loadDay(date, signal);
+}
+
+/** Its date is the day the server calls today. */
+export function loadSummary(signal: AbortSignal): Promise<DaySummary> {
+  return request("GET", "/summary/today", undefined, signal);
+}
+
+export function loadDay(date: string, signal: AbortSignal): Promise<Day> {
+  return request("GET", `/days/${date}`, undefined, signal);
+}
+
+/** Both days are included. The oldest first, also those without entries. */
+export async function loadDays(from: string, to: string, signal: AbortSignal): Promise<DaySummary[]> {
+  return (await request<{ days: DaySummary[] }>("GET", `/days?from=${from}&to=${to}`, undefined, signal)).days;
 }
 
 export function editEntry(id: string, changes: EntryChanges): Promise<EditResult> {

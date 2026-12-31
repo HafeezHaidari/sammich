@@ -7,8 +7,10 @@ import {
   difficultDay,
   expect,
   FULL_DAY,
+  logWeek,
   openConnect,
   openEntry,
+  openHistory,
   openTargets,
   openToday,
   openTokens,
@@ -29,23 +31,33 @@ const enlargeText = (page: Page) =>
 test.describe("navigation at the bottom", () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
-  /** Where the focus is, and which part of it cannot be seen. Null if no control has it. */
+  /**
+   * Where the focus is, and whether it can be seen. Null if no control has it. WebKit scrolls to a control only after it
+   * got the focus, usually within a few milliseconds, so this waits up to half a second for it.
+   */
   function focused(page: Page) {
-    return page.evaluate(() => {
+    return page.evaluate(async () => {
       const element = document.activeElement;
       if (!element || element === document.body) {
         return null;
       }
       const nav = document.querySelector("nav")!;
-      const box = element.getBoundingClientRect();
       const isInNav = nav.contains(element);
-      const end = isInNav ? innerHeight : nav.getBoundingClientRect().top;
-      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      const isVisible = () => {
+        const box = element.getBoundingClientRect();
+        const end = isInNav ? innerHeight : nav.getBoundingClientRect().top;
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        // One pixel of tolerance, because browsers scroll to whole pixels.
+        return box.top >= -1 && box.bottom <= end + 1 && top !== null && element.contains(top);
+      };
+      const start = performance.now();
+      while (!isVisible() && performance.now() - start < 500) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
       return {
         name: `${element.tagName} ${element.id} ${element.getAttribute("name")} ${element.textContent?.slice(0, 30)}`,
         isInNav,
-        // One pixel of tolerance, because browsers scroll to whole pixels.
-        isVisible: box.top >= -1 && box.bottom <= end + 1 && top !== null && element.contains(top),
+        isVisible: isVisible(),
       };
     });
   }
@@ -75,6 +87,20 @@ test.describe("navigation at the bottom", () => {
   for (const [name, open, prepare] of [
     ["today screen", openToday, async (api) => api.log(...difficultDay(20))],
     [
+      "week of the history",
+      async (page) => {
+        await openHistory(page);
+        await page.getByRole("link", { name: "Previous week" }).click();
+        await expect(page.getByRole("link", { name: "Next week" })).toBeVisible();
+      },
+      logWeek,
+    ],
+    [
+      "day of the history",
+      async (page) => openHistory(page, "?date=2026-03-11"),
+      async (api) => api.logOn("2026-03-11", ...difficultDay(8)),
+    ],
+    [
       "targets page",
       openTargets,
       async (api) => {
@@ -94,7 +120,7 @@ test.describe("navigation at the bottom", () => {
         }
       },
     ],
-  ] as [string, (page: Page) => Promise<void>, (api: Api) => Promise<void>][]) {
+  ] as [string, (page: Page) => Promise<void>, (api: Api) => Promise<unknown>][]) {
     for (const size of ["100%", "200%"]) {
       test(`never covers a control with the focus or the end of the ${name} with ${size} text`, async ({
         page,
@@ -125,6 +151,43 @@ test.describe("navigation at the bottom", () => {
       });
     }
   }
+
+  test("a font that arrives late does not push the control with the focus below the navigation", async ({
+    page,
+    api,
+    browserName,
+  }) => {
+    await api.log(...difficultDay(4));
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/*.woff2", async (route) => {
+      await held;
+      await route.continue();
+    });
+    // The fonts that are shown first depend on the computer, and one of them can need as many lines as those of the page.
+    // At twice their size, those of the page need more lines than any of them.
+    await page.route("**/*.css", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll("@font-face{", "@font-face{size-adjust:200%;");
+      await route.fulfill({ response, body });
+    });
+    // The page has not loaded completely until the fonts are there.
+    await page.goto("/", { waitUntil: "commit" });
+    await submitPassword(page, ownerPassword());
+    await expect(page.getByText("As of")).toBeVisible();
+    const edit = page.getByRole("button", { name: "Edit" }).first();
+    for (let i = 0; i < 9 && !(await edit.evaluate((button) => button === document.activeElement)); i++) {
+      await page.keyboard.press(tabKey(browserName));
+    }
+    await expect(edit).toBeFocused();
+    const top = () => edit.evaluate((button) => button.getBoundingClientRect().top + scrollY);
+    const before = await top();
+    release();
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    // Proves that something has moved.
+    expect(await top()).toBeGreaterThan(before + 20);
+    expect(await focused(page)).toMatchObject({ isVisible: true });
+  });
 
   test("respects the safe areas of the iPhone", async ({ page, api, browserName }) => {
     test.skip(browserName !== "chromium", "Only Chromium can set safe areas in tests.");
@@ -231,6 +294,7 @@ test("everything stays readable without a blurred background", async ({ page, ap
 for (const [name, open] of [
   ["login", (page: Page) => page.goto("/")],
   ["today screen", openToday],
+  ["history", openHistory],
   ["targets page", openTargets],
   ["tokens page", openTokens],
   ["page for agreeing", openConnect],
@@ -286,7 +350,7 @@ test("the picture is small and is loaded only for the login", async ({ page, api
   await openToday(page);
   expect(pictures).toHaveLength(1);
   expect((await pictures[0]!).length).toBeLessThan(60_000);
-  for (const path of ["/", "/targets", "/tokens", "/unknown"]) {
+  for (const path of ["/", "/history", "/targets", "/tokens", "/unknown"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");

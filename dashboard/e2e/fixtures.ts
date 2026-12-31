@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { test as base, expect, type APIRequestContext, type Locator, type Page, type Request } from "@playwright/test";
-import type { AccessToken, ClientKind, Day, TargetHistory } from "../src/lib/api";
+import type { AccessToken, ClientKind, Day, DaySummary, TargetHistory } from "../src/lib/api";
 import { ADDRESS_HEADER, BASE_URL, ownerPassword, sql } from "./stack";
 
 export { expect };
@@ -44,6 +44,11 @@ export class Api {
     return this.get(`/days/${date}`);
   }
 
+  /** Both days are included. The oldest first. */
+  async days(from: string, to: string): Promise<DaySummary[]> {
+    return (await this.get(`/days?from=${from}&to=${to}`)).days;
+  }
+
   targets(): Promise<TargetHistory> {
     return this.get("/targets/history");
   }
@@ -75,6 +80,10 @@ export class Api {
 
   async log(...items: Item[]): Promise<void> {
     const { date } = await this.get("/summary/today");
+    await this.logOn(date, ...items);
+  }
+
+  async logOn(date: string, ...items: Item[]): Promise<void> {
     for (const { name, time, amount, basis = "G", ...values } of items) {
       let item: object = { estimate: { description: name, ...values } };
       if (amount !== undefined) {
@@ -167,6 +176,41 @@ export async function openTokens(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Tokens and logins" })).toBeVisible();
 }
 
+/** Opens a week or a day of the history, logs in and waits for it. */
+export async function openHistory(page: Page, query = ""): Promise<void> {
+  await page.goto(`/history${query}`);
+  await submitPassword(page, ownerPassword());
+  await expect(page.getByText("As of")).toBeVisible();
+}
+
+/** Targets that started in the past. The API only sets those that start today or later. */
+export function setPastTargets(effectiveFrom: string, targets: Omit<Targets, "effectiveFrom">): void {
+  const { kcal = null, protein = null, carbs = null, fat = null } = targets;
+  sql(`INSERT INTO targets (effective_from, kcal, protein, carbs, fat)
+    VALUES ('${effectiveFrom}', ${kcal}, ${protein}, ${carbs}, ${fat})`);
+}
+
+/**
+ * A week before the current one, by its Monday, with every kind of day: from Monday to Sunday over all targets, with
+ * estimates, without entries, with other targets, with only one target, without targets, and with the largest values.
+ */
+export async function logWeek(api: Api): Promise<string> {
+  const monday = addDays(mondayOf((await api.today()).date), -7);
+  const [cake, banana] = [FULL_DAY[4]!, FULL_DAY[2]!];
+  setPastTargets(monday, { kcal: 1000, protein: 40, carbs: 240, fat: 35 });
+  setPastTargets(addDays(monday, 3), TARGETS);
+  setPastTargets(addDays(monday, 4), { protein: 150.5 });
+  setPastTargets(addDays(monday, 5), {});
+  setPastTargets(addDays(monday, 6), { kcal: 100_000, protein: 12_345.5 });
+  await api.logOn(monday, ...FULL_DAY);
+  await api.logOn(addDays(monday, 1), cake, banana);
+  await api.logOn(addDays(monday, 3), banana);
+  await api.logOn(addDays(monday, 4), banana, { ...cake, time: "23:59" });
+  await api.logOn(addDays(monday, 5), { ...banana, time: "00:00" });
+  await api.logOn(addDays(monday, 6), ...difficultDay(2));
+  return monday;
+}
+
 /** Opens the dialog of the entry with this name. */
 export async function openEntry(page: Page, name: string): Promise<Locator> {
   await page.getByRole("button", { name: `Edit ${name}` }).click();
@@ -181,6 +225,9 @@ export function addDays(date: string, days: number): string {
   time.setUTCDate(time.getUTCDate() + days);
   return time.toISOString().slice(0, 10);
 }
+
+/** The Monday of the week with this day. */
+export const mondayOf = (date: string): string => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 
 /** As the dashboard writes it for en-US: 12/29/2026. */
 export function usDate(date: string): string {

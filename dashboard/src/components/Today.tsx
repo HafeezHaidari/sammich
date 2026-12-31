@@ -1,15 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ApiError, deleteEntry, editEntry, type Entry, type EntryChanges, logOut } from "@/lib/api";
-import { formatDate, formatTime, isOtherTimezone } from "@/lib/format";
+import { ApiError, logOut } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 import { useToday } from "@/lib/useToday";
-import { Entries } from "./Entries";
-import { EntryDialog } from "./EntryDialog";
+import { DayScreen } from "./DayScreen";
 import { ErrorMessage } from "./ErrorMessage";
-import { DailyStack } from "./Nutrients";
-import { Screen } from "./Screen";
-import styles from "./Today.module.css";
 
 export interface PageProps {
   /** After logging in, the focused form is gone, so the focus needs a new place. */
@@ -19,72 +15,10 @@ export interface PageProps {
 }
 
 export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) {
-  const { day, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume } = useToday(onUnauthorized);
+  const loaded = useToday(onUnauthorized);
+  const { day, pause, resume } = loaded;
   const [logoutError, setLogoutError] = useState<ApiError | null>(null);
-  const [notice, setNotice] = useState<{ text: string; isSaved: boolean } | null>(null);
-  // Next to the day and not inside of it, so that no refresh can close the dialog.
-  const [editing, setEditing] = useState<{ entry: Entry; timezone: string } | null>(null);
   const loggingOut = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  /** Whether the button that opened the dialog disappears with the next answer. */
-  const entryIsGone = useRef(false);
-
-  function refreshNow() {
-    setLogoutError(null);
-    setNotice(null);
-    refresh();
-  }
-
-  function edit(entry: Entry) {
-    if (day) {
-      setNotice(null);
-      entryIsGone.current = false;
-      setEditing({ entry, timezone: day.timezone });
-    }
-  }
-
-  /** @param send returns what to say, and whether the entry is not on this day any more */
-  async function write(send: () => Promise<{ text: string; isGone: boolean }>) {
-    try {
-      const { text, isGone } = await change(send);
-      entryIsGone.current = isGone;
-      setNotice({ text, isSaved: true });
-    } catch (failure) {
-      if (!(failure instanceof ApiError && failure.kind === "notFound")) {
-        throw failure;
-      }
-      entryIsGone.current = true;
-      setNotice({ text: "This entry no longer exists. It was already deleted.", isSaved: false });
-      refresh();
-    }
-  }
-
-  function save(id: string, changes: EntryChanges) {
-    return write(async () => {
-      const { day: itsDay } = await editEntry(id, changes);
-      const isGone = itsDay.date !== day?.date;
-      return {
-        text: isGone ? `The entry was changed. It is now on ${formatDate(itsDay.date)}.` : "The entry was changed.",
-        isGone,
-      };
-    });
-  }
-
-  function remove(id: string) {
-    return write(async () => {
-      await deleteEntry(id);
-      return { text: "The entry was deleted.", isGone: true };
-    });
-  }
-
-  function onDialogClosed() {
-    setEditing(null);
-    if (entryIsGone.current) {
-      heading.current?.focus();
-    }
-    // Nobody may know whether the change was stored.
-    refreshIfOld();
-  }
 
   async function endSession() {
     if (loggingOut.current) {
@@ -109,72 +43,25 @@ export function Today({ focusHeading, onUnauthorized, onLoggedOut }: PageProps) 
     }
   }
 
-  const time = day && formatTime(day.updatedAt, day.timezone);
-  const isOld = day !== null && error !== null;
-
   return (
-    <>
-      <Screen
-        page="today"
-        heading={heading}
-        focusHeading={focusHeading}
-        subtitle={day && <time dateTime={day.date}>{formatDate(day.date)}</time>}
-        actions={
-          <button type="button" onClick={endSession}>
-            Log out
-          </button>
-        }
-        loading={loading}
-        hasData={day !== null}
-        error={error}
-        oldDataText={`${notice?.isSaved ? "Your change was saved, but you" : "You"} see old data from ${time}.`}
-        notice={notice?.text}
-        alert={
-          logoutError && (
-            <>
-              <strong>You are still logged in.</strong> <ErrorMessage error={logoutError} />
-            </>
-          )
-        }
-        onRetry={refreshNow}
-      >
-        {day && (
+    <DayScreen
+      page="today"
+      loaded={loaded}
+      focusHeading={focusHeading}
+      subtitle={day && <time dateTime={day.date}>{formatDate(day.date)}</time>}
+      actions={
+        <button type="button" onClick={endSession}>
+          Log out
+        </button>
+      }
+      alert={
+        logoutError && (
           <>
-            {!day.targetsSet && (
-              <div className={`card ${styles.noTargets}`}>
-                <p>No targets are set. Set them yourself, or ask your AI app to suggest some.</p>
-                <a className="button" href="/targets">
-                  Set targets
-                </a>
-              </div>
-            )}
-            <DailyStack day={day} />
-            <Entries day={day} onEdit={edit} />
-            <footer className={styles.footer}>
-              <p>
-                {isOld && <strong className={styles.old}>Old data</strong>} As of{" "}
-                <time dateTime={day.updatedAt}>{time}</time>
-                {isOtherTimezone(day.timezone, day.updatedAt) && ` (times in ${day.timezone})`}
-              </p>
-              <button type="button" aria-disabled={loading} onClick={refreshNow}>
-                {loading ? "Refreshing …" : "Refresh"}
-              </button>
-            </footer>
+            <strong>You are still logged in.</strong> <ErrorMessage error={logoutError} />
           </>
-        )}
-      </Screen>
-      {editing && (
-        <EntryDialog
-          fallback={heading}
-          entry={editing.entry}
-          latest={day?.entries.find(({ id }) => id === editing.entry.id)}
-          isUpToDate={isUpToDate}
-          timezone={editing.timezone}
-          onSave={(changes) => save(editing.entry.id, changes)}
-          onDelete={() => remove(editing.entry.id)}
-          onClose={onDialogClosed}
-        />
-      )}
-    </>
+        )
+      }
+      onRefresh={() => setLogoutError(null)}
+    />
   );
 }

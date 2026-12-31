@@ -1,0 +1,79 @@
+.links,
+.wayBack,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.wayBack {
+  justify-content: space-between;
+  gap: 0.75rem var(--space-md);
+}
+
+.row {
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* In rem, so that enlarged text keeps one column for longer. */
+@media (min-width: 48rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+.item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding-block: 0.75rem;
+}
+
+.item h2 {
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-sm);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.day time {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* The whole card can be tapped. */
+.day::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+@media (hover: hover) {
+  .day:hover {
+    text-decoration: underline;
+  }
+}

@@ -4,7 +4,7 @@ import { ApiError } from "./api";
 /** Returning to the tab refreshes at most this often. */
 export const REFRESH_INTERVAL_MS = 30_000;
 
-const OVER_CHECK_INTERVAL_MS = 10_000;
+const EXPIRY_CHECK_INTERVAL_MS = 10_000;
 
 interface State<T> {
   data: T | null;
@@ -52,12 +52,13 @@ export function isUnclear(error: unknown): boolean {
  * renders.
  *
  * @param onUnauthorized called once after a 401, with whether data was on the screen. No request follows.
- * @param isOver whether the data may not be shown any more, for example because another day has started
+ * @param expire what may still be shown of the data, for example after another day has started: the same object if nothing
+ *   has changed, or null for nothing. Anything else than the same object also loads the data again.
  */
 export function useLoad<T>(
   load: (signal: AbortSignal) => Promise<T>,
   onUnauthorized: (dataWasShown: boolean) => void,
-  isOver?: (data: T, arrivedAt: number) => boolean,
+  expire?: (data: T, arrivedAt: number) => T | null,
 ): Loaded<T> {
   const [state, setState] = useState<State<T>>({
     data: null,
@@ -176,34 +177,35 @@ export function useLoad<T>(
   }, [start, pause]);
 
   useEffect(() => {
-    const dropIfOver = () => {
+    const hasExpired = () => {
       const { data, arrivedAt } = current.current;
-      const over = data !== null && isOver !== undefined && isOver(data, arrivedAt);
-      if (over) {
-        update({ data: null, loading: true, isUpToDate: false });
+      const rest = data !== null && expire !== undefined ? expire(data, arrivedAt) : data;
+      if (rest === data) {
+        return false;
       }
-      return over;
+      update({ data: rest, loading: true, isUpToDate: false });
+      return true;
     };
     const onVisible = () => {
       if (document.visibilityState !== "visible" || stopped.current) {
         return;
       }
-      if (dropIfOver() || Date.now() - lastStart.current >= REFRESH_INTERVAL_MS) {
+      if (hasExpired() || Date.now() - lastStart.current >= REFRESH_INTERVAL_MS) {
         refresh();
       }
     };
     const onTick = () => {
-      if (document.visibilityState === "visible" && !stopped.current && dropIfOver()) {
+      if (document.visibilityState === "visible" && !stopped.current && hasExpired()) {
         refresh();
       }
     };
     document.addEventListener("visibilitychange", onVisible);
-    const timer = isOver && setInterval(onTick, OVER_CHECK_INTERVAL_MS);
+    const timer = expire && setInterval(onTick, EXPIRY_CHECK_INTERVAL_MS);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
       clearInterval(timer);
     };
-  }, [isOver, refresh, update]);
+  }, [expire, refresh, update]);
 
   const { data, error, loading, isUpToDate } = state;
   return { data, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume };

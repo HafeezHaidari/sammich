@@ -28,6 +28,13 @@ export const TodayIcon = (props: Props) => (
   </Icon>
 );
 
+export const HistoryIcon = (props: Props) => (
+  <Icon {...props}>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+    <path d="M4 10.5h16M8.5 3v4M15.5 3v4M8.5 15h7" />
+  </Icon>
+);
+
 export const TargetsIcon = (props: Props) => (
   <Icon {...props}>
     <circle cx="12" cy="12" r="9" />

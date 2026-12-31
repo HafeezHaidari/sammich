@@ -159,6 +159,10 @@
   overflow: hidden;
 }
 
+.energyBar {
+  color: var(--accent);
+}
+
 .protein {
   color: var(--protein);
 }
