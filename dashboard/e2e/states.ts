@@ -37,6 +37,13 @@ async function changeAmount(page: Page, amount: string): Promise<void> {
   await dialog.getByRole("button", { name: "Save" }).click();
 }
 
+/** What a visit without a connection looks like. offline.spec.ts shows that the page itself opens then. */
+async function openWithoutApi(page: Page): Promise<void> {
+  await page.route("**/api/**", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText("Sammich cannot be reached.")).toBeVisible();
+}
+
 const saveTargets = (page: Page) => page.getByRole("button", { name: "Save targets" }).click();
 
 async function createToken(page: Page, label: string): Promise<void> {
@@ -246,6 +253,45 @@ export const STATES: { name: string; show: (page: Page, api: Api) => Promise<voi
         await submitPassword(page, ownerPassword());
         await expect(page.getByText("The server has a problem.")).toBeVisible();
       });
+    },
+  },
+  {
+    name: "today-unreachable",
+    show: async (page) => {
+      await openToday(page);
+      await page.evaluate(() => localStorage.clear());
+      await openWithoutApi(page);
+      await expect(page.getByText("As of")).toHaveCount(0);
+    },
+  },
+  {
+    name: "today-stored",
+    show: async (page, api) => {
+      await api.setTargets(TARGETS);
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await openWithoutApi(page);
+      await expect(page.getByText("Old data", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "today-stored-empty",
+    show: async (page) => {
+      await openToday(page);
+      await openWithoutApi(page);
+      await expect(page.getByText("Old data", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "today-stored-server-error",
+    show: async (page, api) => {
+      await api.log(...FULL_DAY);
+      await openToday(page);
+      await withServerError(async () => {
+        await page.reload();
+        await expect(page.getByText("The server has a problem.")).toBeVisible();
+      });
+      await expect(page.getByText("Old data", { exact: true })).toBeVisible();
     },
   },
   {

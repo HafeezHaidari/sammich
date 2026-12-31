@@ -1,6 +1,6 @@
 import { type Day, type DaySummary, loadDay, loadDays, loadSummary } from "./api";
 import { addDays, FIRST_DAY, isDay, mondayOf } from "./dates";
-import { dateIn } from "./format";
+import { todayAt } from "./format";
 
 /** What the address of the page asks for. A week without a day is the current one. */
 export type HistoryAddress = { show: "week"; day: string | null } | { show: "day"; day: string };
@@ -66,9 +66,4 @@ export async function loadHistoryDay(date: string, signal: AbortSignal): Promise
 export function withNewToday<T extends ServerTime>(data: T, arrivedAt: number): T {
   const today = todayAt(data, arrivedAt);
   return today === data.today ? data : { ...data, today };
-}
-
-/** Counts from the server's time, so that a wrong clock of this device does not matter. */
-export function todayAt({ timezone, updatedAt }: Omit<ServerTime, "today">, arrivedAt: number): string {
-  return dateIn(timezone, Date.parse(updatedAt) + Date.now() - arrivedAt);
 }

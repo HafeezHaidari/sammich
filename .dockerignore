@@ -8,6 +8,9 @@
 !dashboard/package-lock.json
 !dashboard/next.config.ts
 !dashboard/tsconfig.json
+!dashboard/public
+!dashboard/scripts/make-service-worker.mjs
+!dashboard/scripts/service-worker.js
 !dashboard/src
 dashboard/src/**/*.test.ts
 dashboard/src/**/*.test.tsx

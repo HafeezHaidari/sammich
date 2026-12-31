@@ -10,6 +10,9 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 
 export const APP_PORT = 18090 + NUMBER;
 export const PROXY_PORT = 18443 + NUMBER;
+/** For the proxy of offline.spec.ts, and for the second version of the dashboard that it starts. */
+export const OFFLINE_PORT = 18543 + NUMBER;
+export const NEXT_PORT = 18190 + NUMBER;
 export const BASE_URL = `https://localhost:${PROXY_PORT}`;
 
 /** The proxy passes this header on as X-Forwarded-For. Each test has its own address and so its own failed attempts. */
@@ -44,8 +47,38 @@ export function compose(...args: string[]): string {
   });
 }
 
+/** Its container is not one of the Compose file. */
+const NEXT_VERSION = `${PROJECT}-next`;
+
+/** Starts another app with the same data, but with the dashboard from this folder. */
+export async function startNextVersion(folder: string): Promise<void> {
+  stopNextVersion();
+  compose(
+    ...["run", "--detach", "--no-deps", "--name", NEXT_VERSION, "--publish", `127.0.0.1:${NEXT_PORT}:8080`],
+    ...["--volume", `${folder}:/next:ro`, "--env", "SAMMICH_DASHBOARD_LOCATION=file:/next/", "app"],
+  );
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const isReady = await fetch(`http://127.0.0.1:${NEXT_PORT}/`).then(({ ok }) => ok, () => false);
+    if (isReady) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("The next version did not start");
+}
+
+export function stopNextVersion(): void {
+  const container = execFileSync("docker", ["ps", "--all", "--quiet", "--filter", `name=^${NEXT_VERSION}$`], {
+    encoding: "utf8",
+  }).trim();
+  if (container !== "") {
+    execFileSync("docker", ["rm", "--force", container], { stdio: "ignore" });
+  }
+}
+
 /** Removes containers, data and the image. "--rmi local" of Compose does not find the image reliably. */
 export function removeStack(): void {
+  stopNextVersion();
   compose("down", "--volumes");
   const image = `${PROJECT}-app`;
   if (execFileSync("docker", ["image", "ls", "--quiet", image], { encoding: "utf8" }).trim() !== "") {

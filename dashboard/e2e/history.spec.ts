@@ -14,6 +14,7 @@ import {
   openEntry,
   openHistory,
   openToday,
+  reconnectInVain,
   returnToTab,
   setPastTargets,
   submitPassword,
@@ -463,7 +464,7 @@ for (const [name, query] of [["week", `?week=${DAY}`], ["day", `?date=${DAY}`]] 
     await expect(alert).toContainText(`You see old data from ${time}.`);
     await expect(page.getByText("Old data", { exact: true })).toBeVisible();
     await expect(page.getByText("158 kcal").first()).toBeVisible();
-    await context.setOffline(false);
+    await reconnectInVain(page);
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(alert).toBeHidden();
     await expect(page.getByText("Old data", { exact: true })).toBeHidden();

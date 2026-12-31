@@ -42,23 +42,33 @@ export interface Loaded<T> {
   resume: () => void;
 }
 
+/** Keeps the last data for the next visit. */
+export interface Store<T> {
+  /** What may still be shown, with the time of this device when it arrived. */
+  read: () => { data: T; arrivedAt: number } | null;
+  write: (data: T, arrivedAt: number) => void;
+}
+
 /** Whether the change may have been stored although it failed, because no clear answer arrived. */
 export function isUnclear(error: unknown): boolean {
   return !(error instanceof ApiError) || error.kind === "unreachable" || error.kind === "server";
 }
 
 /**
- * Loads the data of a screen, and again when the user returns to the tab. The functions must stay the same between
- * renders.
+ * Loads the data of a screen, and again when the user returns to the tab, goes back to the page
+ * or has a connection again. The functions and the store must stay the same between renders.
  *
  * @param onUnauthorized called once after a 401, with whether data was on the screen. No request follows.
  * @param expire what may still be shown of the data, for example after another day has started: the same object if nothing
  *   has changed, or null for nothing. Anything else than the same object also loads the data again.
+ * @param store gets all data that arrives. What it has is shown, with the error, if Sammich cannot be reached and there is
+ *   no other data.
  */
 export function useLoad<T>(
   load: (signal: AbortSignal) => Promise<T>,
   onUnauthorized: (dataWasShown: boolean) => void,
   expire?: (data: T, arrivedAt: number) => T | null,
+  store?: Store<T>,
 ): Loaded<T> {
   const [state, setState] = useState<State<T>>({
     data: null,
@@ -89,7 +99,9 @@ export function useLoad<T>(
     try {
       const data = await load(controller.signal);
       if (!controller.signal.aborted) {
-        update({ data, arrivedAt: Date.now(), error: null, loading: false, isUpToDate: true });
+        const arrivedAt = Date.now();
+        update({ data, arrivedAt, error: null, loading: false, isUpToDate: true });
+        store?.write(data, arrivedAt);
       }
     } catch (error) {
       if (controller.signal.aborted) {
@@ -101,13 +113,15 @@ export function useLoad<T>(
         return;
       }
       const reason = error instanceof ApiError ? error : new ApiError("server");
-      update({ error: reason, loading: false, isUpToDate: false });
+      // Not after a 429, because only a session that is not valid gets it here.
+      const stored = current.current.data === null && isUnclear(reason) ? store?.read() : null;
+      update({ ...stored, error: reason, loading: false, isUpToDate: false });
     } finally {
       if (running.current === controller) {
         running.current = null;
       }
     }
-  }, [load, onUnauthorized, update]);
+  }, [load, onUnauthorized, store, update]);
 
   const refresh = useCallback(() => {
     if (!stopped.current) {
@@ -206,6 +220,46 @@ export function useLoad<T>(
       clearInterval(timer);
     };
   }, [expire, refresh, update]);
+
+  // Browsers can keep a page in memory and show it as it was left, with values from before a change on another page.
+  useEffect(() => {
+    const onPageHide = ({ persisted }: PageTransitionEvent) => {
+      // Its answer could be from before such a change, too.
+      if (persisted && !stopped.current) {
+        running.current?.abort();
+        running.current = null;
+      }
+    };
+    const onPageShow = ({ persisted }: PageTransitionEvent) => {
+      if (!persisted) {
+        return;
+      }
+      if (stopped.current) {
+        // Only if the page goes on after what has stopped it, for example a change without an answer.
+        wasInterrupted.current = true;
+      } else {
+        refresh();
+      }
+    };
+    const onOnline = () => {
+      if (stopped.current) {
+        wasInterrupted.current = true;
+      } else {
+        // A request from before could wait for its answer until the timeout.
+        running.current?.abort();
+        running.current = null;
+        refresh();
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [refresh]);
 
   const { data, error, loading, isUpToDate } = state;
   return { data, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume };

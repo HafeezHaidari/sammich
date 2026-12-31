@@ -76,6 +76,15 @@ export function dateIn(timezone: string, milliseconds: number): string {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/**
+ * The day that is today for the server now. Counts from its time, so that a wrong clock of this device does not matter.
+ *
+ * @param arrivedAt time of this device when the data arrived
+ */
+export function todayAt({ timezone, updatedAt }: { timezone: string; updatedAt: string }, arrivedAt: number): string {
+  return dateIn(timezone, Date.parse(updatedAt) + Date.now() - arrivedAt);
+}
+
 /** The time of an instant in a timezone, as forms need it: 07:15. */
 export function timeIn(timezone: string, milliseconds: number): string {
   return new Intl.DateTimeFormat("en", {

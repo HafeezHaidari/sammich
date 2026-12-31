@@ -29,6 +29,8 @@ export default defineConfig({
     baseURL: BASE_URL,
     // The certificate of e2e/proxy.ts is made for each run.
     ignoreHTTPSErrors: true,
+    // Playwright does not see requests that a service worker answers. Only offline.spec.ts lets it work.
+    serviceWorkers: "block",
     locale: "en-US",
     timezoneId: "Europe/Berlin",
     // Traces and screenshots of failures stay off: they could contain the password of the test.
