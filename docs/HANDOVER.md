@@ -1,32 +1,34 @@
 # Handover
 
-Snapshot of 2026-12-31, after the merge of 026. 027 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the merge of 027. 028 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use. Its test on the four platforms is open.
-- **Last task:** [026](tasks/026-install-and-offline.md), installing the dashboard and opening it offline. Reviewed and merged without a correction.
-- **Current task:** [027](tasks/027-four-platforms.md), testing the dashboard on the four platforms, handed over on 2026-12-31. See "027 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is task 028.
+- **Last task:** [027](tasks/027-four-platforms.md), testing the dashboard on the four platforms. Reviewed and merged without a correction.
+- **Current task:** [028](tasks/028-barcode-lookup.md), looking up a barcode in Open Food Facts, handed over on 2026-12-31. See "028 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 027, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 028, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 027 creates `task/027-four-platforms` in `.claude/worktrees/027-four-platforms`.
+None, until the worker of 028 creates `task/028-barcode-lookup` in `.claude/worktrees/028-barcode-lookup`.
 
-## 027 in detail
+## 028 in detail
 
 **Look at this in the review:**
 
-- Results from real browsers with versions and pictures, not from reading. Look at every picture: no secrets, no windows of the user.
-- Corrections in `dashboard/`: each with a test, or a reason why there is none.
-- Everything that was started or downloaded is gone: simulators, emulator, image, containers.
-- Its checklist for the user goes into "Pending user actions". Safari on the Mac is part of it.
+- The answer of Open Food Facts is hostile input. Try an own server with a slow body, a huge body, a redirect, deep nesting and numbers such as `1e999999999`, and look at memory and time.
+- The time limit covers the body too. No connection to the database is held, and no lock that others need.
+- No barcode, name or value in the logs, also with `DEBUG`. Only the barcode, the fields and the `User-Agent` are sent.
+- A result with `FOUND` can be saved unchanged. Compare a few real products with their packages or the page of the source.
+- No test needs the internet, and no dependency was added.
+- The texts of the tool: neutral, and clear that nothing was saved.
 
-**After the merge**, milestone 6 is complete except for the user's own checks. The next task is the barcode lookup of milestone 7.
+**After the merge**, milestone 7 is complete. Milestone 8 follows: README with setup guides, and the release. The address of the repository belongs into the `User-Agent` once it is public.
 
-**Checked for 026 by the overseer:** the whole diff, all pictures of the icon, lint, types, 359 unit tests, build, 1378 backend tests, and CI with all jobs. A throwaway stack with three versions of the dashboard in Chromium: storage and caches, going back with the real page cache while the service worker works, a stopped server, an update while a page of the old version was open, the way back to the version before 026, a session that was revoked while the device was offline, and the real midnight in Adelaide with an open page without a connection. No meal in the logs. **Not repeated:** the 20 repetitions, the runs in Ubuntu, and WebKit outside of CI.
+**Checked for 027 by the overseer:** the whole diff, all ten pictures, lint, types, 359 unit tests, build, and CI with all jobs. In an own simulator with iOS 26.3, Safari stretched a dialog that is a grid to 714 px, and one that is a flex column had 224 px. Every dialog except for the two about targets has exactly the same layout in Chromium as before, at four sizes. Nothing of the worker's simulators, emulator or containers was left. **Not repeated:** its tests of the installed app in the simulators and on Linux, and iOS 18.6, where an own attempt timed out.
 
 ## Pending user actions
 
@@ -39,7 +41,9 @@ None of them blocks the next task. The exact commands for the user's device are 
 5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
 6. **Connect Claude with OAuth** after the update, with [the guide](guides/connect-ai-apps.md#claude). It is the first test with a real app. The connector with the token can stay until it works.
 7. **Try quick logging on the iPhone** with [the guide](guides/quick-logging.md) and the checklist in [report 024](reports/024-quick-logging.md). It works with every version that has tokens. Building the first shortcut takes about 30 minutes.
-8. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
+8. **Try the dashboard on the iPhone and in Safari on the Mac** after the update, with the two checklists in [report 027](reports/027-four-platforms.md#checklist-for-the-user).
+9. **Android:** either try the dashboard once on a real phone, or accept Google's licence `android-sdk-arm-dbt-license` for an emulator. Until then, the README says that Android was not tested.
+10. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
 
 After 1 to 4: tag `milestone-4`.
 
@@ -105,6 +109,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30 and 31:
 
+- **After 027:** lint, types, 359 unit tests and build of the dashboard, and CI with all jobs.
 - **After 026:** lint, types, 359 unit tests and build of the dashboard, 1378 backend tests, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17.5 of them for its tests.
 - **After 025:** lint, types, 313 unit tests and build of the dashboard, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17 of them for its tests.
 - **After 024:** 383 tests of the clients, and CI with all jobs. One end-to-end job needed a second run, see "To check later" in `STATUS.md`.

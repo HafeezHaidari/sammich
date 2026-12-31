@@ -30,7 +30,7 @@
 
 | Name | Label |
 |---|---|
-| `027-four-platforms` | **required** until it is merged. Testing the dashboard on iOS, Android, macOS and Linux. No report yet. |
+| `028-barcode-lookup` | **required** until it is merged. Looking up a barcode in Open Food Facts. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -61,5 +61,6 @@
 | `024-quick-logging` | guide and scripts for logging repeated meals on both phones. Its report has the checklists for real phones. |
 | `025-history` | earlier days in the dashboard, with the same editing as today. Its report has the measurement of when WebKit scrolls to the focus, and how to run the tests in the Ubuntu of CI. |
 | `026-install-and-offline` | the dashboard as an app, with the last day offline, and current values after going back. Its report has what is stored where, and a checklist for real devices. |
+| `027-four-platforms` | the dashboard in Safari on iOS and Chromium on Linux, with two corrections for the iPhone. Its report has the checklists for a real iPhone and Safari on the Mac, and why Android was not possible. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

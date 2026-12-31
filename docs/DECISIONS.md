@@ -16,6 +16,20 @@ None at the moment.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
+## 2026-12-31: Barcode lookup
+
+- **A tool that suggests, and `save_product` that saves.** Anybody can edit Open Food Facts, so the user compares the values with the package first. It also keeps one way to save a product.
+- **Only through MCP.** Neither the dashboard nor quick logging creates products, so a REST endpoint would have no user.
+- **Barcodes are not stored.** A saved product is found by its name. A column would need a migration and a change of `save_product`, and only saves a second lookup. It can follow if it is missed.
+- **Version 3.6 of the API, pinned in the path.** Version 2 is deprecated. The new structure also tells values of the package from those that were estimated from the ingredients. Its makers say that version 3 still changes, so a change can make the lookup `UNAVAILABLE`, but it cannot damage anything.
+- **The check digit is checked.** AI apps read barcodes from photos, and one wrong digit often is another real product. UPC-E with its other check digit is not supported.
+- **The `User-Agent` has no address for contact,** although Open Food Facts asks for one. There is no public one yet, and the user's own must not be sent. Once the repository is public, its address belongs there.
+
+## 2026-12-31: Test on the four platforms
+
+- **027 was merged without Android and Safari on the Mac.** The task allowed "not possible" with a reason. Every image of Android with a usable Chrome needs a licence that was not accepted on the computer, and accepting it is up to the user. Safari would have needed changes of the user's keychain and settings.
+- **Three small problems stay:** the page is scrolled by about 60 px after turning an iPhone back, its keyboard first covers a part of the login, and Chromium loses the last seconds of its storage if it is killed. None of them blocks anything.
+
 ## 2026-12-30: GitHub
 
 - **Private repository `HafeezHaidari/sammich`**, approved by the user. The overseer pushes `main` and milestone tags; workers never push. Making it public remains the user's decision.

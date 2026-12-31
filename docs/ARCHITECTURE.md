@@ -10,6 +10,8 @@ iOS Shortcuts ───── REST ────────────┤
 Android HTTP Shortcuts ── REST ──────┼──► Spring Boot ──► PostgreSQL
 iOS widget ──────── REST, read-only ─┤    MCP + REST       not published
 PWA dashboard ───── REST, session ───┘    + static files
+                                              │
+                                              └──► Open Food Facts, only for lookup_barcode
 ```
 
 - MCP tools and REST controllers are thin adapters over the same services.
@@ -250,6 +252,7 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 |---|---|---|---|
 | `save_product` | `productId?`, `name`, `brand?`, `basis`, `kcal`, `protein`, `carbs`, `fat`, `fibre?`, `polyols?`, `valuesPer?`, `servingSize?` | `status`, `product`, `warnings[]`, `candidates[]` | destructive |
 | `search_products` | `query?`, `limit?` (default 5, maximum 20) | `candidates[]` | read-only |
+| `lookup_barcode` (task 028) | `barcode` | see "Barcode lookup" | read-only, open world |
 | `log_meal` | log request, key optional | log response | not destructive |
 | `get_day` | `date?` (default today) | day | read-only |
 | `update_entry` | `entryId`, and `amount?`, `unit?`, `eatenAt?`, `estimate?` | `entry`, `day` | destructive, idempotent |
@@ -274,6 +277,43 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
   - Each meal gets a new idempotency key. Only a retry of the same call reuses it.
   - Results contain the remaining values of the day and warnings that are meant for the user.
 - Product names and descriptions are data. They are never placed in tool descriptions or instructions.
+
+### Barcode lookup
+
+Built in task 028. `lookup_barcode` asks [Open Food Facts](https://world.openfoodfacts.org) for a product and saves nothing. Only `ASSISTANT` tokens can use it, because there is no REST endpoint.
+
+```json
+{
+  "status": "FOUND",
+  "product": {
+    "name": "Skyr Natur", "brand": "Example Dairy", "basis": "G",
+    "kcal": 63, "protein": 11, "carbs": 4, "fat": 0.2, "fibre": null, "polyols": null,
+    "valuesPer": 100, "servingSize": 150
+  },
+  "problems": [],
+  "warnings": [],
+  "source": {"name": "Open Food Facts", "url": "https://world.openfoodfacts.org/product/4000000000006"}
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `FOUND` | `product` has the fields of `save_product` and can be saved unchanged. |
+| `INCOMPLETE` | The product exists, but `save_product` would reject it. `problems` has the reasons, as `field` and `message` of a `VALIDATION_FAILED`. |
+| `NOT_FOUND` | Open Food Facts does not know it. `product` and `source` are null. |
+| `UNAVAILABLE` | No usable answer, or a limit was reached. `product` and `source` are null. A later try can work. |
+
+- **`barcode`** is a text with 8, 12, 13 or 14 digits and a right check digit (GS1). Spaces and hyphens are removed. Anything else is `VALIDATION_FAILED` without a request, because a misread digit could find another product.
+- **`warnings`** are those of `save_product`, and also `UNIT_UNCLEAR`, see "Basis".
+- **Values** come from one set of `nutrition.input_sets` and are never mixed. Sets with `source` `estimate`, or not `as_sold`, do not count. The first complete one wins, in the order `100ml`, `100g`, `serving`. Without a complete one, it is the one with the most of the four values, in the same order. Complete means energy, protein, carbs and fat.
+- **`valuesPer`** is the amount of the set, for example 20 for a serving of 20 g. A serving without an amount in g or ml does not count.
+- **Energy** is the kcal value. If only kJ is given, it is kJ ÷ 4.184, rounded to a whole number.
+- **Basis** is `ML` if the unit of the set is ml. If it is g but the quantity of the package or serving is in ml, it is `ML` with the warning `UNIT_UNCLEAR`, because the source often has "100 g" for drinks. Otherwise it is `G`.
+- **`servingSize`** is only given if its unit is that of the basis.
+- **Texts:** control characters are removed, and names and brands are cut to 200 characters. Of several brands, the first one counts.
+- **Request:** `GET /api/v3.6/product/{barcode}` with only the needed fields and `User-Agent: Sammich/<version>`. Nothing about the user or the installation is sent.
+- **Limits:** 5 seconds for the whole answer, 256 KB, no redirects, 10 requests per minute for the whole application (Open Food Facts allows 15 per address), and a pause of one minute after 429 or 503.
+- The answer is untrusted, because anybody can edit the source. No connection to the database is held while waiting.
 
 **Protocol**
 
@@ -674,6 +714,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - When the connection comes back, the page loads its data again. This means the event `online` of the browser. A server that was stopped causes none, so "Try again" or returning to the tab helps then.
 - **502, 503 and 504** say that Sammich cannot be reached, because a proxy in front of it sends them.
 - A storage that is missing, full or has something unknown in it changes nothing else.
+- **On the iPhone, the installed app has its own login and storage.** On Linux, it shares both with Chromium.
 
 **Design** follows `docs/design/aerocal/`: colours, fonts, shapes and spacing of `DESIGN.md`, components from `components/`, and the pictures in `screens/`. Where they differ from this document, this document applies.
 
@@ -698,6 +739,8 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 10. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
 11. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key. It does so again when the fonts arrive, because they can move the control below the navigation.
 12. Only `src/lib/storedDay.ts` uses the browser's storage. End-to-end tests block the service worker, except for `offline.spec.ts`.
+13. A `<dialog>` is never a grid itself, because Safari 18 and 26 stretch it to the height of the screen. A flex column works.
+14. The build removes prefixes that only the iPhone needs, because Next.js knows only Safari on the desktop. Check a new property with `-webkit-` in the built CSS.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 
@@ -765,7 +808,8 @@ The app is published only on `127.0.0.1`. A proxy or tunnel in front of it adds 
 - **Credentials** are described under "Authentication". They are never accepted in URLs.
 - **Failed attempts, request size and `Origin`** are limited as described under "Protection against abuse". Forwarded headers are trusted only from configured proxies.
 - **Exceptions without authentication:** static dashboard files, `POST /auth/login`, the metadata and the paths below `/oauth/` from "Connecting AI apps", and the health check on the management port, which is never published.
-- **Logs** contain no bodies, names, values, tokens or authorization headers. PostgreSQL adds row data to constraint errors, so:
+- **The only connection from the app to the internet** is `lookup_barcode`, always to the same address. The input can only change the digits at the end of its path.
+- **Logs** contain no bodies, names, barcodes, values, tokens or authorization headers. PostgreSQL adds row data to constraint errors, so:
   - input is validated before writing
   - the JDBC driver runs with `logServerErrorDetail=false`
   - PostgreSQL runs with `log_error_verbosity=terse` and `log_min_error_statement=panic`
