@@ -103,3 +103,40 @@ Write `docs/reports/025-history.md` and commit it on your branch. Do not ask the
 7. **Deviations** and **Open problems**
 
 If something does not work, say so. Do not weaken a test or criterion to make it pass. End your reply to the user with one line: `025 done` or `025 blocked: <reason>`.
+
+## 8. Correction after the review
+
+The review of commit `2057ddb` found no mistake in the page or in parts 1 to 3. The branch cannot be merged, because CI failed for two reasons. Correct both on the same branch, in the same worktree, as **two separate commits**, and then the report. Sections 1 to 7 stay valid, but change nothing else.
+
+**You may change only** `dashboard/e2e/design.spec.ts`, helpers for it in `dashboard/e2e/fixtures.ts`, the job `e2e` in `.github/workflows/ci.yml`, and `docs/reports/025-history.md`.
+
+**A. The new test depends on the fonts of the computer.** "a font that arrives late does not push the control with the focus below the navigation" failed on GitHub in all five runs that ended, in both browsers and at all sizes, always the same way:
+
+```text
+expect(await top()).toBeGreaterThan(before + 20)
+Expected: > 1065.5
+Received:   1045.5
+```
+
+So nothing moved: the font that is shown first needs as many lines there as the one that arrives late. GitHub uses Ubuntu 24.04 with `fonts-liberation` and what `playwright install --with-deps` adds. The page did nothing wrong, but the test cannot prove anything there.
+
+- The test must make sure by itself that the control moves, with any installed fonts. One way is to change the stylesheet in the answer, so that the first font has a width the test decides. Choose what is simplest.
+- It must still prove that the control moved, and still fail in WebKit without the correction in `Screen.tsx`. Do not remove or loosen either check, and do not skip the test anywhere.
+- Look for other new tests that depend on installed fonts in the same way.
+
+**B. A part of the end-to-end tests can take longer than 30 minutes.** The part WebKit 1 was stopped. A slow package server needed 18 minutes for the installation of the browser. Independent of that, WebKit 2 needed 25 minutes for its tests, and the next task adds more.
+
+- Divide the tests of each browser into three parts instead of two, and set the limit of the job to 45 minutes. Correct names and comments that say "half".
+- All tests must still run exactly once per browser.
+
+**Acceptance criteria of the correction**
+
+1. The test of A passes 20 times in a row in both browsers at all three sizes on macOS, and in Linux with two different sets of fonts: the image of Playwright, and Ubuntu 24.04 prepared as in the job `e2e`, with `npx playwright install --with-deps`. The report names the fonts that were shown first in each.
+2. With the correction in `Screen.tsx` taken out for a moment, it fails in WebKit in all of these environments, 3 of 3 times each. In Chromium it may pass, because Chromium corrects the position itself.
+3. In the same Ubuntu 24.04, `design.spec.ts` and `history.spec.ts` pass completely in both browsers. That is the closest to GitHub without pushing.
+4. For each browser, the lists of the three parts (`--list`) together have exactly the tests of the complete list, none twice. The report has the numbers.
+5. Lint, type check, unit tests, build and all end-to-end tests pass, run with the new division.
+
+**Report:** add a section "Correction after the review" to `docs/reports/025-history.md` with changes, results for each criterion above, and what was not tested. Correct statements in the rest of the report that are no longer true.
+
+End your reply to the user with one line: `025 done` or `025 blocked: <reason>`.

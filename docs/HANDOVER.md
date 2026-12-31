@@ -1,23 +1,31 @@
 # Handover
 
-Snapshot of 2026-12-30, after the merge of 024. 025 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the first review of 025. Its correction is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
 - **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens and the new design.
 - **Last task:** [024](tasks/024-quick-logging.md), quick logging on both phones. Reviewed and merged.
-- **Current task:** [025](tasks/025-history.md), history in the dashboard, handed over on 2026-12-30. See "025 in detail".
+- **Current task:** [025](tasks/025-history.md), history in the dashboard. Built and reviewed, but CI failed. The correction in section 8 of the task was handed over on 2026-12-31. See "025 in detail".
 - **Then:** see "Next" in `STATUS.md`
 - **Tasks with a worker:** 025, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 025 creates `task/025-history` in `.claude/worktrees/025-history`.
+`task/025-history` in `.claude/worktrees/025-history`, also on GitHub, reviewed up to `2057ddb`. Not merged.
 
 ## 025 in detail
 
-**Look at this in the review:**
+**State:** the first review read the whole diff and found no mistake in the page. CI run 52938795960 failed: the new test for fonts that arrive late depends on the fonts of the computer and failed on GitHub in both browsers, and one part of the end-to-end tests was stopped after 30 minutes, 18 of them for a slow package server.
+
+**Look at this in the second review:** only the commits after `2057ddb`, against section 8 of the task. Then push the branch. **CI has to pass completely**, and each part should stay well below 45 minutes. `gh run watch` ends with code 0 also after a failure, so read the result.
+
+**Prepared for after the merge,** in `local/after-025/` on the user's computer: `documents.patch` with the changes of all documents, among them the contract for offline use, and `026-install-and-offline.md`, the next task. In the patch, replace `E2E_TIMES`, and add the correction. The patch was made on `0dc692d`, so parts of `STATUS.md`, `HANDOVER.md` and `INDEX.md` have to be merged by hand.
+
+**Already checked by the overseer:** lint, types, unit tests and build, and a throwaway stack in the timezone `Pacific/Marquesas` during its real midnight: four open pages changed correctly, each with one load. With Chromium's real page cache, a week and a day load again after going back, the today screen does not, which is older than 025. No meal in the logs.
+
+**Points of the first review:**
 
 - Editing must exist only once, and the tests of the today screen must pass unchanged.
 - Dates: device and server in different timezones, New Year, clock changes, and midnight while the page is open.

@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. Task 025 is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. Task 025 is built, but CI failed, so its correction is with a worker.
 
 | Task | State |
 |---|---|
@@ -21,11 +21,11 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 022 Correct the limits for apps that register | merged |
 | 023 Page `/connect`, and the kind `CLAUDE` became `ASSISTANT` | merged |
 | 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | merged, not tested on a phone |
-| 025 History in the dashboard (milestone 6) | **open** |
+| 025 History in the dashboard (milestone 6) | **in correction**, not merged |
 
 ## Next
 
-1. **[Task 025](tasks/025-history.md):** history in the dashboard.
+1. **[Task 025](tasks/025-history.md):** history in the dashboard, its correction in section 8.
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
 3. **Rest of milestone 6:** installation and offline use of the dashboard, tests on the four platforms.
 4. **User:** see "Pending user actions" in `HANDOVER.md`.
@@ -65,6 +65,7 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - **A very slow server can store a change after the dashboard has already loaded the old values.** They then look current until the next refresh. Accepted for now: it needs an answer that takes longer than 15 seconds.
 - **Fields of the targets form that were not edited keep their first values,** also if another client changes them in the meantime. Saving replaces all four. Rare with one user.
+- **Going back can show old values** on the today screen, targets and tokens, if the browser kept the page in memory. They look current until the next refresh. Confirmed in Chromium. Part of the task after 025.
 - ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.
@@ -86,7 +87,7 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - **The page `/connect` in Safari:** going back with its real page cache, and an app on the phone that opens instead of a website. The tests can only imitate both.
 - **One end-to-end test failed once** in 023, "stopped server, on the login and on the today screen" in WebKit, while four stacks ran. It passed 16 times in a row afterwards. If it fails in CI, look at its limit of 5 seconds after the restart.
-- **Another one failed once in CI** for 024, although the dashboard had not changed: "never covers a control with the focus … today screen with 100% text" in WebKit on Linux. It passed when it was repeated, and 60 times on macOS. Task 025 looks for the cause.
+- **Another one failed once in CI** for 024, although the dashboard had not changed: "never covers a control with the focus … today screen with 100% text" in WebKit on Linux. It passed when it was repeated, and 60 times on macOS. It failed again on `main` afterwards. The worker of 025 found the cause: WebKit scrolls a moment after the focus, and a font that arrives late can push the control below the navigation. The branch of 025 corrects both.
 - **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after the test with a real app.
 - **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
 - **The new design on real devices:** the safe areas of an iPhone (tested only in Chromium), the navigation while the address bar shrinks, the button that shows the password together with password managers, and high contrast on Windows.
