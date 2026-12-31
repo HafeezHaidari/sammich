@@ -66,6 +66,10 @@ export class Api {
     expect((await this.context.delete(`/api/v1/tokens/${id}`)).status()).toBe(204);
   }
 
+  async refuseConnection(id: string): Promise<void> {
+    expect((await this.context.post(`/api/v1/connections/${id}`, { data: { allow: false } })).status()).toBe(200);
+  }
+
   async deleteEntry(id: string): Promise<void> {
     expect((await this.context.delete(`/api/v1/entries/${id}`)).status()).toBe(200);
   }

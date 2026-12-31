@@ -48,8 +48,8 @@ export function isUnclear(error: unknown): boolean {
 }
 
 /**
- * Loads the data of a screen, and again when the user returns to the tab. The functions must stay the same between
- * renders.
+ * Loads the data of a screen, and again when the user returns to the tab or goes back to the page. The functions must
+ * stay the same between renders.
  *
  * @param onUnauthorized called once after a 401, with whether data was on the screen. No request follows.
  * @param expire what may still be shown of the data, for example after another day has started: the same object if nothing
@@ -206,6 +206,34 @@ export function useLoad<T>(
       clearInterval(timer);
     };
   }, [expire, refresh, update]);
+
+  // Browsers can keep a page in memory and show it as it was left, with values from before a change on another page.
+  useEffect(() => {
+    const onPageHide = ({ persisted }: PageTransitionEvent) => {
+      // Its answer could be from before such a change, too.
+      if (persisted && !stopped.current) {
+        running.current?.abort();
+        running.current = null;
+      }
+    };
+    const onPageShow = ({ persisted }: PageTransitionEvent) => {
+      if (!persisted) {
+        return;
+      }
+      if (stopped.current) {
+        // Only if the page goes on after what has stopped it, for example a change without an answer.
+        wasInterrupted.current = true;
+      } else {
+        refresh();
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [refresh]);
 
   const { data, error, loading, isUpToDate } = state;
   return { data, error, loading, isUpToDate, refresh, refreshIfOld, change, pause, resume };
