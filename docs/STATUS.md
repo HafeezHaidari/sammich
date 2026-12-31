@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. Task 026 is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which was not tried on a real phone. Task 027 is written and waits for a worker.
 
 | Task | State |
 |---|---|
@@ -22,13 +22,14 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 023 Page `/connect`, and the kind `CLAUDE` became `ASSISTANT` | merged |
 | 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | merged, not tested on a phone |
 | 025 History in the dashboard (milestone 6) | merged |
-| 026 Install the dashboard and open it offline (milestone 6) | **open** |
+| 026 Install the dashboard and open it offline (milestone 6) | merged |
+| 027 Test the dashboard on the four platforms (milestone 6) | **open** |
 
 ## Next
 
-1. **[Task 026](tasks/026-install-and-offline.md):** install the dashboard and open it offline.
+1. **[Task 027](tasks/027-four-platforms.md):** test the dashboard on the four platforms with simulators, and correct what does not work. It is the last one of milestone 6.
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
-3. **Rest of milestone 6:** tests on the four platforms.
+3. **Milestone 7:** barcode lookup with Open Food Facts.
 4. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
@@ -40,7 +41,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
 | 4 | Hosting decision, deployment, backups (task 015) | works on a real installation. Open there: restart, backup on a second device, check of a restore |
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
-| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | today screen, editing, targets, tokens, design and history done |
+| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built. Open: the test on the four platforms |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | open |
 | 8 | README with setup guides, release | open |
 
@@ -53,7 +54,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 - **Memory**, limits of 512 MB (app) and 256 MB (database), arm64: 215 and 83 MiB after start, at most 382 and 207 MiB under heavy load (task 012). The dashboard changes little (task 014).
 - **Whole installation:** also the backup container with 2 to 20 MiB and Tailscale with 20 to 61 MiB, the latter only without a login (task 015).
 - **Smallest limit of the app that survives load:** 320 MB.
-- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 153 KB, the same files for all. Fonts: 74 KB on most pages, 110 KB on the today screen. Picture of the login: 17 KB.
+- **Image:** 628 MB unpacked, 180 MB to download. JavaScript of each page of the dashboard: 156 KB, the same files for all. For offline use, a device stores 31 files with 963 KB. Fonts: 74 KB on most pages, 110 KB on the today screen. Picture of the login: 17 KB.
 - **A year of meals:** 756 KB per backup, 12 seconds for a restore.
 
 ## Needed from the user
@@ -66,7 +67,8 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - **A very slow server can store a change after the dashboard has already loaded the old values.** They then look current until the next refresh. Accepted for now: it needs an answer that takes longer than 15 seconds.
 - **Fields of the targets form that were not edited keep their first values,** also if another client changes them in the meantime. Saving replaces all four. Rare with one user.
-- **Going back can show old values** on the today screen, targets and tokens, if the browser kept the page in memory. They look current until the next refresh. Confirmed in Chromium. Task 026 corrects it.
+- **Two tabs and a logout:** if one tab logs out in the moment in which another gets the day, that tab stores it again. Its next request gets a 401 and removes it.
+- **Offline after a logout,** a page that the browser kept in memory can show its old values once more, marked as old.
 - ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.
@@ -86,6 +88,7 @@ See "Pending user actions" in `HANDOVER.md`.
 
 **To check later**
 
+- **Cloudflare and other proxies that change pages** prevent storing the files for offline use, because their hashes do not match then. Not tested. Everything else works.
 - **The page `/connect` in Safari:** going back with its real page cache, and an app on the phone that opens instead of a website. The tests can only imitate both.
 - **One end-to-end test failed once** in 023, "stopped server, on the login and on the today screen" in WebKit, while four stacks ran. It passed 16 times in a row afterwards. If it fails in CI, look at its limit of 5 seconds after the restart.
 - **The unstable test "never covers a control with the focus …"** in WebKit on Linux is explained and corrected (025): WebKit scrolls a moment after the focus, and a font that arrived late could push the control below the navigation. If it fails again, the cause is a new one.

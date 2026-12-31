@@ -77,6 +77,9 @@ Settled during task 015:
 - **`manifest.json` instead of `manifest.webmanifest`,** because the backend already serves JSON with the right type.
 - **Going back is corrected in the same task,** because it changes the same code. The today screen kept its old values, which the overseer confirmed in Chromium with its real page cache.
 - **Tests on the four platforms are the task after that,** with simulators where possible.
+- **026 was merged although four existing tests changed for a reason its criterion did not name.** The page now loads by itself when the connection comes back, so their button "Try again" was gone too early. They expect the same as before.
+- **After a logout without a connection, going back can show the old values once more,** marked as old, if the browser kept the page in memory. Accepted: without an answer of the server, the page cannot know about the logout.
+- **Safari on the Mac is tested by the user,** not in task 027. It needs a trusted certificate or a changed setting on the user's computer, and the real installation has HTTPS anyway.
 
 ## 2026-12-30: History
 

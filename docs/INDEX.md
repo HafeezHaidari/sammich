@@ -20,6 +20,7 @@
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
 | `docs/guides/quick-logging.md` | logging repeated meals with Shortcuts on the iPhone and HTTP Shortcuts on Android. Tests read its texts. | on demand: quick logging and support for the user |
+| `docs/guides/install-dashboard.md` | installing the dashboard on phones and computers, and what works without a connection | on demand: installation, offline use and support for the user |
 | `docs/HOSTING.md` | comparison of hosting options | history: superseded by "Hosting" in `DECISIONS.md` and the guide for self-hosting |
 | `docs/guides/connect-ai-apps.md` | connecting ChatGPT, Gemini, Mistral, Claude and others | on demand: AI apps and support for the user |
 
@@ -29,7 +30,7 @@
 
 | Name | Label |
 |---|---|
-| `026-install-and-offline` | **required** until it is merged. Installing the dashboard and opening it offline. No report yet. |
+| `027-four-platforms` | **required** until it is merged. Testing the dashboard on iOS, Android, macOS and Linux. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -59,5 +60,6 @@
 | `023-connect-page` | the page on which the owner allows an AI app, and the kind `ASSISTANT` instead of `CLAUDE`. Its report has all texts of the page. |
 | `024-quick-logging` | guide and scripts for logging repeated meals on both phones. Its report has the checklists for real phones. |
 | `025-history` | earlier days in the dashboard, with the same editing as today. Its report has the measurement of when WebKit scrolls to the focus, and how to run the tests in the Ubuntu of CI. |
+| `026-install-and-offline` | the dashboard as an app, with the last day offline, and current values after going back. Its report has what is stored where, and a checklist for real devices. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.

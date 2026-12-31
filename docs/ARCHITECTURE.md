@@ -659,19 +659,20 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Serving:** `sammich.dashboard` lists the files of the export at startup, so no other file can be reached. Files with a hash in their name are cached for a year, all others are checked before every use. Unknown paths outside of `/api/` and `/mcp` show the 404 page of the dashboard. Only these files are compressed, because answers of the API can contain a token. A new page `src/app/example/page.tsx` is served at `/example` without changes in the backend. `sammich.dashboard.location` can point to a local build; without the files, the backend works without a dashboard.
 
-**Going back:** a browser can keep a page in memory and show it unchanged. Every page then loads its data again (task 026, until then only the history). The dialog with a new token is closed when its page is left, and a decision on `/connect` is never offered again.
+**Going back:** a browser can keep a page in memory and show it unchanged. Every page then loads its data again, through `useLoad`. A request from before leaving is stopped, because its answer could have the old values. The dialog with a new token is closed when its page is left, and a decision on `/connect` is never offered again.
 
-**Installation and offline use** (task 026)
+**Installation and offline use**
 
 - **Manifest:** `/manifest.json`, a plain file. `id`, `start_url` and `scope` are `/`, `display` is `standalone`, `name` and `short_name` are "Sammich". Icons as PNG with 192 and 512 px, and a separate one with 512 px and the purpose `maskable`. iOS gets an `apple-touch-icon` with 180 px. The bar of the browser has the colour of the page in both modes.
-- **The service worker** `/sw.js` only knows static files. It never answers a request to `/api/`, `/oauth/`, `/mcp`, another origin or an unknown path, and never one for `/connect`, which also does not register it.
+- **The service worker** `/sw.js` only knows static files. It never answers a request to `/api/`, `/oauth/`, `/mcp`, another origin or an unknown path, and never one for `/connect`, which also does not register it. The 404 page is not stored.
 - **Pages come from the server first.** Only without an answer within 5 seconds, or with a 5xx, the stored page is used. So an update is visible at once, and no page has to be reloaded for it. Files with a hash in their name come from the cache first.
-- **All files of one version are stored together or not at all,** in a cache with the name of the version. A new version removes the old one.
-- **One day is stored:** the last answer that the today screen has shown, with the time it arrived, in `localStorage` under one key. It is shown only if loading fails, always marked as old and with its time, as after a failed refresh. If its `date` is over in its `timezone`, it is removed and not shown.
+- **All files of one version are stored together or not at all,** in a cache with the name of the version. The browser compares each file with its hash, so none can be from another version. A new version removes the old one. `scripts/make-service-worker.mjs` writes the list after `next build`. A proxy that changes the files, for example by adding a script, prevents storing them. Everything else keeps working.
+- **One day is stored:** the last answer that the today screen has shown, with the time it arrived, in `localStorage` under one key. It is shown only if Sammich gives no answer or a 5xx, not after a 403 or 429, always marked as old and with its time, as after a failed refresh. If its `date` is over in its `timezone`, it is removed and not shown. The same applies if it arrived in the future, because the clock of the device was changed then.
 - **It is removed** at the logout and with every 401, before the login appears. A session that was revoked elsewhere is only noticed with a connection.
 - History, targets and tokens store no data. Offline, they open and say that Sammich cannot be reached.
 - **Changes need a connection.** Nothing is queued or repeated.
-- When the connection comes back, the page loads its data again.
+- When the connection comes back, the page loads its data again. This means the event `online` of the browser. A server that was stopped causes none, so "Try again" or returning to the tab helps then.
+- **502, 503 and 504** say that Sammich cannot be reached, because a proxy in front of it sends them.
 - A storage that is missing, full or has something unknown in it changes nothing else.
 
 **Design** follows `docs/design/aerocal/`: colours, fonts, shapes and spacing of `DESIGN.md`, components from `components/`, and the pictures in `screens/`. Where they differ from this document, this document applies.
@@ -696,6 +697,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 9. `DayScreen` is a day with its entries and their dialog, used by the today screen and the history. Dates without a time are calculated only in `src/lib/dates.ts`, in UTC.
 10. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
 11. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key. It does so again when the fonts arrive, because they can move the control below the navigation.
+12. Only `src/lib/storedDay.ts` uses the browser's storage. End-to-end tests block the service worker, except for `offline.spec.ts`.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 

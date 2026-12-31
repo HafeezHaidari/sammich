@@ -1,41 +1,39 @@
 # Handover
 
-Snapshot of 2026-12-31, after the merge of 025. 026 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the merge of 026. 027 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design and the history.
-- **Last task:** [025](tasks/025-history.md), history in the dashboard. Corrected once, reviewed and merged.
-- **Current task:** [026](tasks/026-install-and-offline.md), installing the dashboard and opening it offline, handed over on 2026-12-31. See "026 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use. Its test on the four platforms is open.
+- **Last task:** [026](tasks/026-install-and-offline.md), installing the dashboard and opening it offline. Reviewed and merged without a correction.
+- **Current task:** [027](tasks/027-four-platforms.md), testing the dashboard on the four platforms, handed over on 2026-12-31. See "027 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 026, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 027, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 026 creates `task/026-install-and-offline` in `.claude/worktrees/026-install-and-offline`.
+None, until the worker of 027 creates `task/027-four-platforms` in `.claude/worktrees/027-four-platforms`.
 
-## 026 in detail
+## 027 in detail
 
 **Look at this in the review:**
 
-- What is in the caches and in `localStorage`, on every page, also after a logout, a 401 and with `/connect`. Nothing of the API except for one day.
-- An update from one build to another, with the connection breaking in between. A service worker with a mistake stays on the devices, so this is the riskiest part.
-- The stored day around midnight, with a device in another timezone.
-- Going back with the real page cache. Playwright turns it off and its old headless mode does not have it: start Chromium with `channel: "chromium"` and without `--disable-back-forward-cache`, and go back with `history.back()` inside of the page.
-- `/connect` and the dialog with a new token must not change through the reload after going back.
-- The duration of the end-to-end tests in CI, limit 45 minutes for each of the three parts per browser.
+- Results from real browsers with versions and pictures, not from reading. Look at every picture: no secrets, no windows of the user.
+- Corrections in `dashboard/`: each with a test, or a reason why there is none.
+- Everything that was started or downloaded is gone: simulators, emulator, image, containers.
+- Its checklist for the user goes into "Pending user actions". Safari on the Mac is part of it.
 
-**After the merge**, the next task is testing installation, login and the today screen on the four platforms, with simulators where possible.
+**After the merge**, milestone 6 is complete except for the user's own checks. The next task is the barcode lookup of milestone 7.
 
-**Checked for 025 by the overseer:** the whole diff, CI with all jobs, and a throwaway stack in the timezone `Pacific/Marquesas` during its real midnight: four open pages changed correctly, each with one load. With Chromium's real page cache, a week and a day load again after going back, the today screen does not (part 1 of 026). No meal in the logs. Its first CI run failed, see `DECISIONS.md`. The corrected test passed 12 of 12 times on macOS, and failed in WebKit 9 of 9 times without the correction of the page. **Not repeated:** the measurements of the worker in Linux, and the 20 repetitions. `gh run watch` ends with code 0 also after a failure, so read the result of each job.
+**Checked for 026 by the overseer:** the whole diff, all pictures of the icon, lint, types, 359 unit tests, build, 1378 backend tests, and CI with all jobs. A throwaway stack with three versions of the dashboard in Chromium: storage and caches, going back with the real page cache while the service worker works, a stopped server, an update while a page of the old version was open, the way back to the version before 026, a session that was revoked while the device was offline, and the real midnight in Adelaide with an open page without a connection. No meal in the logs. **Not repeated:** the 20 repetitions, the runs in Ubuntu, and WebKit outside of CI.
 
 ## Pending user actions
 
 None of them blocks the next task. The exact commands for the user's device are in `local/INSTANCE.md`.
 
 1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
-2. **Update the installation:** copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`. It brings editing, targets, the tokens page, the new design, limits for the logs, and connecting AI apps with OAuth. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
+2. **Update the installation:** copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`. It brings editing, targets, the tokens page, the new design, limits for the logs, connecting AI apps with OAuth, the history, and the dashboard as an app. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
 3. **Set up the daily copy of the backups** on a second device with [the guide](guides/self-hosting.md#copies-on-a-second-device).
 4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
 5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
@@ -107,6 +105,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30 and 31:
 
+- **After 026:** lint, types, 359 unit tests and build of the dashboard, 1378 backend tests, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17.5 of them for its tests.
 - **After 025:** lint, types, 313 unit tests and build of the dashboard, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17 of them for its tests.
 - **After 024:** 383 tests of the clients, and CI with all jobs. One end-to-end job needed a second run, see "To check later" in `STATUS.md`.
 - **After 023:** 1373 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
