@@ -603,7 +603,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - Errors of the server with a `field` are shown next to that field, all others above the buttons. The input stays.
 - A refresh in the background never closes a dialog or changes what was typed.
 
-**History page** (`/history`, task 025)
+**History page** (`/history`)
 
 - **A week** (`/history`, or `/history?week=2026-12-21` with its Monday) lists its days, the newest first: date, kcal consumed with target, remaining value and a bar, protein, and a mark for estimates. A day without entries says so. Days after today are not listed. Links lead to the week before and, except in the current week, to the next one.
 - **A day** (`/history?date=2026-12-28`) shows the same as the today screen, with its date as heading and the same way to edit and delete entries. Links lead to its week and to the days before and after it, but not to days after today. The day of today in the list leads to the today screen.
@@ -612,6 +612,10 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - Exactly one parameter with a real date in the allowed range is accepted. A `week` that is not a Monday shows the week with this day. Everything else is never sent: the page says that the address is not valid and links to the current week.
 - The parameters are part of normal links, so going back, reloading and the login lead to the same place.
 - If an entry moves to another day, a message names that day, as on the today screen.
+- **After the current week:** a week says that it has not started yet, and loads no days. A single day can be opened, because an entry can be up to 24 hours ahead. Neither is linked.
+- **A day without targets** says so without a link to the targets, because targets cannot start in the past.
+- The first week of the API is linked as `?week=2000-01-01`, because its Monday is before the first valid day.
+- **After midnight in the server's timezone,** the data stays, but its last day is not called today any more, and the page loads once.
 
 **Targets page** (`/targets`)
 
@@ -655,6 +659,21 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Serving:** `sammich.dashboard` lists the files of the export at startup, so no other file can be reached. Files with a hash in their name are cached for a year, all others are checked before every use. Unknown paths outside of `/api/` and `/mcp` show the 404 page of the dashboard. Only these files are compressed, because answers of the API can contain a token. A new page `src/app/example/page.tsx` is served at `/example` without changes in the backend. `sammich.dashboard.location` can point to a local build; without the files, the backend works without a dashboard.
 
+**Going back:** a browser can keep a page in memory and show it unchanged. Every page then loads its data again (task 026, until then only the history). The dialog with a new token is closed when its page is left, and a decision on `/connect` is never offered again.
+
+**Installation and offline use** (task 026)
+
+- **Manifest:** `/manifest.json`, a plain file. `id`, `start_url` and `scope` are `/`, `display` is `standalone`, `name` and `short_name` are "Sammich". Icons as PNG with 192 and 512 px, and a separate one with 512 px and the purpose `maskable`. iOS gets an `apple-touch-icon` with 180 px. The bar of the browser has the colour of the page in both modes.
+- **The service worker** `/sw.js` only knows static files. It never answers a request to `/api/`, `/oauth/`, `/mcp`, another origin or an unknown path, and never one for `/connect`, which also does not register it.
+- **Pages come from the server first.** Only without an answer within 5 seconds, or with a 5xx, the stored page is used. So an update is visible at once, and no page has to be reloaded for it. Files with a hash in their name come from the cache first.
+- **All files of one version are stored together or not at all,** in a cache with the name of the version. A new version removes the old one.
+- **One day is stored:** the last answer that the today screen has shown, with the time it arrived, in `localStorage` under one key. It is shown only if loading fails, always marked as old and with its time, as after a failed refresh. If its `date` is over in its `timezone`, it is removed and not shown.
+- **It is removed** at the logout and with every 401, before the login appears. A session that was revoked elsewhere is only noticed with a connection.
+- History, targets and tokens store no data. Offline, they open and say that Sammich cannot be reached.
+- **Changes need a connection.** Nothing is queued or repeated.
+- When the connection comes back, the page loads its data again.
+- A storage that is missing, full or has something unknown in it changes nothing else.
+
 **Design** follows `docs/design/aerocal/`: colours, fonts, shapes and spacing of `DESIGN.md`, components from `components/`, and the pictures in `screens/`. Where they differ from this document, this document applies.
 
 - **Only what Sammich has is shown.** Water, activity, streaks, greetings by name, profile, notifications, planned meals, meal types, "Log meal", "Meals", "Trends", e-mail, "Forgot password", "Keep me signed in" and "Create an account" are left out, without placeholders.
@@ -674,8 +693,9 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 6. CSS Modules, and sizes in `rem`. Inline styles and scripts are blocked. Colours, fonts, radii and spacing are variables in `globals.css`, the only file with colours apart from the logo and the icon. A new colour goes there for both modes, and into the pairs of `colors.test.ts`. The widget has the same values.
 7. Logic is tested with Vitest, screens in `e2e/`. Each new state goes into `e2e/states.ts`, which covers it with accessibility checks and screenshots.
 8. `Screen` is the frame of every page behind the login, except for `/connect`, which has its own frame with the class `narrow`. A new page is added to its `LINKS`, with an icon. Forms use `Field`, `NumberField` and `FormErrors`, dialogs `Dialog` and `Question`.
-9. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
-10. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key.
+9. `DayScreen` is a day with its entries and their dialog, used by the today screen and the history. Dates without a time are calculated only in `src/lib/dates.ts`, in UTC.
+10. Only `transform` is animated, and only if the system does not ask for less motion. A half faded text has too little contrast.
+11. Pictures that only decorate are CSS backgrounds. A control that gets the focus from the keyboard is scrolled into view by a script in `Screen`, because WebKit ignores `scroll-margin` for the Tab key. It does so again when the fonts arrive, because they can move the control below the navigation.
 
 **Accessibility:** WCAG 2.2 AA, touch targets of at least 44 px, light and dark mode by system setting, no motion if the system asks for less.
 

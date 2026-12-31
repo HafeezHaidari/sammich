@@ -1,42 +1,34 @@
 # Handover
 
-Snapshot of 2026-12-31, after the first review of 025. Its correction is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the merge of 025. 026 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens and the new design.
-- **Last task:** [024](tasks/024-quick-logging.md), quick logging on both phones. Reviewed and merged.
-- **Current task:** [025](tasks/025-history.md), history in the dashboard. Built and reviewed, but CI failed. The correction in section 8 of the task was handed over on 2026-12-31. See "025 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design and the history.
+- **Last task:** [025](tasks/025-history.md), history in the dashboard. Corrected once, reviewed and merged.
+- **Current task:** [026](tasks/026-install-and-offline.md), installing the dashboard and opening it offline, handed over on 2026-12-31. See "026 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 025, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** 026, as soon as the user has passed it on. Look at the branch before issuing anything else.
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-`task/025-history` in `.claude/worktrees/025-history`, also on GitHub, reviewed up to `2057ddb`. Not merged.
+None, until the worker of 026 creates `task/026-install-and-offline` in `.claude/worktrees/026-install-and-offline`.
 
-## 025 in detail
+## 026 in detail
 
-**State:** the first review read the whole diff and found no mistake in the page. CI run 52938795960 failed: the new test for fonts that arrive late depends on the fonts of the computer and failed on GitHub in both browsers, and one part of the end-to-end tests was stopped after 30 minutes, 18 of them for a slow package server.
+**Look at this in the review:**
 
-**Look at this in the second review:** only the commits after `2057ddb`, against section 8 of the task. Then push the branch. **CI has to pass completely**, and each part should stay well below 45 minutes. `gh run watch` ends with code 0 also after a failure, so read the result.
+- What is in the caches and in `localStorage`, on every page, also after a logout, a 401 and with `/connect`. Nothing of the API except for one day.
+- An update from one build to another, with the connection breaking in between. A service worker with a mistake stays on the devices, so this is the riskiest part.
+- The stored day around midnight, with a device in another timezone.
+- Going back with the real page cache. Playwright turns it off and its old headless mode does not have it: start Chromium with `channel: "chromium"` and without `--disable-back-forward-cache`, and go back with `history.back()` inside of the page.
+- `/connect` and the dialog with a new token must not change through the reload after going back.
+- The duration of the end-to-end tests in CI, limit 45 minutes for each of the three parts per browser.
 
-**Prepared for after the merge,** in `local/after-025/` on the user's computer: `documents.patch` with the changes of all documents, among them the contract for offline use, and `026-install-and-offline.md`, the next task. In the patch, replace `E2E_TIMES`, and add the correction. The patch was made on `0dc692d`, so parts of `STATUS.md`, `HANDOVER.md` and `INDEX.md` have to be merged by hand.
+**After the merge**, the next task is testing installation, login and the today screen on the four platforms, with simulators where possible.
 
-**Already checked by the overseer:** lint, types, unit tests and build, and a throwaway stack in the timezone `Pacific/Marquesas` during its real midnight: four open pages changed correctly, each with one load. With Chromium's real page cache, a week and a day load again after going back, the today screen does not, which is older than 025. No meal in the logs.
-
-**Points of the first review:**
-
-- Editing must exist only once, and the tests of the today screen must pass unchanged.
-- Dates: device and server in different timezones, New Year, clock changes, and midnight while the page is open.
-- A slow answer must not appear under another week or day.
-- No sum or average is calculated in the browser.
-- Part 1, the test that fails sometimes: the measurement on Linux has to justify what was changed. A longer wait alone is not a reason.
-- The duration of the end-to-end tests in CI. The slowest part took 17 minutes for 023, and the limit is 30.
-
-**After the merge**, the next task is installing the dashboard and using it offline.
-
-**Checked for 024 by the overseer:** the guide, the scripts and tests, 383 tests of the clients, CI, and a throwaway stack. The unchanged scripts and the texts of the iPhone guide got the promised answers: 200, 201, the same key again, a duplicate, an amount as text, a wrong ID, 401, 403 and 429, and `1,5` was stored as 1.5. The functions of the app HTTP Shortcuts were compared with its source code: scope of "Global Scripting", key of `showSelection`, cancelled dialogs, `Content-Type`, and answers without a connection. **Not repeated:** the shortcuts in Apple's simulator.
+**Checked for 025 by the overseer:** the whole diff, CI with all jobs, and a throwaway stack in the timezone `Pacific/Marquesas` during its real midnight: four open pages changed correctly, each with one load. With Chromium's real page cache, a week and a day load again after going back, the today screen does not (part 1 of 026). No meal in the logs. Its first CI run failed, see `DECISIONS.md`. The corrected test passed 12 of 12 times on macOS, and failed in WebKit 9 of 9 times without the correction of the page. **Not repeated:** the measurements of the worker in Linux, and the 20 repetitions. `gh run watch` ends with code 0 also after a failure, so read the result of each job.
 
 ## Pending user actions
 
@@ -103,7 +95,7 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 | `dashboard/` | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | all checks without a browser, Node 24 |
 | `clients/ios-widget/`, `clients/ios-shortcuts/`, `clients/android-http-shortcuts/` | `node --test` | tests of the clients, Node 24, nothing to install |
 | `dashboard/` | `npx playwright install chromium webkit` | the browsers for the tests. macOS can delete them from its cache. |
-| `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 13 minutes each. Four parts at once take 7 to 9 minutes: `E2E_STACK=1` to `4`, each browser with `--fully-parallel --shard=1/2` and `2/2`. |
+| `dashboard/` | `npm run e2e -- --project='chromium-*'`, the same with `webkit-*` | end-to-end tests with their own stack, about 13 minutes each. Up to four parts can run at once with different numbers in `E2E_STACK`: `--fully-parallel` and `--shard=1/3` to `3/3` per browser, about 20 minutes for all. |
 | root | `docker compose up --build -d --wait` | development stack at <http://localhost:8080>, needs `.env` |
 | root | `docker compose -p sammich-check up --build -d --wait` | the same as a throwaway copy. Do it in a fresh clone with its own `.env` and another `SAMMICH_HTTP_PORT`, and remove it with `docker compose -p sammich-check down --volumes`. |
 | root | `SAMMICH_TOKEN=… scripts/load-test.py load flood logins slow` | load test, only for a throwaway stack. The token has the kind `ASSISTANT`. |
@@ -113,8 +105,9 @@ The complete list, with accepted limits, is in `STATUS.md` under "Open problems"
 
 To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAMMICH_VERSION`, `SAMMICH_IMAGE`, `SAMMICH_HTTP_PORT` and `SAMMICH_NETWORK` in its `.env`, and add `COMPOSE_PROJECT_NAME=sammich-check`.
 
-**Last results**, on 2026-12-30:
+**Last results**, on 2026-12-30 and 31:
 
+- **After 025:** lint, types, 313 unit tests and build of the dashboard, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17 of them for its tests.
 - **After 024:** 383 tests of the clients, and CI with all jobs. One end-to-end job needed a second run, see "To check later" in `STATUS.md`.
 - **After 023:** 1373 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
 - **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all nine tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.

@@ -67,8 +67,22 @@ Settled during task 015:
 - **No wildcards in redirect addresses.** Google's page writes the six addresses of Gemini with `*` at the end. A [report of a user](https://discuss.ai.google.dev/t/gemini-app-spark-custom-apps-mcp-oauth-never-exchanges-the-code-cannot-complete-request-on-oauth-redirect-googleusercontent-com/186405) shows a complete address in use, and exact comparison is what the standard demands.
 - **Gemini is not promised.** In the same report, the server accepted all six addresses, but Gemini never exchanged the code.
 
+## 2026-12-31: Installation and offline use
+
+- **Offline, only the last day of the today screen is shown.** That is what the owner opens the app for. Every other page would need more health data on the device.
+- **The day is stored readable on the device.** A key next to it would protect nothing. It is one day, and disappears with the logout. A lost phone keeps it until it reaches Sammich again after its session was revoked.
+- **It is shown after a failure and not while loading.** Otherwise, every start would first show old values.
+- **No changes while offline.** A queue could store a change twice or over a newer one, and AI apps change the same entries.
+- **Pages come from the server first,** although the cache would be faster. The usual way, cache first, shows the version before the last one after every update.
+- **`manifest.json` instead of `manifest.webmanifest`,** because the backend already serves JSON with the right type.
+- **Going back is corrected in the same task,** because it changes the same code. The today screen kept its old values, which the overseer confirmed in Chromium with its real page cache.
+- **Tests on the four platforms are the task after that,** with simulators where possible.
+
 ## 2026-12-30: History
 
+- **025 was merged with one known gap,** the one above about going back. It is older than 025 and no criterion covered it.
+- **025 was corrected before the merge.** Its new test depended on the fonts of the computer and failed only on GitHub. A test that needs a certain layout has to create it itself.
+- **CI runs three parts per browser with 45 minutes each.** With two parts and 30 minutes, a slow package server was enough to stop one. All runs until then used about 1,150 minutes, and a private repository has a monthly limit.
 - **Weeks and days, without averages or charts.** Trends come after v1 together with `log_weight`. An average would also have to come from the server, because the dashboard calculates nothing.
 - **Weeks start on Monday,** as in ISO 8601 and in the default timezone's region. A setting for it is not worth its cost.
 - **Dates are in the address,** so that going back and reloading work without code of our own.

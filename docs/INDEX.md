@@ -29,7 +29,7 @@
 
 | Name | Label |
 |---|---|
-| `025-history` | **required** until it is merged. Earlier days in the dashboard. Section 8 is the correction after the review. Its report is on the branch. |
+| `026-install-and-offline` | **required** until it is merged. Installing the dashboard and opening it offline. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -58,5 +58,6 @@
 | `022-oauth-app-limits` | 10 redirect addresses, and the oldest waiting app makes room. Its report explains the order of the locks. |
 | `023-connect-page` | the page on which the owner allows an AI app, and the kind `ASSISTANT` instead of `CLAUDE`. Its report has all texts of the page. |
 | `024-quick-logging` | guide and scripts for logging repeated meals on both phones. Its report has the checklists for real phones. |
+| `025-history` | earlier days in the dashboard, with the same editing as today. Its report has the measurement of when WebKit scrolls to the focus, and how to run the tests in the Ubuntu of CI. |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.
