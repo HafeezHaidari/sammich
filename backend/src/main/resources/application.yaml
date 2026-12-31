@@ -42,13 +42,14 @@ spring:
           Sammich is the user's own nutrition tracker. It stores food products with the values of their labels, logs
           meals, and compares each day with the user's targets. The server converts and calculates all values, so
           label values and amounts are passed on as they are. Energy is always kcal, not kJ. Products are found with
-          search_products before they are saved or logged; when several candidates fit, the user decides. Food without
-          a fitting product can be logged as an estimate, and the user should know that it is one. Targets are suggested
-          by suggest_targets, which does all calculations and saves nothing. Missing inputs are asked for and never
-          guessed, and the daily routine the user describes is matched to an activity level. The suggestion is shown to
-          the user together with its assumptions and warnings, and set_targets is called only after the user has
-          explicitly agreed to the values. Results contain the remaining values of the day and warnings that are meant
-          for the user.
+          search_products before they are saved or logged; when several candidates fit, the user decides.
+          lookup_barcode suggests the values of a packaged product from a public database that anybody can edit, so
+          the user compares them with the package before save_product stores them. Food without a fitting product can
+          be logged as an estimate, and the user should know that it is one. Targets are suggested by suggest_targets,
+          which does all calculations and saves nothing. Missing inputs are asked for and never guessed, and the daily
+          routine the user describes is matched to an activity level. The suggestion is shown to the user together
+          with its assumptions and warnings, and set_targets is called only after the user has explicitly agreed to
+          the values. Results contain the remaining values of the day and warnings that are meant for the user.
         capabilities:
           tool: true
           resource: false
@@ -78,6 +79,11 @@ server:
     accept-count: 100
     # Closes connections that send nothing for this long, so that they do not keep a place.
     connection-timeout: 20s
+
+sammich:
+  open-food-facts:
+    # Only for tests, which replace it with a local server.
+    url: https://world.openfoodfacts.org
 
 # The management port must never be published.
 management:
@@ -118,3 +124,6 @@ logging:
     org.springframework.ai.mcp.server.webmvc.transport: "off"
     # Name of the client, unknown methods, and parameters that cannot be read.
     io.modelcontextprotocol: "off"
+    # Addresses with a barcode, and answers of Open Food Facts.
+    jdk.httpclient: "off"
+    jdk.internal.httpclient: "off"
