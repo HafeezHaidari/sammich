@@ -164,6 +164,13 @@ test.describe("navigation at the bottom", () => {
       await held;
       await route.continue();
     });
+    // The fonts that are shown first depend on the computer, and one of them can need as many lines as those of the page.
+    // At twice their size, those of the page need more lines than any of them.
+    await page.route("**/*.css", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll("@font-face{", "@font-face{size-adjust:200%;");
+      await route.fulfill({ response, body });
+    });
     // The page has not loaded completely until the fonts are there.
     await page.goto("/", { waitUntil: "commit" });
     await submitPassword(page, ownerPassword());
