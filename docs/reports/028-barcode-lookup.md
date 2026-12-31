@@ -22,8 +22,7 @@
 
 - A value with another unit than expected (such as mg), or with too many digits, counts as missing. So does a serving size of 0 or less.
 - Halves of surrogate pairs are removed from texts too, because `save_product` refuses them.
-- Without a usable set, `valuesPer` is null, and the basis comes from the package or serving, without `UNIT_UNCLEAR`.
-- A 404 without `product_not_found` is `UNAVAILABLE`.
+- Without a usable set, `valuesPer` is null, and the basis comes from the package or serving, without `UNIT_UNCLEAR`. A 404 without `product_not_found` is `UNAVAILABLE`.
 
 **Open problems**
 
