@@ -150,11 +150,9 @@ Requested by the user on 2026-12-31.
 ## Handing over
 
 1. Write the task and commit it before you hand it over.
-2. End the reply with one short block per worker that can be pasted: `/clear`, how to create the worktree, the file to read, and the instruction to execute it completely. Name the model and the effort level above the block. Example:
+2. End the reply with one short block per worker that can be pasted: how to create the worktree, the file to read, and the instruction to execute it completely. Above the block, name the model and the effort level, and tell the user to type `/clear` first or open a new session. A worker cannot run `/clear` itself, and inside of the block it is only text. Example:
 
 ```text
-Run `/clear` first.
-
 You are a worker on Sammich. Create your own worktree from the main checkout:
 git worktree add .claude/worktrees/NNN-name -b task/NNN-name main
 Work only in that worktree.
