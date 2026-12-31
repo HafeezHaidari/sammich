@@ -252,7 +252,7 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 |---|---|---|---|
 | `save_product` | `productId?`, `name`, `brand?`, `basis`, `kcal`, `protein`, `carbs`, `fat`, `fibre?`, `polyols?`, `valuesPer?`, `servingSize?` | `status`, `product`, `warnings[]`, `candidates[]` | destructive |
 | `search_products` | `query?`, `limit?` (default 5, maximum 20) | `candidates[]` | read-only |
-| `lookup_barcode` (task 028) | `barcode` | see "Barcode lookup" | read-only, open world |
+| `lookup_barcode` | `barcode` | see "Barcode lookup" | read-only, open world |
 | `log_meal` | log request, key optional | log response | not destructive |
 | `get_day` | `date?` (default today) | day | read-only |
 | `update_entry` | `entryId`, and `amount?`, `unit?`, `eatenAt?`, `estimate?` | `entry`, `day` | destructive, idempotent |
@@ -289,7 +289,7 @@ Endpoint `/mcp`, Streamable HTTP, `STATELESS` mode.
 
 ### Barcode lookup
 
-Built in task 028. `lookup_barcode` asks [Open Food Facts](https://world.openfoodfacts.org) for a product and saves nothing. Only `ASSISTANT` tokens can use it, because there is no REST endpoint.
+`lookup_barcode` asks [Open Food Facts](https://world.openfoodfacts.org) for a product and saves nothing. Only `ASSISTANT` tokens can use it, because there is no REST endpoint.
 
 ```json
 {
@@ -319,6 +319,7 @@ Built in task 028. `lookup_barcode` asks [Open Food Facts](https://world.openfoo
 - **Energy** is the kcal value. If only kJ is given, it is kJ ÷ 4.184, rounded to a whole number.
 - **Basis** is `ML` if the unit of the set is ml. If it is g but the quantity of the package or serving is in ml, it is `ML` with the warning `UNIT_UNCLEAR`, because the source often has "100 g" for drinks. Otherwise it is `G`.
 - **`servingSize`** is only given if its unit is that of the basis.
+- **Missing** is also a value with another unit than expected, one that is not a number, and one with too many digits. Without a set that counts, `valuesPer` is null.
 - **Texts:** control characters are removed, and names and brands are cut to 200 characters. Of several brands, the first one counts.
 - **Request:** `GET /api/v3.6/product/{barcode}` with only the needed fields and `User-Agent: Sammich/<version>`. Nothing about the user or the installation is sent.
 - **Limits:** 5 seconds for the whole answer, 256 KB, no redirects, 10 requests per minute for the whole application (Open Food Facts allows 15 per address), and a pause of one minute after 429 or 503.

@@ -1,35 +1,38 @@
 # Handover
 
-Snapshot of 2026-12-31, after the merge of 027. 028 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the merge of 028. 029 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is task 028.
-- **Last task:** [027](tasks/027-four-platforms.md), testing the dashboard on the four platforms. Reviewed and merged without a correction.
-- **Current task:** [028](tasks/028-barcode-lookup.md), looking up a barcode in Open Food Facts, handed over on 2026-12-31. See "028 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is task 029 and the release.
+- **Last task:** [028](tasks/028-barcode-lookup.md), looking up a barcode in Open Food Facts. Reviewed and merged without a correction.
+- **Current task:** [029](tasks/029-prepare-release.md), preparing version 1.0.0, handed over on 2026-12-31. See "029 in detail".
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 028, as soon as the user has passed it on. Look at the branch before issuing anything else.
-- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
+- **Tasks with a worker:** 029, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `milestone-7`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 028 creates `task/028-barcode-lookup` in `.claude/worktrees/028-barcode-lookup`.
+None, until the worker of 029 creates `task/029-prepare-release` in `.claude/worktrees/029-prepare-release`.
 
-## 028 in detail
+## 029 in detail
 
 **Look at this in the review:**
 
-- The answer of Open Food Facts is hostile input. Try an own server with a slow body, a huge body, a redirect, deep nesting and numbers such as `1e999999999`, and look at memory and time.
-- The time limit covers the body too. No connection to the database is held, and no lock that others need.
-- No barcode, name or value in the logs, also with `DEBUG`. Only the barcode, the fields and the `User-Agent` are sent.
-- A result with `FOUND` can be saved unchanged. Compare a few real products with their packages or the page of the source.
-- No test needs the internet, and no dependency was added.
-- The texts of the tool: neutral, and clear that nothing was saved.
-- **Measure yourself, because the task leaves it out:** the memory of the app container (512 MB) before and after 20 lookups, some at once, and the tool with real barcodes in the image.
+- Read the README like a stranger. Is everything true, above all what was not tested? Is it below 100 lines?
+- No fact was lost: compare the list "old section: new place" with the old README.
+- Pictures: invented data, sharp, no password or token.
+- The version check in CI: a wrong tag must fail before the login to the registry.
+- Install once from the guide alone with a throwaway copy of `deploy/`, see below.
 
-**After the merge**, milestone 7 is complete. Milestone 8 follows: README with setup guides, and the release. The address of the repository belongs into the `User-Agent` once it is public.
+**Checked for 028 by the overseer:** the code, the names of all tests, and CI with all jobs. In the image: five real barcodes, four of them saved unchanged, and an unknown one. Own hostile server with ten kinds of answers (endless body, endless headers, a slow one, silence, `1e999999999`, 200,000 digits, deep nesting, redirect, garbage, half an answer): the longest took 5.01 seconds. With a dead DNS also 5 seconds, while `get_day` answered in 0.03. The app used 220 MiB before and 227 MiB after 20 lookups with up to 240 KB. No barcode or name in the logs.
 
-**Checked for 027 by the overseer:** the whole diff, all ten pictures, lint, types, 359 unit tests, build, and CI with all jobs. In an own simulator with iOS 26.3, Safari stretched a dialog that is a grid to 714 px, and one that is a flex column had 224 px. Every dialog except for the two about targets has exactly the same layout in Chromium as before, at four sizes. Nothing of the worker's simulators, emulator or containers was left. **Not repeated:** its tests of the installed app in the simulators and on Linux, and iOS 18.6, where an own attempt timed out.
+## Release
+
+After 029 and the user's decision:
+
+- **Public:** the user makes the repository public, then the overseer pushes `v1.0.0`, and the user makes the package `sammich` on GitHub public. Before that, the user reads the last section of `local/INSTANCE.md`. Afterwards, the address of the repository goes into the `User-Agent` of the barcode lookup, and private reports of security problems have to be turned on in the settings of the repository.
+- **Private:** the overseer only sets the tag. The image is then published privately, and `scripts/send-image.sh` stays the way to install.
 
 ## Pending user actions
 
@@ -110,12 +113,13 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30 and 31:
 
+- **After 028:** CI with all jobs, 1463 backend tests.
 - **After 027:** lint, types, 359 unit tests and build of the dashboard, and CI with all jobs.
 - **After 026:** lint, types, 359 unit tests and build of the dashboard, 1378 backend tests, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17.5 of them for its tests.
 - **After 025:** lint, types, 313 unit tests and build of the dashboard, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17 of them for its tests.
 - **After 024:** 383 tests of the clients, and CI with all jobs. One end-to-end job needed a second run, see "To check later" in `STATUS.md`.
 - **After 023:** 1373 backend tests, and CI with all jobs for the branch, including the end-to-end tests. It also checked the dashboard, the widget, the scripts and both Compose files.
-- **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all nine tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.
+- **Before that, `main` in a fresh clone with its own stack `sammich-check`:** 1099 backend tests, lint, types, 210 unit tests and the build of the dashboard, 221 tests of the widget. In the stack: pages, login, tokens, all tools listed, saving, searching and logging through MCP, the request of the widget, and no name or token in the log.
 - **End-to-end tests** of the same dashboard: 1065 passed, 3 skipped as intended, because only Chromium can simulate the safe areas of an iPhone.
 - **CI:** can fail for reasons outside of the project. On 2026-12-30, a download of the browser took 26 of the 30 minutes that the job has. `gh run rerun <id> --failed` repeats only that job.
 

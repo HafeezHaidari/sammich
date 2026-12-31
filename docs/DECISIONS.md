@@ -16,6 +16,11 @@ None at the moment.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
+## 2026-12-31: Release
+
+- **The first version is 1.0.0,** as soon as 029 is merged. The checks that need the user's phone do not hold it back, because the README says what was not tested.
+- **A tag is only published if it matches the version in the code,** so that the image, the MCP server and the `User-Agent` name the same version.
+
 ## 2026-12-31: Token usage
 
 - **Workers read only what their task names.** Requested by the user. Before, every worker read all of the architecture, the decisions and the status, about 1,300 lines, for tasks that needed a few sections. The rules are in `OVERSEER.md`, "Token usage", and in `CLAUDE.md`.
