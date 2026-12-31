@@ -128,12 +128,12 @@ jobs:
   # Starts its own stack with random passwords and removes it, see dashboard/e2e/setup.ts.
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        part: [1, 2]
+        part: [1, 2, 3]
     env:
       BROWSER: ${{ matrix.browser }}
       PART: ${{ matrix.part }}
@@ -160,8 +160,8 @@ jobs:
 
       # Without --fully-parallel, whole files are divided, and one part takes much longer. Each part still runs
       # one test at a time.
-      - name: Run one half of the tests against the real stack
-        run: npm run e2e -- --project="$BROWSER-*" --fully-parallel --shard="$PART/2"
+      - name: Run one third of the tests against the real stack
+        run: npm run e2e -- --project="$BROWSER-*" --fully-parallel --shard="$PART/3"
 
   stack:
     runs-on: ubuntu-24.04
