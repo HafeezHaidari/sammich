@@ -124,6 +124,15 @@ This is the way with a token. For Claude without one, and for ChatGPT, Gemini an
 4. Choose **API key**, paste the token, and select **Authorization: Bearer** under **Send as**. If there is no **API key**: choose **No sign-in**, open **Request headers**, select `authorization`, and enter `Bearer`, a space, and the token.
 5. Choose **Add**. In a new chat, turn on Sammich under **Connectors** and ask: "What have I eaten today?"
 
+## Tokens
+
+Every client needs its own token. Create and revoke them on the page **Tokens** of the dashboard, or create them with `./sammich.sh token` as above. AI apps with OAuth, such as ChatGPT, get theirs when you allow them, see [Connect an AI app](connect-ai-apps.md).
+
+- `ASSISTANT` is the kind for every AI app. `SHORTCUT` and `WIDGET` can do less.
+- Clients send the token as `Authorization: Bearer <token>`.
+- Tokens that you create do not expire. They work until you revoke them.
+- Changing the owner password does not end sessions or revoke tokens.
+
 ## Backups
 
 Every night at `SAMMICH_BACKUP_TIME`, a backup is saved in `SAMMICH_BACKUP_DIR`. If the server was off at that time, it is made after the next start.
@@ -259,6 +268,10 @@ launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/sammich-backups.plist
 | `./sammich.sh start` | starts everything, also after a change in `.env` |
 
 After a power cut or reboot, everything starts by itself.
+
+## Memory
+
+Containers have fixed limits without swap: 512 MB for the app and 256 MB for the database. A server with 1 GB should be enough to run both, but not to build the image. That was calculated, not tested. `SAMMICH_APP_MEMORY` in `.env` changes the limit of the app, for example `768m`. Its heap gets 40% of the limit. With less than 320 MB, the app is killed under load.
 
 ## Updates
 
