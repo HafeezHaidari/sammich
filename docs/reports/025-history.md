@@ -1,6 +1,6 @@
 # Report 025: History in the dashboard
 
-The page `/history` shows the days of a week, and an earlier day whose entries can be changed and deleted as on the today screen. The test that failed sometimes is explained: it looked too early, **and it also hid a real bug of the page, which is corrected.** CI also starts for `docs/guides/quick-logging.md`. Nothing was pushed, so CI itself has not run.
+The page `/history` shows the days of a week, and an earlier day whose entries can be changed and deleted as on the today screen. The test that failed sometimes is explained: it looked too early, **and it also hid a real bug of the page, which is corrected.** CI also starts for `docs/guides/quick-logging.md`. The first version failed in CI for two reasons, see [Correction after the review](#correction-after-the-review). The corrected version was not pushed, so CI has not run with it.
 
 ![Week at 375 px](025/week-375.png)
 ![Week at 1280 px](025/week-1280.png)
@@ -52,7 +52,7 @@ Image `mcr.microsoft.com/playwright:v1.66.1-noble` on arm64, with the version of
 
 It always became visible by itself, so the test may wait. The guess in the task was right.
 
-**Cause 2, a bug of the page.** The repeated runs also failed at "Edit", walking forwards, and waiting did not help. The recording: the button got the focus at 551 to 595 px, above the navigation at 611 px. Then the fonts arrived, the names above took more lines, and the button moved to 599 to 643 px and stayed below the navigation. Chromium corrects this itself, WebKit does not. This can happen to a user of the keyboard who is faster than the fonts. `Screen` now scrolls again when `document.fonts.ready` resolves, if the control still has the focus. A new test holds the fonts back. Without the correction, it fails in WebKit in 3 of 3 runs.
+**Cause 2, a bug of the page.** The repeated runs also failed at "Edit", walking forwards, and waiting did not help. The recording: the button got the focus at 551 to 595 px, above the navigation at 611 px. Then the fonts arrived, the names above took more lines, and the button moved to 599 to 643 px and stayed below the navigation. Chromium usually corrects this itself, but not in every environment (see the correction below). WebKit does not. This can happen to a user of the keyboard who is faster than the fonts. `Screen` now scrolls again when `document.fonts.ready` resolves, if the control still has the focus. A new test holds the fonts back. Without the correction, it fails in WebKit in 3 of 3 runs. Its first version needed fonts like those of macOS or of Playwright's image, and failed on GitHub.
 
 **The test "… today screen with 100% text" in WebKit on Linux:**
 
@@ -102,7 +102,7 @@ npm run lint         no errors, no warnings
 npm run typecheck    no errors
 npm test             Test Files 16 passed (16), Tests 313 passed (313)
 npm run build        Compiled successfully
-npm run e2e          1665 passed, 3 skipped, 0 failed, in the four parts of CI
+npm run e2e          1665 passed, 3 skipped, 0 failed, in the four parts CI had then
 npm run screenshots  216 passed (3.9m)
 ```
 
@@ -117,7 +117,7 @@ The skipped tests are the existing one for the safe areas, which only Chromium c
 | webkit 1/2 | 351 passed, 12.2 min | 415 passed, 13.4 min |
 | webkit 2/2 | 351 passed, 12.2 min | 416 passed, 13.5 min |
 
-Each part takes about 10% longer. The time on GitHub was not measured.
+Each part takes about 10% longer. On GitHub, WebKit 2/2 needed 25 minutes for its tests, and WebKit 1/2 was stopped after 30. CI now has three parts per browser, see the correction.
 
 **New tests, 20 times at 375 × 667** (43 per browser):
 
@@ -156,7 +156,7 @@ All new states were looked at in both modes and both sizes. Two things were corr
 ## Not tested
 
 - real devices, Safari and Chrome themselves, and screen readers
-- CI on GitHub, x64 on Linux
+- CI on GitHub with the correction, x64 on Linux
 - going back to a page that the browser kept in memory (back/forward cache). Playwright does not use it, so only a unit test covers it.
 - a real midnight on the server. The tests move the clock of the browser.
 
@@ -183,3 +183,61 @@ All new states were looked at in both modes and both sizes. Two things were corr
 
 - If the browser kept the **today screen** in memory, going back to it can show values from before a change in the history, until the owner refreshes it or returns to the tab later. The history itself loads again in this case. The today screen was not to change. The correction would be to move `useRefreshAfterReturn` into `useLoad`.
 - Docker's build cache has grown. It is shared with other projects, so it was not cleared. All containers, volumes, networks and images of this task are removed.
+
+## Correction after the review
+
+CI failed for the version above for two reasons. Both are corrected, each in its own commit. The page itself did not change.
+
+### Changes
+
+**A, commit `Make the test with late fonts independent of installed fonts`:** `dashboard/e2e/design.spec.ts`. The test changes the stylesheet in the answer, so that the fonts of the page arrive at twice their size (`size-adjust: 200%`). They then need more lines than any usual font that was shown first. Both checks, that the control moved and that it can be seen, are the same as before.
+
+**B, commit `Divide the end-to-end tests of each browser into three parts`:** `.github/workflows/ci.yml`. Three parts per browser instead of two, 45 minutes instead of 30, and the name of the step.
+
+### The cause of A
+
+How far the button moved in the document, measured in both browsers with the same results:
+
+| Environment | Shown first | Old test | New test |
+|---|---|---|---|
+| macOS | the system font (SF) | 48 px | 365 px |
+| Playwright's image `v1.66.1-noble` | WenQuanYi Zen Hei | 144 px | 461 px |
+| Ubuntu 24.04 with `npx playwright install --with-deps` | DejaVu Sans | **0 px** | 317 px |
+
+Chromium named the font itself. In WebKit on Linux, the width of three texts was compared with every installed font, and only this family had the same width. On macOS, WebKit has the same widths as Chromium. The old test fails in this Ubuntu in both browsers with the value from GitHub, `Received: 1045.5`.
+
+### Acceptance criteria of the correction
+
+| # | Result | How it was checked |
+|---|---|---|
+| 1 | pass | 20 times in both browsers at three sizes: 120 of 120 on macOS, in Playwright's image, and in Ubuntu 24.04 |
+| 2 | pass | without the correction in `Screen.tsx`, WebKit failed 9 of 9 (3 per size) in each of the three environments, always because the control could not be seen. Chromium passed 9 of 9 on macOS and in Ubuntu, and failed 9 of 9 in Playwright's image. |
+| 3 | pass | `design.spec.ts` and `history.spec.ts` in Ubuntu 24.04: Chromium 153 passed, WebKit 150 passed and 3 skipped (safe areas, only possible in Chromium) |
+| 4 | pass | for each browser, 278 + 278 + 278 = 834 tests, the complete list has 834. Sorted, both lists are the same, and no test is there twice. |
+| 5 | pass | lint and type check without errors, 313 unit tests, build, and all end-to-end tests: 1665 passed, 3 skipped, 0 failed |
+
+In Playwright's image, Chromium does not correct the position itself, so the correction in `Screen.tsx` also helps there. The reason was not examined.
+
+**Time of each part** on macOS, at most four at the same time:
+
+| Part | Result | Time |
+|---|---|---|
+| chromium 1/3 | 278 passed | 8.7 min |
+| chromium 2/3 | 278 passed | 8.6 min |
+| chromium 3/3 | 278 passed | 7.4 min |
+| webkit 1/3 | 277 passed, 1 skipped | 10.3 min |
+| webkit 2/3 | 277 passed, 1 skipped | 10.2 min |
+| webkit 3/3 | 277 passed, 1 skipped | 8.6 min |
+
+**Other new tests that depend on installed fonts:** none was found. All others only need a layout that works with every font, not two fonts that differ. They were read for this, and those of `design.spec.ts` and `history.spec.ts` passed with DejaVu Sans.
+
+### Not tested
+
+- GitHub itself. Both Linux environments ran on arm64, GitHub uses x64.
+- `quality.spec.ts` with the new history states in Ubuntu. It ran on macOS.
+- the time of the three parts on GitHub
+
+### Deviations
+
+- The task suggests giving the first font a fixed width. The test widens the late fonts instead, because that needs only one replacement and no additional font. A first font with letters more than twice as wide would still make the test fail, not pass wrongly.
+- In Linux, the tests ran in a container, and the stack in Docker next to it. A forwarded port connected them.
