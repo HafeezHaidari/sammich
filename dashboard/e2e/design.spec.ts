@@ -422,3 +422,24 @@ test("the ring and the bars have a name and a value", async ({ page, api }) => {
   }
   await expect(dailyStack(page)).toContainText("g over");
 });
+
+/*
+ * Two problems that only an iPhone shows (Safari 18.6 and 26.3). The WebKit of Playwright is newer and has no text that
+ * grows in landscape, so these tests look at the cause.
+ */
+test("the dialog is no grid, because Safari would stretch it to the whole screen", async ({ page, api }) => {
+  await api.log(FULL_DAY[0]!);
+  await openToday(page);
+  const dialog = await openEntry(page, FULL_DAY[0]!.name);
+  expect(await dialog.evaluate((element) => getComputedStyle(element).display)).toBe("flex");
+});
+
+test("the build keeps the rule that stops the iPhone from enlarging texts", async ({ page, api }) => {
+  void api;
+  await openToday(page);
+  const styles = await page.evaluate(async () => {
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+    return Promise.all(links.map(async ({ href }) => (await fetch(href)).text()));
+  });
+  expect(styles.join("\n")).toMatch(/html\s*\{[^}]*-webkit-text-size-adjust:\s*100%/);
+});

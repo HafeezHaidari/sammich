@@ -4,7 +4,11 @@ The dashboard can be on the home screen of a phone or in the Dock or taskbar of 
 
 You need the address of your dashboard with `https://`, for example `https://sammich.example.com`, see [Install Sammich on your own machine](self-hosting.md). On the computer that runs Sammich, `http://localhost:8080` works too, but not in Safari.
 
-**What was tested:** the requirements for the installation in Chromium, and the pages in Chromium and WebKit on a computer. No real phone was tested yet. The names of the buttons are from the linked pages of Apple, Google and Microsoft in December 2026 and can differ in your version.
+**What was tested,** in December 2026 and with invented data:
+
+- **iPhone:** installing the app and using it, in Apple's simulator with iOS 26.3 and iOS 18.6, not on a real iPhone. The iPad was not tested.
+- **Linux:** every step for Chrome, with Chromium 156 on Debian 13 in a container
+- **Not tested:** Android, Safari on a Mac, Windows, Edge, and Chrome on a Mac. The names of their buttons are from the linked pages of Google, Apple and Microsoft and can differ in your version.
 
 - [iPhone and iPad](#iphone-and-ipad)
 - [Android](#android)
@@ -16,10 +20,11 @@ You need the address of your dashboard with `https://`, for example `https://sam
 ## iPhone and iPad
 
 1. Open your dashboard in Safari.
-2. Tap the button for the page menu and then **Share**. If your tab bar is at the top or the bottom, tap the **Share** button directly.
+2. **iOS 26:** tap **More** (…) next to the address, then **Share**, then **View More**. If your Safari shows the **Share** button directly, start with it.
+   **iOS 18:** tap the **Share** button at the bottom and scroll down.
 3. Tap **Add to Home Screen**. If it is missing, scroll to the end of the list, tap **Edit Actions** and add it.
-4. Turn on **Open as Web App** and tap **Add**.
-5. Open Sammich from the home screen and log in. The app may not know your login in Safari.
+4. Leave **Open as Web App** turned on and tap **Add**. iOS 18 does not have this switch and always adds an app.
+5. Open Sammich from the home screen and log in. The app does not know your login in Safari, so it needs its own.
 
 Source: [Turn a website into an app in Safari on iPhone](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
 
@@ -44,7 +49,7 @@ Source: [Use Safari web apps on Mac](https://support.apple.com/en-us/104996)
 
 ## Windows, Linux and Mac with Chrome or Edge
 
-**Chrome:** open your dashboard, select **More** (⋮) at the top right, then **Cast, save, and share > Install page as app**. Some versions also show an icon for it at the right end of the address bar.
+**Chrome:** open your dashboard, select **More** (⋮) at the top right, then **Cast, save, and share > Install Sammich…**, and confirm with **Install**. Some versions call it **Install page as app**. The button **Install** at the right end of the address bar does the same. The app shares the login with the browser.
 
 **Edge:** open your dashboard, select **Settings and more** (…), then **More tools > Apps > Install this site as an app**.
 

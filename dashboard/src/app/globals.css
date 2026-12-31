@@ -127,8 +127,8 @@
 html {
   min-height: 100%;
   background: var(--page);
+  /* The iPhone enlarges texts in landscape without it. Alone, because next to the standard one the build drops it. */
   -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
 }
 
 body {
