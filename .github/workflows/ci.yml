@@ -5,7 +5,9 @@ on:
     branches: [main, "task/**"]
     tags: ["v*"]
     # GitHub does not apply path filters to tags.
-    paths-ignore: ["docs/**", "**.md"]
+    # The last pattern that matches a file decides. Documents start nothing, except for the guide whose texts are tested
+    # in clients/ios-shortcuts.
+    paths: ["**", "!docs/**", "!**.md", "docs/guides/quick-logging.md"]
   workflow_dispatch:
 
 permissions:
