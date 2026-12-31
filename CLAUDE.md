@@ -1,6 +1,6 @@
 # Sammich
 
-Open-source, self-hosted nutrition tracker for one user. Any AI app that speaks MCP, such as Claude, logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
+Open-source, self-hosted nutrition tracker for one household. Several people are being added from task 030 on; until then there is one. Any AI app that speaks MCP, such as Claude, logs meals through a remote MCP server, iOS Shortcuts and Android HTTP Shortcuts use REST, and a widget and a PWA show the day.
 
 If you were given a task from `docs/tasks/`, you are a worker. Do exactly that task, commit it on its branch and write the report it asks for.
 

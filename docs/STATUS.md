@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. **Version 1.0.0 is released since 2026-12-31,** with a public repository and image. All planned tasks of v1 are done.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. **Version 1.0.0 is released since 2026-12-31,** with a public repository and image. All planned tasks of v1 are done, and the user has done the checks on the own devices. Next: several people per installation, and quick logging without setup.
 
 | Task | State |
 |---|---|
@@ -14,24 +14,27 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 015 Universal deployment and backups (milestone 4) | merged |
 | 016 Edit entries and targets in the dashboard (milestone 6) | merged |
 | 017 Changes without a clear answer, log limits, checks in CI | merged |
-| 018 iOS widget (milestone 5) | merged, not tested on an iPhone |
+| 018 iOS widget (milestone 5) | merged |
 | 019 Page for tokens in the dashboard (milestone 6) | merged |
 | 020 New design of the dashboard (milestone 6) | merged |
 | 021 Connect any AI app, server part | merged together with 022 |
 | 022 Correct the limits for apps that register | merged |
 | 023 Page `/connect`, and the kind `CLAUDE` became `ASSISTANT` | merged |
-| 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | merged, not tested on a phone |
+| 024 Quick logging with Shortcuts and HTTP Shortcuts (milestone 5) | merged. Building the shortcuts takes far too long, so 031 replaces them for most people |
 | 025 History in the dashboard (milestone 6) | merged |
 | 026 Install the dashboard and open it offline (milestone 6) | merged |
 | 027 Test the dashboard on the four platforms (milestone 6) | merged. iOS and Linux tested, Android and Safari on the Mac not |
 | 028 Look up a barcode in Open Food Facts (milestone 7) | merged |
 | 029 Prepare version 1.0.0 (milestone 8) | merged |
+| 030 Every diary belongs to a person | **open** |
+| 031 Log repeated meals in the dashboard | **open** |
 
 ## Next
 
-1. **Nothing is planned for a worker.** What comes next depends on the user's own tests and on "After v1".
-2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
-3. **User:** see "Pending user actions" in `HANDOVER.md`.
+1. **[Task 030](tasks/030-data-per-person.md)** (backend) and **[task 031](tasks/031-log-in-dashboard.md)** (dashboard), at the same time
+2. **Release 1.1.0** with logging in the dashboard, as soon as both are merged
+3. **Task 032:** creating people, and logging in with a name. **Task 033:** the dashboard for it. Then release 1.2.0 with several people.
+4. **`local/IDEAS.md`** from the session that looks for improvements, if the user has started it
 
 ## Milestones
 
@@ -40,9 +43,9 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 1 | Scaffold, Docker Compose, CI, database schema (tasks 001 to 003) | done 2026-12-30, tag `milestone-1` |
 | 2 | Services and REST for products, meals and targets, with tests (tasks 004 to 007) | done 2026-12-30, tag `milestone-2` |
 | 3 | Authentication, then MCP server, tested from the Claude iPhone app. Memory measurement. (tasks 008 to 013) | done 2026-12-30, tag `milestone-3` |
-| 4 | Hosting decision, deployment, backups (task 015) | works on a real installation. Open there: restart, backup on a second device, check of a restore |
-| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
-| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built, and tested on iOS (simulator) and Linux. Open: Android Chrome and macOS Safari, both by the user |
+| 4 | Hosting decision, deployment, backups (task 015) | done 2026-12-31, tag `milestone-4` |
+| 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | done 2026-12-31, tag `milestone-5`. Android not tried. |
+| 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built, and tested on the iPhone, the Mac and Linux. Open: Android Chrome |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | done 2026-12-31, tag `milestone-7` |
 | 8 | README with setup guides, release | done 2026-12-31, tag `v1.0.0` |
 
@@ -96,18 +99,16 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - **`lookup_barcode` with a real AI app,** above all whether it reads the digits from a photo, and shows the values before it saves them. The makers of Open Food Facts say that version 3 of the API still changes: if every lookup is `UNAVAILABLE`, look at the change log first.
 - **Cloudflare and other proxies that change pages** prevent storing the files for offline use, because their hashes do not match then. Not tested. Everything else works.
-- **The page `/connect` on a real iPhone:** an app that opens instead of a website. Going back with Safari's page cache works in the simulator.
 - **One end-to-end test failed once** in 023, "stopped server, on the login and on the today screen" in WebKit, while four stacks ran. It passed 16 times in a row afterwards. If it fails in CI, look at its limit of 5 seconds after the restart.
 - **The unstable test "never covers a control with the focus …"** in WebKit on Linux is explained and corrected (025): WebKit scrolls a moment after the focus, and a font that arrived late could push the control below the navigation. If it fails again, the cause is a new one.
 - **Errors of `/oauth/authorize` are JSON in the browser,** for example when an app was forgotten. A readable page would be nicer. Decide after the test with a real app.
 - **AI apps other than Claude:** ChatGPT, Gemini and Mistral with a real account. Custom apps in Gemini are limited to the USA and English for now, and the help page of ChatGPT names only business plans. A user reported that Gemini never exchanged the code, although the server had accepted everything.
 - **Android, never seen:** the back button with an open dialog, the navigation while the address bar shrinks, the maskable icon, and the installation. An emulator needs the licence `android-sdk-arm-dbt-license`, see [report 027](reports/027-four-platforms.md).
 - **The new design on real devices:** the button that shows the password together with password managers, and high contrast on Windows.
-- **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
 - **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.
 - **The tag `latest` of the image** follows the newest tag, not the highest version. It matters only if an old version gets a correction.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would need a second login.
-- **Quick logging on real phones,** with the checklists in [report 024](reports/024-quick-logging.md). The iPhone shortcuts ran only in Apple's simulator, the Android scripts only against an imitation of the app. Its source code was compared by the overseer.
+- **Quick logging on Android:** the scripts ran only against an imitation of the app.
 - On real devices: password managers and Face ID, screen readers, the iPad, Firefox, and a server with amd64.
 
 ## After v1

@@ -66,12 +66,12 @@ To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Tested platforms
 
-Tested in December 2026 with invented data. **Nothing was tested on real phones or Macs** for the dashboard, widget and shortcuts.
+Tested in December 2026 with invented data. After the release, the maintainer also tried it on a real iPhone and a Mac. **Android was not tested on a real phone or in an emulator.**
 
-- **AI apps:** only Claude was tested with a real account, with a token. ChatGPT, Gemini and Mistral were not.
-- **Dashboard:** iOS Safari 26.3 and 18.6 in Apple's simulator, and Chromium 156 on Debian 13 in a container ([report](docs/reports/027-four-platforms.md)). Not tested: Android Chrome, macOS Safari, iPad. Automatic tests use Chromium and WebKit from Playwright, which are not the same as Chrome and Safari.
-- **Widget:** not tested on a real iPhone.
-- **Shortcuts:** iPhone only in Apple's simulator (iOS 26.3). Android scripts not on an Android phone.
+- **AI apps:** only Claude was tested with a real account, with a token and with OAuth. ChatGPT, Gemini and Mistral were not.
+- **Dashboard:** iOS Safari 26.3 and 18.6 in Apple's simulator, and Chromium 156 on Debian 13 in a container ([report](docs/reports/027-four-platforms.md)). Also on a real iPhone, and in Safari on a Mac. Not tested: Android Chrome, iPad. Automatic tests use Chromium and WebKit from Playwright, which are not the same as Chrome and Safari.
+- **Widget:** on a real iPhone
+- **Shortcuts:** on a real iPhone, and in Apple's simulator (iOS 26.3). Android scripts not on an Android phone.
 - **Server:** tested mostly in containers on a Mac, not on real devices. See [what was tested](docs/guides/self-hosting.md#what-was-tested).
 
 ## Development

@@ -1,6 +1,6 @@
 # Overseer brief
 
-The complete brief of the user in one version, last consolidated on 2026-12-31. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment, any AI model, new design, activity data, handover and token usage. Where they differ, the newest one is written here.
+The complete brief of the user in one version, last consolidated on 2026-12-31. It combines the original brief of 2026-12-29 with all later requests: platforms, autonomous mode, targets, hosting, universal deployment, any AI model, new design, activity data, handover, token usage, and several people per installation. Where they differ, the newest one is written here.
 
 **Start:** read this file, then `HANDOVER.md`, `STATUS.md`, `../CLAUDE.md`, `ARCHITECTURE.md` and `DECISIONS.md`. `INDEX.md` lists everything else. On the user's computer, also read `local/INSTANCE.md`, see "Setup neutrality".
 
@@ -16,10 +16,10 @@ The user only passes prompts to workers and reports when they are done. Do not a
 - Flow: photo of a label or text in Claude → Claude extracts the values → MCP tool call → the backend calculates and stores → widget and dashboard display.
 - iOS Shortcuts and Android HTTP Shortcuts call the REST API directly for repeated meals. No AI is involved.
 - Viewing the day must be as quick as logging: the iOS widget for a glance, the installable PWA for details.
-- One user per installation.
+- **Several people per installation,** each with an own diary. Requested by the user on 2026-12-31, after v1. Until then, it was one user.
 - It must work on any self-hosted setup, not only on the user's own device, see "Setup neutrality".
 
-**Out of scope for v1:** estimating meals from photos, AI diet plans, user accounts, native apps, social features, and activity data with `log_weight`, which come after v1. Reject scope creep, also from the user, and explain why.
+**Out of scope:** estimating meals from photos, AI diet plans, registration by strangers, native apps, and social features. Activity data with `log_weight` was moved to after v1. Reject scope creep, also from the user, and explain why.
 
 ## Fixed decisions
 

@@ -16,6 +16,20 @@ None at the moment.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
+## 2026-12-31: Several people
+
+- **Several people per installation, each with an own diary.** Requested by the user, because a household rarely has one person. It replaces "one user per installation". A second installation per person would work today, but needs twice the memory, address and care.
+- **Products are shared.** A household buys the same food, and one person entering a label is enough. Everybody can correct a product. Entries keep their snapshot, so this changes nobody's diary. When and how much somebody ate stays personal.
+- **The owner creates people. There is no registration.** The owner's password stays in `.env`, so an update needs no action and `create-token.sh` keeps working. The others get a password that is stored as a slow hash.
+- **The owner cannot see other diaries in Sammich.** Whoever runs the server can still read the database and the backups. The guide has to say so.
+- **In three tasks:** 030 data per person without a visible change, 032 people and login with a name, 033 the dashboard for it. All of `V4` is in 030, also what 032 needs.
+
+## 2026-12-31: Quick logging without setup
+
+- **Repeated meals are logged in the dashboard.** The user built the shortcuts and found it far too long. The dashboard is already on the phone, is logged in, and needs nothing new on the server.
+- **The shortcuts stay** for those who want Siri, a widget or automation. No more work goes into making them shorter by hand.
+- **Later, if wanted:** meals of several products that are saved on the server, and one ready-made shortcut that asks for the address and token when it is added. macOS can sign such a file for everybody (`shortcuts sign --mode anyone`). Whether this needs an Apple account was not tried.
+
 ## 2026-12-31: Release
 
 - **Repository and image become public with 1.0.0.** Decided by the user, after 029 is merged. Not earlier, so that the first visitor sees the finished README. The history stays as it is.

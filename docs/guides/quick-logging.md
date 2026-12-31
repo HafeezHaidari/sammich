@@ -7,7 +7,7 @@ With a few taps, you log a product or a whole meal that you eat often, without a
 
 You need Sammich with a public address that starts with `https://`, see [Install Sammich on your own machine](self-hosting.md), and at least one product. New products are saved with your AI app, see [Connect an AI app](connect-ai-apps.md).
 
-**What was tested:** the shortcuts for the iPhone ran in Apple's simulator with iOS 26.3, not on a real iPhone. The scripts for Android ran against a real server, but not on an Android phone.
+**What was tested:** the shortcuts for the iPhone ran in Apple's simulator with iOS 26.3 and on a real iPhone. The scripts for Android ran against a real server, but not on an Android phone.
 
 - [Create a token](#create-a-token)
 - [iPhone](#iphone)

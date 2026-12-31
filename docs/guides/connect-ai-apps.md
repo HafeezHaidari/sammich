@@ -34,7 +34,7 @@ Both ways give the same access: reading and changing meals, products and targets
 
 ## Which app
 
-Taken from the official pages on 2026-12-30. **Only the way with a token in Claude was tested with a real account.** The others were tested with the official test programs of MCP, not with the apps themselves. Providers change their buttons and rules often, so the linked page counts.
+Taken from the official pages on 2026-12-30. **Only Claude was tested with a real account,** with a token and with OAuth. The others were tested with the official test programs of MCP, not with the apps themselves. Providers change their buttons and rules often, so the linked page counts.
 
 | App | Way | What the provider demands |
 |---|---|---|

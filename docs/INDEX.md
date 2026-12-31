@@ -33,7 +33,8 @@
 
 | Name | Label |
 |---|---|
-| none | |
+| `030-data-per-person` | **required** until it is merged. Every meal, target and token belongs to a person. No report yet. |
+| `031-log-in-dashboard` | **required** until it is merged. Quick logging in the dashboard. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 

@@ -1,19 +1,37 @@
 # Handover
 
-Snapshot of 2026-12-31, after the release of 1.0.0. No task is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the release of 1.0.0. 030 and 031 are handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is done, see "Release".
-- **Last task:** [029](tasks/029-prepare-release.md), preparing version 1.0.0. Reviewed and merged without a correction.
-- **Current task:** none. All planned tasks of v1 are done.
-- **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** none
-- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `milestone-7`, `v1.0.0`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
+- **Version 1.0.0** is released, with a public repository and image. All milestones are done, except that nobody has tried the dashboard on Android (milestone 6).
+- **The user has done all checks** on the own devices and installation, as said on 2026-12-31. Android was not mentioned.
+- **Now:** several people per installation, and quick logging without setup. Both were requested by the user. See "Next" in `STATUS.md` and "Several people" in `DECISIONS.md`.
+- **Tasks with a worker:** [030](tasks/030-data-per-person.md) and [031](tasks/031-log-in-dashboard.md), as soon as the user has passed them on. They can run at the same time, because one changes `backend/` and the other `dashboard/`. Look at the branches before issuing anything else.
+- **Tags:** `milestone-1` to `milestone-5`, `milestone-7`, `v1.0.0`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None.
+None, until the workers create `task/030-data-per-person` and `task/031-log-in-dashboard` in `.claude/worktrees/`.
+
+## 030 and 031 in detail
+
+**030, look at this in the review:**
+
+- Read `V4` line by line. It changes real data and can never be edited after the merge. Try it on a copy of an invented database with the image of 1.0.0 before, and with the restore of `deploy/` as the way back.
+- Search every SQL statement for the person. The test that takes the lists of endpoints and tools from the application must really fail for a new one.
+- The last use of a product is personal: `search_products` must not tell when somebody else has eaten something.
+- `V4` must have all that 032 needs, above all `password_hash`.
+
+**031, look at this in the review:**
+
+- A lost answer, a double tap and "Undo" on a throwaway stack
+- The answer of an older search that arrives later
+- The dashboard still calculates nothing.
+
+**Whichever is merged second:** merge `main` into it first and let CI run on the result.
+
+**Plan for 032:** `GET /me`, `PATCH /me` (name), `PUT /me/password` (not for the owner), and only for the owner `GET`, `POST` and `DELETE /people` and `POST /people/{id}/password`. The server makes the first password and shows it once. Login with `{"name", "password"}`; without a name, it is the owner, so `create-token.sh` and older dashboards keep working. Slow hash for the passwords, the same time for unknown names. Removing a person deletes the diary, after a clear question. A changed password ends the other sessions.
 
 ## Release
 
@@ -28,19 +46,7 @@ None.
 
 ## Pending user actions
 
-None of them blocks the next task. The exact commands for the user's device are in `local/INSTANCE.md`.
-
-1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
-2. **Update the installation:** get the new files, then `./sammich.sh update 1.0.0`. The image comes from GitHub now. It brings editing, targets, the tokens page, the new design, limits for the logs, connecting AI apps with OAuth, the history, the dashboard as an app, and the barcode lookup. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
-3. **Set up the daily copy of the backups** on a second device with [the guide](guides/self-hosting.md#copies-on-a-second-device).
-4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
-5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
-6. **Connect Claude with OAuth** after the update, with [the guide](guides/connect-ai-apps.md#claude). It is the first test with a real app. The connector with the token can stay until it works.
-7. **Try quick logging on the iPhone** with [the guide](guides/quick-logging.md) and the checklist in [report 024](reports/024-quick-logging.md). It works with every version that has tokens. Building the first shortcut takes about 30 minutes.
-8. **Try the dashboard on the iPhone and in Safari on the Mac** after the update, with the two checklists in [report 027](reports/027-four-platforms.md#checklist-for-the-user).
-9. **Android:** either try the dashboard once on a real phone, or accept Google's licence `android-sdk-arm-dbt-license` for an emulator. Until then, the README says that Android was not tested.
-
-After 1 to 4: tag `milestone-4`.
+- **Android, optional:** try the dashboard once on a real phone, or accept Google's licence `android-sdk-arm-dbt-license` for an emulator. Until then, the README says that Android was not tested.
 
 ## Deployment
 

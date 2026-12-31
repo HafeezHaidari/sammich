@@ -6,9 +6,10 @@ You need the address of your dashboard with `https://`, for example `https://sam
 
 **What was tested,** in December 2026 and with invented data:
 
-- **iPhone:** installing the app and using it, in Apple's simulator with iOS 26.3 and iOS 18.6, not on a real iPhone. The iPad was not tested.
+- **iPhone:** installing the app and using it, in Apple's simulator with iOS 26.3 and iOS 18.6, and on a real iPhone. The iPad was not tested.
 - **Linux:** every step for Chrome, with Chromium 156 on Debian 13 in a container
-- **Not tested:** Android, Safari on a Mac, Windows, Edge, and Chrome on a Mac. The names of their buttons are from the linked pages of Google, Apple and Microsoft and can differ in your version.
+- **Mac:** Safari
+- **Not tested:** Android, Windows, Edge, and Chrome on a Mac. The names of their buttons are from the linked pages of Google, Apple and Microsoft and can differ in your version.
 
 - [iPhone and iPad](#iphone-and-ipad)
 - [Android](#android)

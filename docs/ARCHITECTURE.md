@@ -23,6 +23,21 @@ PWA dashboard ───── REST, session ───┘    + static files
 
 IDs are UUIDs. Timestamps are `timestamptz`. Nutrition values and amounts are `numeric`, mapped to `BigDecimal`.
 
+### People
+
+**Task 030, not built yet.** An installation has one or more people. Each has an own diary. What belongs to whom:
+
+| Personal | Shared by all |
+|---|---|
+| meals, entries, targets, tokens, sessions, connected apps, when and how much of a product was last logged | products, timezone |
+
+- **Table `person`:** `id` uuid, `name` text (1 to 50 characters, not blank, unique without regard to upper and lower case), `password_hash` text, null, `owner` boolean, `created_at`. Exactly one person is the owner. Only the owner has no `password_hash`, because that password is `SAMMICH_OWNER_PASSWORD`.
+- **`V4`** creates the owner with the name "Owner" and gives them all existing rows.
+- **`person_id`**, never null, is in `access_token`, `meal_log`, `meal_entry`, `targets` and `oauth_code`. Foreign keys over both columns make sure that a meal has the person of its token, and an entry the person of its meal.
+- **Unique per person:** `idempotency_key`, and `effective_from` of the targets. Possible duplicates are only looked for in the own meals.
+- **The person always comes from the credential,** never from a field, a path or a header.
+- **What belongs to somebody else does not exist:** `NOT_FOUND`, and nothing tells the difference.
+
 ### `product`
 
 | Column | Type | Rule |
@@ -643,6 +658,16 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 - `NOT_FOUND` means that the entry was already deleted, for example by Claude or by a repeated request. The screen says so and loads the day again.
 - Errors of the server with a `field` are shown next to that field, all others above the buttons. The input stays.
 - A refresh in the background never closes a dialog or changes what was typed.
+
+**Logging in the dashboard** (`/add`, task 031, not built yet)
+
+- The today screen has the button "Log a product", which leads to `/add`. The page is not in the navigation. The manifest has it as a `shortcuts` entry, which Android shows after a long press on the icon.
+- **List:** without a search `GET /products?limit=20`, so the last logged ones come first. With a search `GET /products?query=…&limit=20`, after a pause of 300 ms while typing. Only the answer to the last search counts.
+- **One tap:** a product that was logged before has the button "Log 250 g" with its `lastAmount`. It sends `POST /meals` without `eatenAt`. "Other amount" opens a dialog with the amount and, if the product has a serving size, the choice between g or ml and servings. A product that was never logged has only the dialog, filled with its serving size.
+- **After it,** the page stays and says what was logged and how many kcal remain, from `day` of the answer, with "Undo", which deletes this entry. If `possibleDuplicateOf` is set, it also says that the same was logged a short time ago.
+- **Never twice by accident:** each new tap gets its own `idempotencyKey`. The button does nothing while a request runs and in the first second after it. After a missing answer or an error 500, trying again sends the same key and content, so it is safe, and the page says so.
+- **"Log again"** in the dialog of an entry logs the stored amount, or the stored values of an estimate, for now, also from an earlier day. It ignores what was typed into the dialog.
+- Nothing is queued without a connection.
 
 **History page** (`/history`)
 
