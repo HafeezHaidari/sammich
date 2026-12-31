@@ -29,7 +29,7 @@
 
 | Name | Label |
 |---|---|
-| `025-history` | **required** until it is merged. Earlier days in the dashboard. No report yet. |
+| `025-history` | **required** until it is merged. Earlier days in the dashboard. Section 8 is the correction after the review. Its report is on the branch. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
