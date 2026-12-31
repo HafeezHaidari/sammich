@@ -28,13 +28,15 @@ sudo systemctl enable --now docker
 
 ## Installation
 
-**1. Copy the folder `deploy` to the server.** You do not need the rest of the repository there. On the computer with the repository, in its main folder:
+**1. Download the files.** On the server, in your home folder. This creates the folder `sammich`:
 
 ```bash
-scp -r deploy you@server:sammich
+curl -fsSL https://github.com/HafeezHaidari/sammich/archive/refs/tags/v1.0.0.tar.gz | tar -xz --strip-components=1 sammich-1.0.0/deploy && mv deploy sammich
 ```
 
-**2. Send the image.** Skip this step if a version has been [published](https://github.com/HafeezHaidari/sammich/pkgs/container/sammich). Otherwise, your computer builds the image and sends it. It needs Docker too. In the main folder of the repository:
+The [releases](https://github.com/HafeezHaidari/sammich/tags) show whether there is a newer version. Then replace `1.0.0` in both places.
+
+**2. Only if you want to run your own build:** clone the repository on a computer with Docker, and send the image from its main folder. Otherwise, skip this step.
 
 ```bash
 scripts/send-image.sh you@server
@@ -56,7 +58,7 @@ Leave out `--funnel` if you do not want to use Tailscale. This creates the file 
 
 **4. Fill in the settings.** Open the file, for example with `nano .env`. Save with Ctrl+O and Enter, leave with Ctrl+X.
 
-- `SAMMICH_VERSION`: the published version, or the one from step 2
+- `SAMMICH_VERSION`: `1.0.0`, or the one from step 2
 - `SAMMICH_TIMEZONE`: your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), for example `America/New_York`. It decides when a day starts.
 - `SAMMICH_BACKUP_DIR`: leave it, or see [Backups](#backups)
 
@@ -276,14 +278,20 @@ Containers have fixed limits without swap: 512 MB for the app and 256 MB for the
 ## Updates
 
 ```bash
-./sammich.sh update 0.2.0
+./sammich.sh update 1.1.0
 ```
 
 The script gets the new version, stops the app, saves the database, and starts the new version. If that does not work, it prints the command that brings back the old version with its data.
 
+`1.1.0` stands for the new version. The [changelog](../../CHANGELOG.md) says what is new.
+
 If you send the images yourself, run `scripts/send-image.sh you@server` first. It prints the version.
 
-A new version can also bring new files in `deploy`. Copy them over the old ones before the update. On your computer: `scp -r deploy/. you@server:sammich/`. Your `.env` and your backups stay.
+A new version can also bring new files in `deploy`. Before the update, put them over the old ones, on the server and with the new version in both places. Your `.env` and your backups stay.
+
+```bash
+curl -fsSL https://github.com/HafeezHaidari/sammich/archive/refs/tags/v1.1.0.tar.gz | tar -xz --strip-components=2 -C ~/sammich sammich-1.1.0/deploy
+```
 
 The database and Tailscale get security updates too. A few times a year, and together with the updates of your system:
 

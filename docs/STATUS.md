@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. All planned tasks of v1 are merged, and version 1.0.0 is being released.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. **Version 1.0.0 is released since 2026-12-31,** with a public repository and image. All planned tasks of v1 are done.
 
 | Task | State |
 |---|---|
@@ -29,7 +29,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 
 ## Next
 
-1. **Release 1.0.0:** the steps are in `HANDOVER.md`, "Release".
+1. **Nothing is planned for a worker.** What comes next depends on the user's own tests and on "After v1".
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
 3. **User:** see "Pending user actions" in `HANDOVER.md`.
 
@@ -44,7 +44,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
 | 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built, and tested on iOS (simulator) and Linux. Open: Android Chrome and macOS Safari, both by the user |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | done 2026-12-31, tag `milestone-7` |
-| 8 | README with setup guides, release | README and guides done. Open: the release |
+| 8 | README with setup guides, release | done 2026-12-31, tag `v1.0.0` |
 
 **Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on a real installation.
 
@@ -105,7 +105,7 @@ See "Pending user actions" in `HANDOVER.md`.
 - **The new design on real devices:** the button that shows the password together with password managers, and high contrast on Windows.
 - **The widget on an iPhone,** with the checklist in [report 018](reports/018-ios-widget.md): layout, the new colours, reading the Keychain while locked, and whether iOS keeps the `Authorization` header.
 - **Reloading the page while a token is being created** can leave one that nobody has seen. The list shows it as never used.
-- With the first `v*` tag: publishing to GHCR, labels, and visibility of the image. `latest` follows the newest tag, not the highest version.
+- **The tag `latest` of the image** follows the newest tag, not the highest version. It matters only if an old version gets a correction.
 - Tapping the widget probably opens Safari instead of the installed PWA, which would need a second login.
 - **Quick logging on real phones,** with the checklists in [report 024](reports/024-quick-logging.md). The iPhone shortcuts ran only in Apple's simulator, the Android scripts only against an imitation of the app. Its source code was compared by the overseer.
 - On real devices: password managers and Face ID, screen readers, the iPad, Firefox, and a server with amd64.

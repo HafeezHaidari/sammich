@@ -1,15 +1,15 @@
 # Handover
 
-Snapshot of 2026-12-31, after the merge of 029. No task is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the release of 1.0.0. No task is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is the release, see "Release".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is done, see "Release".
 - **Last task:** [029](tasks/029-prepare-release.md), preparing version 1.0.0. Reviewed and merged without a correction.
 - **Current task:** none. All planned tasks of v1 are done.
 - **Then:** see "Next" in `STATUS.md`
 - **Tasks with a worker:** none
-- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `milestone-7`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
+- **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `milestone-7`, `v1.0.0`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
@@ -17,22 +17,21 @@ None.
 
 ## Release
 
-**The user decided on 2026-12-31 that the repository and the image become public** after 029 is merged. Order:
+**1.0.0 was released on 2026-12-31.** The user had decided to make repository and image public. Before that, all commits and the logs of all 49 runs of CI were searched: no keys, tokens, passwords, real addresses or details from `local/INSTANCE.md` apart from those listed there. Private reports of security problems are turned on. The image is public without a further step, and an installation from GitHub without any login worked.
 
-1. The overseer reviews and merges 029, and CI passes on `main`.
-2. Done: all commits and the logs of all 49 runs of CI were searched on 2026-12-31. No keys, tokens, passwords, real addresses or details from `local/INSTANCE.md` apart from those listed there. The commits show the user's name and GitHub's `noreply` address.
-3. The overseer makes the repository public with `gh repo edit --visibility public --accept-visibility-change-consequences`, and turns on private reports of security problems.
-4. The overseer pushes the tag `v1.0.0`. CI publishes the image.
-5. **The user** makes the package `sammich` public, because GitHub offers this only on its website: package page, "Package settings", "Change visibility".
-6. The overseer installs once from the guide with the public image, without a login to the registry.
-7. The overseer takes "not published yet" out of the guides.
+**For the next version:**
+
+1. A worker or the overseer sets the version in `backend/pom.xml`, `dashboard/package.json` and its lockfile, and `CHANGELOG.md` gets a section.
+2. The version in "Installation" of `guides/self-hosting.md` changes in all places.
+3. After CI passed on `main`: `git tag -a v<version>` and push it. CI tests again and publishes, about 15 minutes.
+4. Install once from GitHub without a login, with an empty `DOCKER_CONFIG`.
 
 ## Pending user actions
 
 None of them blocks the next task. The exact commands for the user's device are in `local/INSTANCE.md`.
 
 1. **Remove the access log of the test** and the test entries, see "Clean up" in [the guide](guides/test-with-claude.md).
-2. **Update the installation:** copy `deploy/` over, `scripts/send-image.sh`, `./sammich.sh update`. It brings editing, targets, the tokens page, the new design, limits for the logs, connecting AI apps with OAuth, the history, and the dashboard as an app. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
+2. **Update the installation:** get the new files, then `./sammich.sh update 1.0.0`. The image comes from GitHub now. It brings editing, targets, the tokens page, the new design, limits for the logs, connecting AI apps with OAuth, the history, the dashboard as an app, and the barcode lookup. Tokens of the kind `CLAUDE` are renamed to `ASSISTANT` and keep working. Commands need the new name.
 3. **Set up the daily copy of the backups** on a second device with [the guide](guides/self-hosting.md#copies-on-a-second-device).
 4. **Restart the device once**, then run `./sammich.sh check` and `./sammich.sh verify-backup`.
 5. **Test the widget on the iPhone** with [the guide](guides/ios-widget.md) and the checklist in [report 018](reports/018-ios-widget.md). It needs the updated installation.
@@ -40,18 +39,17 @@ None of them blocks the next task. The exact commands for the user's device are 
 7. **Try quick logging on the iPhone** with [the guide](guides/quick-logging.md) and the checklist in [report 024](reports/024-quick-logging.md). It works with every version that has tokens. Building the first shortcut takes about 30 minutes.
 8. **Try the dashboard on the iPhone and in Safari on the Mac** after the update, with the two checklists in [report 027](reports/027-four-platforms.md#checklist-for-the-user).
 9. **Android:** either try the dashboard once on a real phone, or accept Google's licence `android-sdk-arm-dbt-license` for an emulator. Until then, the README says that Android was not tested.
-10. **After 029:** make the package `sammich` on GitHub public, see "Release", step 5. The overseer says when.
 
 After 1 to 4: tag `milestone-4`.
 
 ## Deployment
 
 - **The user's installation** is described only in `local/INSTANCE.md`. Never test against it, also not through the connector "Sammich", which can be active in a session of Claude Code.
-- **Repository:** private, `HafeezHaidari/sammich` on GitHub. CI runs for `main` and `task/**`, but not if only documents changed.
-- **Images:** none published. Only a tag `v*` publishes to GHCR, and that never ran. Until then `scripts/send-image.sh <user@host>` builds the image and sends it.
+- **Repository:** public, `HafeezHaidari/sammich` on GitHub. CI runs for `main` and `task/**`, but not if only documents changed.
+- **Images:** `ghcr.io/hafeezhaidari/sammich`, public, for amd64 and arm64. Only a tag `v*` publishes. `scripts/send-image.sh <user@host>` builds an own image and sends it.
 - **Secrets:** those of an installation are in the `.env` next to `sammich.sh`, those of development in a `.env` in the root, which does not exist at the moment. Both are ignored by Git. The owner password also belongs in the password manager. Client tokens are shown once and stored only as hashes.
 - **Checked with throwaway installations** on 2026-12-30: installation from `deploy/` alone, backup, `verify-backup`, restore of a deleted meal, a broken update and the way back, a good update, no password or meal name in the logs, and `send-image.sh` with a local stand-in for SSH. That was after 015. `deploy/` has only got limits for the logs since.
-- **Never tested:** the daily jobs on the second device, and publishing an image. Details in [report 015](reports/015-deployment.md).
+- **Never tested:** the daily jobs on the second device. Details in [report 015](reports/015-deployment.md).
 
 ## Known bugs
 

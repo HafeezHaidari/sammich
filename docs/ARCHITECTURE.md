@@ -800,7 +800,7 @@ Internet ──► HTTPS: Tailscale Funnel (container) or any reverse proxy or t
 - Backups are made every night and copied to a second device. A restore is part of the normal tools and is tested.
 - Each backup is a `.dump` from `pg_dump` and a `.rows` file with the number of rows per table at the same moment. The `.dump` gets its name last, so a file with that name is always complete. 14 daily, 8 weekly and 10 other backups are kept. They are not encrypted.
 - An update makes a backup first. If the new version does not become healthy, the script prints the command that restores the old version and its data.
-- The app image is built from the `Dockerfile` in the root, with the dashboard inside. While no image is published, `scripts/send-image.sh` builds it and loads it on the server over SSH.
+- The app image is built from the `Dockerfile` in the root, with the dashboard inside. CI publishes it for each tag `v*` that matches the version in the code. `scripts/send-image.sh` builds an own one and loads it on the server over SSH.
 
 ## Security
 
