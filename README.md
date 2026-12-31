@@ -34,6 +34,8 @@ The script asks for the owner password and prints the token. It is shown only on
 - Tokens do not expire. They work until you revoke them.
 - Changing the owner password does not end sessions or revoke tokens.
 
+To put the dashboard on your home screen or into your Dock, follow [Install the dashboard as an app](docs/guides/install-dashboard.md).
+
 To see on your iPhone what is left today, follow [Add the widget to your iPhone](docs/guides/ios-widget.md).
 
 To log repeated meals with a few taps on an iPhone or Android phone, follow [Log repeated meals from your phone](docs/guides/quick-logging.md).
