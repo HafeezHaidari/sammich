@@ -1,43 +1,31 @@
 # Handover
 
-Snapshot of 2026-12-31, after the merge of 028. 029 is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2026-12-31, after the merge of 029. No task is handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
-- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is task 029 and the release.
-- **Last task:** [028](tasks/028-barcode-lookup.md), looking up a barcode in Open Food Facts. Reviewed and merged without a correction.
-- **Current task:** [029](tasks/029-prepare-release.md), preparing version 1.0.0, handed over on 2026-12-31. See "029 in detail".
+- **Milestones 1 to 3** are done and tagged. **4** works on a real installation, but its last checks are open. **5** has the widget and the guides for quick logging, but nothing of it was tried on a phone. **6** has the today screen, editing, targets, tokens, the new design, the history, installation and offline use, tested in simulators of iOS and on Linux. Android and Safari on the Mac are open. **7** is done and tagged. **8** is the release, see "Release".
+- **Last task:** [029](tasks/029-prepare-release.md), preparing version 1.0.0. Reviewed and merged without a correction.
+- **Current task:** none. All planned tasks of v1 are done.
 - **Then:** see "Next" in `STATUS.md`
-- **Tasks with a worker:** 029, as soon as the user has passed it on. Look at the branch before issuing anything else.
+- **Tasks with a worker:** none
 - **Tags:** `milestone-1`, `milestone-2`, `milestone-3`, `milestone-7`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
 ## Open branches and worktrees
 
-None, until the worker of 029 creates `task/029-prepare-release` in `.claude/worktrees/029-prepare-release`.
-
-## 029 in detail
-
-**Look at this in the review:**
-
-- Read the README like a stranger. Is everything true, above all what was not tested? Is it below 100 lines?
-- No fact was lost: compare the list "old section: new place" with the old README.
-- Pictures: invented data, sharp, no password or token.
-- The version check in CI: a wrong tag must fail before the login to the registry.
-- Install once from the guide alone with a throwaway copy of `deploy/`, see below.
-
-**Checked for 028 by the overseer:** the code, the names of all tests, and CI with all jobs. In the image: five real barcodes, four of them saved unchanged, and an unknown one. Own hostile server with ten kinds of answers (endless body, endless headers, a slow one, silence, `1e999999999`, 200,000 digits, deep nesting, redirect, garbage, half an answer): the longest took 5.01 seconds. With a dead DNS also 5 seconds, while `get_day` answered in 0.03. The app used 220 MiB before and 227 MiB after 20 lookups with up to 240 KB. No barcode or name in the logs.
+None.
 
 ## Release
 
 **The user decided on 2026-12-31 that the repository and the image become public** after 029 is merged. Order:
 
 1. The overseer reviews and merges 029, and CI passes on `main`.
-2. The overseer searches the commits of 029 for private data. All 133 commits before it were searched on 2026-12-31: no keys, tokens, passwords, real addresses or details from `local/INSTANCE.md` apart from those listed there. The commits show the user's name and GitHub's `noreply` address.
+2. Done: all commits and the logs of all 49 runs of CI were searched on 2026-12-31. No keys, tokens, passwords, real addresses or details from `local/INSTANCE.md` apart from those listed there. The commits show the user's name and GitHub's `noreply` address.
 3. The overseer makes the repository public with `gh repo edit --visibility public --accept-visibility-change-consequences`, and turns on private reports of security problems.
 4. The overseer pushes the tag `v1.0.0`. CI publishes the image.
 5. **The user** makes the package `sammich` public, because GitHub offers this only on its website: package page, "Package settings", "Change visibility".
 6. The overseer installs once from the guide with the public image, without a login to the registry.
-7. Afterwards, in a small task: the address of the repository in the `User-Agent` of the barcode lookup, and "not published yet" out of the guides.
+7. The overseer takes "not published yet" out of the guides.
 
 ## Pending user actions
 
@@ -118,6 +106,7 @@ To install a throwaway copy of `deploy/`: copy the folder, run `setup`, set `SAM
 
 **Last results**, on 2026-12-30 and 31:
 
+- **After 029:** CI with all jobs, and an installation from a copy of `deploy/` with setup, start, backup and `verify-backup`.
 - **After 028:** CI with all jobs, 1463 backend tests.
 - **After 027:** lint, types, 359 unit tests and build of the dashboard, and CI with all jobs.
 - **After 026:** lint, types, 359 unit tests and build of the dashboard, 1378 backend tests, and CI with all jobs. The slowest part took 19 minutes on GitHub, 17.5 of them for its tests.

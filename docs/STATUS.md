@@ -4,7 +4,7 @@ Last updated: 2026-12-31
 
 ## Now
 
-Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. Task 029, the last one before version 1.0.0, is written and waits for a worker.
+Sammich works as a permanent installation with Claude, tested with a real account over the internet. The dashboard has its new design. Any AI app can connect with nothing but the address: the owner logs in and allows it on the page `/connect`. This was tested with invented apps, not with a real one. Repeated meals can be logged with a few taps on both phones, which was not tried on real ones. The dashboard shows earlier days, and their entries can be corrected there. The dashboard can be installed like an app and shows the last known day without a connection, which works in simulators of iOS and in Chromium on Linux, but was not tried on a real phone. AI apps can look up a barcode in Open Food Facts. All planned tasks of v1 are merged, and version 1.0.0 is being released.
 
 | Task | State |
 |---|---|
@@ -25,14 +25,13 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 026 Install the dashboard and open it offline (milestone 6) | merged |
 | 027 Test the dashboard on the four platforms (milestone 6) | merged. iOS and Linux tested, Android and Safari on the Mac not |
 | 028 Look up a barcode in Open Food Facts (milestone 7) | merged |
-| 029 Prepare version 1.0.0 (milestone 8) | **open** |
+| 029 Prepare version 1.0.0 (milestone 8) | merged |
 
 ## Next
 
-1. **[Task 029](tasks/029-prepare-release.md):** README, changelog, version 1.0.0. It is the last planned task of v1.
+1. **Release 1.0.0:** the steps are in `HANDOVER.md`, "Release".
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
-3. **Release:** the tag `v1.0.0` publishes the image. The user decided that repository and image become public. The steps are in `HANDOVER.md`, "Release".
-4. **User:** see "Pending user actions" in `HANDOVER.md`.
+3. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
 
@@ -45,7 +44,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
 | 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built, and tested on iOS (simulator) and Linux. Open: Android Chrome and macOS Safari, both by the user |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | done 2026-12-31, tag `milestone-7` |
-| 8 | README with setup guides, release | task 029, then the release |
+| 8 | README with setup guides, release | README and guides done. Open: the release |
 
 **Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on a real installation.
 
@@ -75,6 +74,7 @@ See "Pending user actions" in `HANDOVER.md`.
 - **The keyboard of the iPhone first covers a part of the login** in the installed app: the password field on iOS 26 until the first letter, the button on iOS 18 until the page is scrolled. The return key works. Possible correction: scroll to the form when `visualViewport` gets smaller.
 - **Chromium writes its storage with a delay.** If it is killed within seconds after a logout, the old day can be there again offline. A page cannot prevent it.
 - **Barcodes:** made-up numbers often have an entry in Open Food Facts, and some entries are wrong. Only the comparison with the package helps. If the set of values per 100 ml has only kJ, the kcal are converted and can differ by 1 from the package, although another set has the printed kcal.
+- **`sammich.dashboard.location` with `..` in its path** stops the start. Only for development, see `CONTRIBUTING.md`.
 - ESLint 9 is not supported any more by its makers, as `npm ci` says. It stays until the plugins of the Next.js configuration support version 10. It is only used during development.
 - Expired and revoked sessions are never removed from the table. Harmless for years.
 - Products cannot be deleted, neither through REST nor MCP.

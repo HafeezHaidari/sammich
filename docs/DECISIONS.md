@@ -35,7 +35,7 @@ None at the moment.
 - **Barcodes are not stored.** A saved product is found by its name. A column would need a migration and a change of `save_product`, and only saves a second lookup. It can follow if it is missed.
 - **Version 3.6 of the API, pinned in the path.** Version 2 is deprecated. The new structure also tells values of the package from those that were estimated from the ingredients. Its makers say that version 3 still changes, so a change can make the lookup `UNAVAILABLE`, but it cannot damage anything.
 - **The check digit is checked.** AI apps read barcodes from photos, and one wrong digit often is another real product. UPC-E with its other check digit is not supported.
-- **The `User-Agent` has no address for contact,** although Open Food Facts asks for one. There is no public one yet, and the user's own must not be sent. Once the repository is public, its address belongs there.
+- **The `User-Agent` has no address for contact,** although Open Food Facts asks for one. There is no public one yet, and the user's own must not be sent. It stays that way after the release: the address of the repository has the name of the user's account, and every installation would send it. The lookup works without it.
 
 ## 2026-12-31: Test on the four platforms
 

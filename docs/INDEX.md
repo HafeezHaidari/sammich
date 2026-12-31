@@ -15,6 +15,9 @@
 | `docs/DECISIONS.md` | all decisions with reasons | required |
 | `docs/INDEX.md` | this list | required |
 | `README.md` | public start page: install, start, access, memory, development | on demand: what users see |
+| `CONTRIBUTING.md` | starting from the source, tests and rules for contributors | on demand: what contributors see |
+| `CHANGELOG.md` | what each version has, with known limits | on demand: every release |
+| `SECURITY.md` | how to report a security problem | on demand: security reports |
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
 | `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. On demand to record what an AI app sends. |
 | `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
@@ -30,7 +33,7 @@
 
 | Name | Label |
 |---|---|
-| `029-prepare-release` | **required** until it is merged. README, changelog, version 1.0.0. No report yet. |
+| none | |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 
@@ -63,5 +66,6 @@
 | `026-install-and-offline` | the dashboard as an app, with the last day offline, and current values after going back. Its report has what is stored where, and a checklist for real devices. |
 | `027-four-platforms` | the dashboard in Safari on iOS and Chromium on Linux, with two corrections for the iPhone. Its report has the checklists for a real iPhone and Safari on the Mac, and why Android was not possible. |
 | `028-barcode-lookup` | the tool `lookup_barcode` with Open Food Facts, with limits against slow and hostile answers |
+| `029-prepare-release` | README, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, version 1.0.0, and the check of the tag in CI |
 
 `013` has no file here: it is the test in `docs/guides/test-with-claude.md`.
