@@ -31,7 +31,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 
 1. **[Task 029](tasks/029-prepare-release.md):** README, changelog, version 1.0.0. It is the last planned task of v1.
 2. **Test with a real AI app** through OAuth, by the user, after the update of the installation. Claude is enough, because it offers OAuth too.
-3. **Release:** the tag `v1.0.0` publishes the image. It needs the user's decision whether repository and image become public, see "Release" in `HANDOVER.md`.
+3. **Release:** the tag `v1.0.0` publishes the image. The user decided that repository and image become public. The steps are in `HANDOVER.md`, "Release".
 4. **User:** see "Pending user actions" in `HANDOVER.md`.
 
 ## Milestones
@@ -45,7 +45,7 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 5 | iOS Shortcuts, Android HTTP Shortcuts guide, Scriptable widget (parallel with 6) | widget and guides done. Open: both on a real iPhone. Android only if a phone is available. |
 | 6 | PWA dashboard: today screen first, then edit and delete, a simple form for targets, tokens, history, installation and offline use (parallel with 5) | everything is built, and tested on iOS (simulator) and Linux. Open: Android Chrome and macOS Safari, both by the user |
 | 7 | Barcode lookup with Open Food Facts. Weight and trends moved to after v1. | done 2026-12-31, tag `milestone-7` |
-| 8 | README with setup guides, release | task 029, then the decision of the user |
+| 8 | README with setup guides, release | task 029, then the release |
 
 **Milestone 4 is done only when** the app survives a host reboot without manual steps, a nightly database backup is stored on a second device, a restore has been tested, and logging from Claude works over mobile data. Restart and restore worked on test hosts, but the milestone needs them on a real installation.
 

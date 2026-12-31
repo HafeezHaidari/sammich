@@ -18,6 +18,7 @@ None at the moment.
 
 ## 2026-12-31: Release
 
+- **Repository and image become public with 1.0.0.** Decided by the user, after 029 is merged. Not earlier, so that the first visitor sees the finished README. The history stays as it is.
 - **The first version is 1.0.0,** as soon as 029 is merged. The checks that need the user's phone do not hold it back, because the README says what was not tested.
 - **A tag is only published if it matches the version in the code,** so that the image, the MCP server and the `User-Agent` name the same version.
 

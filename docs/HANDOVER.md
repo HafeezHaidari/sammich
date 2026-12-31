@@ -29,10 +29,15 @@ None, until the worker of 029 creates `task/029-prepare-release` in `.claude/wor
 
 ## Release
 
-After 029 and the user's decision:
+**The user decided on 2026-12-31 that the repository and the image become public** after 029 is merged. Order:
 
-- **Public:** the user makes the repository public, then the overseer pushes `v1.0.0`, and the user makes the package `sammich` on GitHub public. Before that, the user reads the last section of `local/INSTANCE.md`. Afterwards, the address of the repository goes into the `User-Agent` of the barcode lookup, and private reports of security problems have to be turned on in the settings of the repository.
-- **Private:** the overseer only sets the tag. The image is then published privately, and `scripts/send-image.sh` stays the way to install.
+1. The overseer reviews and merges 029, and CI passes on `main`.
+2. The overseer searches the commits of 029 for private data. All 133 commits before it were searched on 2026-12-31: no keys, tokens, passwords, real addresses or details from `local/INSTANCE.md` apart from those listed there. The commits show the user's name and GitHub's `noreply` address.
+3. The overseer makes the repository public with `gh repo edit --visibility public --accept-visibility-change-consequences`, and turns on private reports of security problems.
+4. The overseer pushes the tag `v1.0.0`. CI publishes the image.
+5. **The user** makes the package `sammich` public, because GitHub offers this only on its website: package page, "Package settings", "Change visibility".
+6. The overseer installs once from the guide with the public image, without a login to the registry.
+7. Afterwards, in a small task: the address of the repository in the `User-Agent` of the barcode lookup, and "not published yet" out of the guides.
 
 ## Pending user actions
 
@@ -47,7 +52,7 @@ None of them blocks the next task. The exact commands for the user's device are 
 7. **Try quick logging on the iPhone** with [the guide](guides/quick-logging.md) and the checklist in [report 024](reports/024-quick-logging.md). It works with every version that has tokens. Building the first shortcut takes about 30 minutes.
 8. **Try the dashboard on the iPhone and in Safari on the Mac** after the update, with the two checklists in [report 027](reports/027-four-platforms.md#checklist-for-the-user).
 9. **Android:** either try the dashboard once on a real phone, or accept Google's licence `android-sdk-arm-dbt-license` for an emulator. Until then, the README says that Android was not tested.
-10. **Later:** decide whether the repository and the images become public. Others can install Sammich only then. Before that, read the last section of `local/INSTANCE.md`.
+10. **After 029:** make the package `sammich` on GitHub public, see "Release", step 5. The overseer says when.
 
 After 1 to 4: tag `milestone-4`.
 
