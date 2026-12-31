@@ -1,5 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
-import { test as base, expect, type APIRequestContext, type Locator, type Page, type Request } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  type PlaywrightWorkerArgs,
+  type Request,
+} from "@playwright/test";
 import type { AccessToken, ClientKind, Day, DaySummary, TargetHistory } from "../src/lib/api";
 import { ADDRESS_HEADER, BASE_URL, ownerPassword, sql } from "./stack";
 
@@ -120,6 +128,19 @@ export const FULL_DAY: Item[] = [
 
 export const TARGETS = { kcal: 2200, protein: 150, carbs: 240, fat: 70 };
 
+/** Removes everything that is stored on the server, and logs in. */
+export async function startWithoutData(
+  playwright: PlaywrightWorkerArgs["playwright"],
+): Promise<{ api: Api; dispose: () => Promise<void> }> {
+  sql("TRUNCATE meal_entry, meal_log, product, targets, access_token, oauth_app, oauth_request, oauth_code");
+  const context = await playwright.request.newContext({
+    baseURL: BASE_URL,
+    ignoreHTTPSErrors: true,
+    extraHTTPHeaders: { "X-Requested-With": "sammich" },
+  });
+  return { api: await Api.logIn(context), dispose: () => context.dispose() };
+}
+
 export const test = base.extend<{ api: Api; address: string; apiRequests: Request[] }>({
   /** An IPv6 network of the range for documentation. */
   address: async ({}, provide) => {
@@ -130,14 +151,9 @@ export const test = base.extend<{ api: Api; address: string; apiRequests: Reques
     await provide({ [ADDRESS_HEADER]: address });
   },
   api: async ({ playwright }, provide) => {
-    sql("TRUNCATE meal_entry, meal_log, product, targets, access_token, oauth_app, oauth_request, oauth_code");
-    const context = await playwright.request.newContext({
-      baseURL: BASE_URL,
-      ignoreHTTPSErrors: true,
-      extraHTTPHeaders: { "X-Requested-With": "sammich" },
-    });
-    await provide(await Api.logIn(context));
-    await context.dispose();
+    const { api, dispose } = await startWithoutData(playwright);
+    await provide(api);
+    await dispose();
   },
   /** All requests of the page to the API so far. */
   apiRequests: async ({ page }, provide) => {
