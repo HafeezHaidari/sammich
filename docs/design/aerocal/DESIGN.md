@@ -1,103 +1,99 @@
 ---
 name: "Sammich Aero"
-description: "A futuristic, neat, and subtly Frutiger Aero design system for Sammich, a daily calorie, hydration, and activity tracker."
+description: "A futuristic, dark atmospheric health and nutrition design system for Sammich, pairing deep plum-indigo glass surfaces with luminous lavender-berry progress, emerald mint hydration, and warm peach highlights."
 ---
 
 ## Overview
 
-Sammich blends futuristic precision with a clean, optimistic Frutiger Aero sensibility: airy ice-white surfaces, luminous azure and aqua accents, subtle translucent glass panels, and crisp geometric typography. Inspired by neat, balanced layers, every metric (calories, water intake, and active movement) is presented with clear hierarchy, generous breathing room, and tactile, capsule-shaped controls.
+Sammich pairs a deep, atmospheric plum-indigo dark canvas (`#131027` / `#1B1930`) with crisp frosted-glass widgets, luminous lavender-berry progress (`#C084FC` / `#DDB8FF`), emerald mint hydration (`#00BD85` / `#45DFA4`), and warm peach accents (`#FFB783`). Every screen leads with actionable remaining-calorie clarity, three-tap logging (Scan, Search, Voice), micronutrient depth, and weekly consistency charts.
 
 ## Colors
 
-The palette anchors on a luminous sky-azure primary (`#005E96` / `#0277BD` container) paired with cool slate-blue neutrals, crisp ice-white surfaces (`#F7F9FF` / `#FFFFFF`), and fresh aqua and citrus-amber status accents for hydration, activity, and nutrition rings.
-
-- **Primary (Azure):** Drives primary actions, active rings, and focus states.
-- **Secondary (Cool Slate):** Supports secondary controls, navigation states, and subtle badges.
-- **Tertiary (Warm Amber):** Highlights active energy burn and macro balance accents.
-- **Aqua & Mint Accents:** Mode-agnostic tokens (`aqua`, `sky-glow`, `aero-mint`) for hydration progress, glossy highlights, and positive completion states.
+The default theme is **Dark Mode** (`class="dark"` on `<html>`), anchored on deep plum-indigo surfaces (`#131027` / `#1B1930` / `#1F1D34`) with crisp lavender-ivory text (`#E5DEFF`), luminous lavender-berry (`#C084FC` / `#DDB8FF`) for nutrition progress and primary actions, emerald mint (`#00BD85` / `#45DFA4`) for hydration intake, and warm peach (`#FFB783`) for calorie burn and over-target highlights.
 
 ```yaml
 colors:
-  aqua: "#0284C7"
-  sky-glow: "#5FB1FB"
-  aero-mint: "#0D9488"
-  success: "#0F766E"
-  warning: "#B45309"
+  aqua: "#45DFA4"
+  sky-glow: "#00BD85"
+  aero-mint: "#C084FC"
+  honey-gold: "#FFB783"
+  success: "#45DFA4"
+  warning: "#FFB783"
   light:
-    primary: "#005E96"
+    primary: "#7B41B4"
     on-primary: "#FFFFFF"
-    primary-container: "#0277BD"
-    on-primary-container: "#F7F9FF"
-    secondary: "#45617D"
+    primary-container: "#C084FC"
+    on-primary-container: "#3B0764"
+    secondary: "#006C4B"
     on-secondary: "#FFFFFF"
-    secondary-container: "#C0DDFE"
-    on-secondary-container: "#15324C"
-    tertiary: "#8A4900"
+    secondary-container: "#45DFA4"
+    on-secondary-container: "#002B1D"
+    tertiary: "#9C4A00"
     on-tertiary: "#FFFFFF"
-    tertiary-container: "#AE5D00"
-    on-tertiary-container: "#FFF7F3"
+    tertiary-container: "#FFB783"
+    on-tertiary-container: "#3A1900"
     error: "#BA1A1A"
     on-error: "#FFFFFF"
     error-container: "#FFDAD6"
     on-error-container: "#93000A"
-    background: "#F7F9FF"
-    on-background: "#181C20"
-    surface: "#F7F9FF"
-    surface-dim: "#D7DAE0"
+    background: "#FBF8FF"
+    on-background: "#1C1A26"
+    surface: "#FBF8FF"
+    surface-dim: "#DCD7E5"
     surface-bright: "#FFFFFF"
     surface-container-lowest: "#FFFFFF"
-    surface-container-low: "#F1F3FA"
-    surface-container: "#EBEEF4"
-    surface-container-high: "#E6E8EE"
-    surface-container-highest: "#E0E2E9"
-    on-surface: "#181C20"
-    surface-variant: "#DCE3EE"
-    on-surface-variant: "#404751"
-    outline: "#707882"
-    outline-variant: "#C0C7D2"
-    inverse-surface: "#2D3136"
-    inverse-on-surface: "#EEF1F7"
-    inverse-primary: "#99CBFF"
+    surface-container-low: "#F5F1FC"
+    surface-container: "#EFEAF6"
+    surface-container-high: "#E9E3F0"
+    surface-container-highest: "#E3DDE9"
+    on-surface: "#1C1A26"
+    surface-variant: "#E7E0EC"
+    on-surface-variant: "#494552"
+    outline: "#7A7483"
+    outline-variant: "#CAC4D2"
+    inverse-surface: "#312E3C"
+    inverse-on-surface: "#F5F1FC"
+    inverse-primary: "#DDB8FF"
   dark:
-    primary: "#99CBFF"
-    on-primary: "#003355"
-    primary-container: "#0277BD"
-    on-primary-container: "#F7F9FF"
-    secondary: "#ADC9EA"
-    on-secondary: "#15324C"
-    secondary-container: "#2D4964"
-    on-secondary-container: "#CFE5FF"
-    tertiary: "#FFB77E"
-    on-tertiary: "#4D2600"
-    tertiary-container: "#AE5D00"
-    on-tertiary-container: "#FFF7F3"
-    error: "#FFB4AB"
-    on-error: "#690005"
-    error-container: "#93000A"
-    on-error-container: "#FFDAD6"
-    background: "#101418"
-    on-background: "#E0E2E9"
-    surface: "#101418"
-    surface-dim: "#101418"
-    surface-bright: "#36393E"
-    surface-container-lowest: "#0B0F13"
-    surface-container-low: "#181C20"
-    surface-container: "#1C2024"
-    surface-container-high: "#272A2F"
-    surface-container-highest: "#31353A"
-    on-surface: "#E0E2E9"
-    surface-variant: "#404751"
-    on-surface-variant: "#C0C7D2"
-    outline: "#8A919C"
-    outline-variant: "#404751"
-    inverse-surface: "#E0E2E9"
-    inverse-on-surface: "#2D3136"
-    inverse-primary: "#00629E"
+    primary: "#DDB8FF"
+    on-primary: "#3B0764"
+    primary-container: "#C084FC"
+    on-primary-container: "#3B0764"
+    secondary: "#45DFA4"
+    on-secondary: "#003825"
+    secondary-container: "#00BD85"
+    on-secondary-container: "#002B1D"
+    tertiary: "#FFB783"
+    on-tertiary: "#4F2500"
+    tertiary-container: "#EB8530"
+    on-tertiary-container: "#3A1900"
+    error: "#FFB2B9"
+    on-error: "#67001F"
+    error-container: "#891933"
+    on-error-container: "#FFDADC"
+    background: "#131027"
+    on-background: "#E5DEFF"
+    surface: "#131027"
+    surface-dim: "#0E0B22"
+    surface-bright: "#39364F"
+    surface-container-lowest: "#0E0B22"
+    surface-container-low: "#1B1930"
+    surface-container: "#1F1D34"
+    surface-container-high: "#2A273F"
+    surface-container-highest: "#35324B"
+    on-surface: "#E5DEFF"
+    surface-variant: "#4C4452"
+    on-surface-variant: "#CEC3D3"
+    outline: "#978D9D"
+    outline-variant: "#4C4452"
+    inverse-surface: "#E5DEFF"
+    inverse-on-surface: "#302D46"
+    inverse-primary: "#7B41B4"
 ```
 
 ## Typography
 
-Lumis uses **Alata** for geometric, futuristic-clean display and section headings, **Instrument Sans** for crisp, legible UI and body copy, and **Spline Sans Mono** for tabular calorie counts, hydration milliliters, and timestamps. All numeric metrics use `tabular-nums` for steady alignment.
+Sammich uses **Alata** for geometric, futuristic-clean display and section headings, **Instrument Sans** for crisp, legible UI and body copy, and **Spline Sans Mono** for tabular calorie counts, hydration milliliters, and timestamps. All numeric metrics use `tabular-nums` for steady alignment.
 
 ```yaml
 typography:
@@ -204,7 +200,7 @@ spacing:
 
 ## Elevation & Depth
 
-Depth combines **tonal surface layering** with **light Frutiger Aero glassmorphism**. Cards sit on `surface-container-lowest` (`#FFFFFF`) or translucent frosted surfaces (`bg-light-surface-container-lowest/80 backdrop-blur-md`) framed by crisp `1px` `outline-variant/60` borders and soft sky-tinted ambient shadows (`shadow-sm` / `shadow-md`). Primary buttons and progress pills feature a subtle top specular sheen to evoke clean, glossy aero tactility without heavy drop shadows or visual noise.
+Depth combines **tonal surface layering** with **light Frutiger Aero glassmorphism**. Cards sit on `surface-container-lowest` (`#FFFFFF`) or translucent frosted surfaces (`bg-light-surface-container-lowest/80 backdrop-blur-md`) framed by crisp `1px` `outline-variant/60` borders and soft warm sunlit ambient shadows (`shadow-sm` / `shadow-md`). Primary buttons and progress pills feature a subtle top specular sheen to evoke clean, glossy aero tactility without heavy drop shadows or visual noise.
 
 ## Shapes
 
@@ -258,3 +254,39 @@ Component implementations live as individual HTML sticker sheet files in
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+
+## Light mode: Daylight Oat & Matcha
+
+Added by the overseer, and not part of the design system in Stitch. **The light mode uses these values and not the `light` colours above,** because the owner has drawn a complete screen with them, `screens/home-desktop-light.html`. What is missing here, such as `error`, comes from `light` above.
+
+```yaml
+light-mode:
+  aqua: "#0284C7"
+  sky-glow: "#5BB8FE"
+  aero-mint: "#2D6A4F"
+  honey-gold: "#D97706"
+  primary: "#0F5238"
+  on-primary: "#FFFFFF"
+  primary-container: "#2D6A4F"
+  on-primary-container: "#FFFFFF"
+  secondary: "#006398"
+  on-secondary: "#FFFFFF"
+  secondary-container: "#006398"
+  on-secondary-container: "#FFFFFF"
+  tertiary: "#8A4900"
+  on-tertiary: "#FFFFFF"
+  tertiary-container: "#D97706"
+  on-tertiary-container: "#FFFFFF"
+  background: "#FAF6F0"
+  on-background: "#1F1B17"
+  surface: "#FAF6F0"
+  surface-container-lowest: "#FFFFFF"
+  surface-container-low: "#F7F1E8"
+  surface-container: "#F1E9DD"
+  surface-container-high: "#EAE0D2"
+  surface-container-highest: "#E2D6C6"
+  on-surface: "#1F1B17"
+  on-surface-variant: "#4A433B"
+  outline: "#70685F"
+  outline-variant: "#D6CCBF"
+```

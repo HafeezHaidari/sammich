@@ -20,7 +20,7 @@
 | `SECURITY.md` | how to report a security problem | on demand: security reports |
 | `docs/guides/self-hosting.md` | permanent installation, public address, connecting Claude, backups, updates, other proxies | on demand: deployment and support for the user |
 | `docs/guides/test-with-claude.md` | task 013, the test on the iPhone | history: passed on 2026-12-30. On demand to record what an AI app sends. |
-| `docs/design/aerocal/DESIGN.md` | the design from Google Stitch: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
+| `docs/design/aerocal/DESIGN.md` | the second design from Google Stitch, of 2027-01-01: colours, fonts, shapes. Next to it `components/`, `screens/` with HTML and pictures, `logo.svg`, `icon.svg` and `layers.jpg`. | on demand: work on the dashboard's look |
 | `docs/guides/ios-widget.md` | installing the widget with Scriptable | on demand: the widget and support for the user |
 | `docs/guides/quick-logging.md` | logging repeated meals with Shortcuts on the iPhone and HTTP Shortcuts on Android. Tests read its texts. | on demand: quick logging and support for the user |
 | `docs/guides/install-dashboard.md` | installing the dashboard on phones and computers, and what works without a connection | on demand: installation, offline use and support for the user |
@@ -35,6 +35,7 @@
 |---|---|
 | `030-data-per-person` | **required** until it is merged. Every meal, target and token belongs to a person. No report yet. |
 | `031-log-in-dashboard` | **required** until it is merged. Quick logging in the dashboard. No report yet. |
+| `032-new-look` | **required** until it is merged. The second design. Starts after 031. No report yet. |
 
 **Finished:** each task `docs/tasks/<name>.md` has its report `docs/reports/<name>.md`. All are **history**: they show what was asked and checked at that time, and are not corrected later. What still matters from them is in the living documents.
 

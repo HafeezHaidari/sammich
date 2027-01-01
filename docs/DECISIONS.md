@@ -16,13 +16,39 @@ None at the moment.
 - **Assumption: the user's Claude account offers request headers for custom connectors.** The official docs state this for all plans. It is checked together with the milestone 3 iPhone test instead of blocking work now. OAuth remains the fallback.
 - **The repository stays local until CI needs GitHub** (superseded, see "GitHub")**.** Creating the repository there is a request to the user, and it starts private.
 
+## 2027-01-01: Second design, and its features
+
+The user has redesigned the dashboard in Google Stitch and wants the features in it too. Until then, only the look was adopted.
+
+- **Dark is "Midnight Berry & Mint", light is "Daylight Oat & Matcha".** The main screens are identical to the first, and the second is the only complete light screen. The app follows the setting of the device, as before. The `light` colours of the design system are not used.
+- **The look comes first and alone (032),** so that every new card is built in the new look and not twice.
+
+| In the design | Decision |
+|---|---|
+| Search | the page of 031 |
+| Water with goal, week and quick buttons | yes, for the dashboard and MCP |
+| Weight with its change, and the line in the week | yes, `log_weight` was planned anyway |
+| Burned kcal | yes, as context. In the design too, it does not change what remains (2,100 − 1,420 = 680). First entered by hand or by the AI app, later sent by the phone. |
+| Week with calories, average protein, best day, days under target | yes, calculated by the server |
+| Breakfast, lunch, snack, dinner with a filter | yes. Without a given type, the time decides. |
+| Sugar, sodium, fibre | yes, and saturated fat. They are on EU labels (sodium as salt). |
+| Vitamin C, iron, calcium, potassium | yes, but optional, because labels rarely have them. The card says for how many entries they are known. Without this, "34% iron" would look like a deficiency and only mean missing data. |
+| Glycemic index | **no.** It is on no label, no free source has it for products, and it cannot be added up for a day. Any number would be invented. |
+| Scan with the camera | yes, with a form to create a product. Safari has no barcode reader for websites, so it needs a library, which has to come from Sammich itself. |
+| Voice | last, and only if a test on the iPhone works. Speech recognition of browsers sends the recording to Apple or Google. Until then, the microphone of the phone's keyboard does the same in the search field. |
+| Greeting, name, round picture | yes, with the people. The picture is the first letter, without uploads. |
+| Bell | **not now.** Sammich has nothing to report there. Reminders need a service of Apple or Google, and were not asked for. |
+| E-mail, "Create an account", "Forgot password" | no. People log in with their name, the owner creates them and can set a new password. |
+| "1.2M+ verified foods" | no, it is not true |
+| Today, Meals, Progress | yes. Meals is the history, Progress is new, targets and tokens move to the menu of the person. Changes together with Progress. |
+
 ## 2026-12-31: Several people
 
 - **Several people per installation, each with an own diary.** Requested by the user, because a household rarely has one person. It replaces "one user per installation". A second installation per person would work today, but needs twice the memory, address and care.
 - **Products are shared.** A household buys the same food, and one person entering a label is enough. Everybody can correct a product. Entries keep their snapshot, so this changes nobody's diary. When and how much somebody ate stays personal.
 - **The owner creates people. There is no registration.** The owner's password stays in `.env`, so an update needs no action and `create-token.sh` keeps working. The others get a password that is stored as a slow hash.
 - **The owner cannot see other diaries in Sammich.** Whoever runs the server can still read the database and the backups. The guide has to say so.
-- **In three tasks:** 030 data per person without a visible change, 032 people and login with a name, 033 the dashboard for it. All of `V4` is in 030, also what 032 needs.
+- **In three tasks:** data per person without a visible change (030), then people and login with a name, then the dashboard for it. All of `V4` is in 030, also what the second one needs.
 
 ## 2026-12-31: Quick logging without setup
 
@@ -166,7 +192,7 @@ Requested by the user: the project must work with any AI model.
 
 Requested by the user: the dashboard gets the design of the project "AeroCal Calorie Tracker" in Google Stitch.
 
-- **A copy is in `docs/design/aerocal/`**, because workers cannot reach the project in Stitch. The portrait of the invented user was removed. If the design changes in Stitch, the copy has to be renewed. Last renewed on 2026-12-30, after the user had changed the name, the logo, the picture and some texts.
+- **A copy is in `docs/design/aerocal/`**, because workers cannot reach the project in Stitch. The portrait of the invented user was removed. If the design changes in Stitch, the copy has to be renewed. Last renewed on 2027-01-01 with the second design.
 - **Only the look is adopted, not the invented features.** The design shows water, activity, streaks, meal types, planned meals and accounts with e-mail. None of them exists in the data model, and accounts are out of scope for v1. Showing them without a function would be misleading. Water and meal types are candidates for after v1.
 - **No Tailwind and no icon font.** The HTML of Stitch is a reference and no source code: it loads scripts and fonts from other servers, which the Content Security Policy blocks for good reason. CSS Modules stay.
 - **Fonts are part of the repository.** Alata, Instrument Sans and Spline Sans Mono have the SIL Open Font License, which allows that.

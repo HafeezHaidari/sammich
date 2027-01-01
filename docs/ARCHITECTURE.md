@@ -744,7 +744,7 @@ A static export of Next.js, served by Spring Boot on the same origin as the API.
 
 **Design** follows `docs/design/aerocal/`: colours, fonts, shapes and spacing of `DESIGN.md`, components from `components/`, and the pictures in `screens/`. Where they differ from this document, this document applies.
 
-- **Only what Sammich has is shown.** Water, activity, streaks, greetings by name, profile, notifications, planned meals, meal types, "Log meal", "Meals", "Trends", e-mail, "Forgot password", "Keep me signed in" and "Create an account" are left out, without placeholders.
+- **Only what Sammich has is shown,** never a placeholder. Features of the second design (2027-01-01) come with their own tasks, see `DECISIONS.md`. Until then, water, activity, streaks, greetings by name, profile, notifications, planned meals, meal types, "Log meal", "Meals", "Trends", e-mail, "Forgot password", "Keep me signed in" and "Create an account" are left out, without placeholders.
 - **The logo** is `logo.svg`, the app icon `icon.svg`, both in that folder. They replace the three bars in the pictures, which look like a menu button.
 - **Both modes** use the values for `light` and `dark` in `DESIGN.md`. Exceptions for contrast: borders of inputs and secondary buttons use `outline`, and `aqua` and `aero-mint` only colour bars and icons, never text.
 - **States that the design does not have** (over a target, old data, errors, warnings, estimates, dialogs) use its colours and components. Over a target uses `error`, always with text and an icon.

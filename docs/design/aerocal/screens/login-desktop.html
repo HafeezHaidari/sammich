@@ -1,88 +1,89 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sammich — Sign in</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config" data-stitch-original-src="c6328787e917da27===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        'aqua': '#0284C7',
-        'sky-glow': '#5FB1FB',
-        'aero-mint': '#0D9488',
-        'success': '#0F766E',
-        'warning': '#B45309',
-        'light-primary': '#005E96',
+        'aqua': '#45DFA4',
+        'sky-glow': '#00BD85',
+        'aero-mint': '#C084FC',
+        'honey-gold': '#FFB783',
+        'success': '#45DFA4',
+        'warning': '#FFB783',
+        'light-primary': '#7B41B4',
         'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#0277BD',
-        'light-on-primary-container': '#F7F9FF',
-        'light-secondary': '#45617D',
+        'light-primary-container': '#C084FC',
+        'light-on-primary-container': '#3B0764',
+        'light-secondary': '#006C4B',
         'light-on-secondary': '#FFFFFF',
-        'light-secondary-container': '#C0DDFE',
-        'light-on-secondary-container': '#15324C',
-        'light-tertiary': '#8A4900',
+        'light-secondary-container': '#45DFA4',
+        'light-on-secondary-container': '#002B1D',
+        'light-tertiary': '#9C4A00',
         'light-on-tertiary': '#FFFFFF',
-        'light-tertiary-container': '#AE5D00',
-        'light-on-tertiary-container': '#FFF7F3',
+        'light-tertiary-container': '#FFB783',
+        'light-on-tertiary-container': '#3A1900',
         'light-error': '#BA1A1A',
         'light-on-error': '#FFFFFF',
         'light-error-container': '#FFDAD6',
         'light-on-error-container': '#93000A',
-        'light-background': '#F7F9FF',
-        'light-on-background': '#181C20',
-        'light-surface': '#F7F9FF',
-        'light-surface-dim': '#D7DAE0',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1C1A26',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DCD7E5',
         'light-surface-bright': '#FFFFFF',
         'light-surface-container-lowest': '#FFFFFF',
-        'light-surface-container-low': '#F1F3FA',
-        'light-surface-container': '#EBEEF4',
-        'light-surface-container-high': '#E6E8EE',
-        'light-surface-container-highest': '#E0E2E9',
-        'light-on-surface': '#181C20',
-        'light-surface-variant': '#DCE3EE',
-        'light-on-surface-variant': '#404751',
-        'light-outline': '#707882',
-        'light-outline-variant': '#C0C7D2',
-        'light-inverse-surface': '#2D3136',
-        'light-inverse-on-surface': '#EEF1F7',
-        'light-inverse-primary': '#99CBFF',
-        'dark-primary': '#99CBFF',
-        'dark-on-primary': '#003355',
-        'dark-primary-container': '#0277BD',
-        'dark-on-primary-container': '#F7F9FF',
-        'dark-secondary': '#ADC9EA',
-        'dark-on-secondary': '#15324C',
-        'dark-secondary-container': '#2D4964',
-        'dark-on-secondary-container': '#CFE5FF',
-        'dark-tertiary': '#FFB77E',
-        'dark-on-tertiary': '#4D2600',
-        'dark-tertiary-container': '#AE5D00',
-        'dark-on-tertiary-container': '#FFF7F3',
-        'dark-error': '#FFB4AB',
-        'dark-on-error': '#690005',
-        'dark-error-container': '#93000A',
-        'dark-on-error-container': '#FFDAD6',
-        'dark-background': '#101418',
-        'dark-on-background': '#E0E2E9',
-        'dark-surface': '#101418',
-        'dark-surface-dim': '#101418',
-        'dark-surface-bright': '#36393E',
-        'dark-surface-container-lowest': '#0B0F13',
-        'dark-surface-container-low': '#181C20',
-        'dark-surface-container': '#1C2024',
-        'dark-surface-container-high': '#272A2F',
-        'dark-surface-container-highest': '#31353A',
-        'dark-on-surface': '#E0E2E9',
-        'dark-surface-variant': '#404751',
-        'dark-on-surface-variant': '#C0C7D2',
-        'dark-outline': '#8A919C',
-        'dark-outline-variant': '#404751',
-        'dark-inverse-surface': '#E0E2E9',
-        'dark-inverse-on-surface': '#2D3136',
-        'dark-inverse-primary': '#00629E',
+        'light-surface-container-low': '#F5F1FC',
+        'light-surface-container': '#EFEAF6',
+        'light-surface-container-high': '#E9E3F0',
+        'light-surface-container-highest': '#E3DDE9',
+        'light-on-surface': '#1C1A26',
+        'light-surface-variant': '#E7E0EC',
+        'light-on-surface-variant': '#494552',
+        'light-outline': '#7A7483',
+        'light-outline-variant': '#CAC4D2',
+        'light-inverse-surface': '#312E3C',
+        'light-inverse-on-surface': '#F5F1FC',
+        'light-inverse-primary': '#DDB8FF',
+        'dark-primary': '#DDB8FF',
+        'dark-on-primary': '#3B0764',
+        'dark-primary-container': '#C084FC',
+        'dark-on-primary-container': '#3B0764',
+        'dark-secondary': '#45DFA4',
+        'dark-on-secondary': '#003825',
+        'dark-secondary-container': '#00BD85',
+        'dark-on-secondary-container': '#002B1D',
+        'dark-tertiary': '#FFB783',
+        'dark-on-tertiary': '#4F2500',
+        'dark-tertiary-container': '#EB8530',
+        'dark-on-tertiary-container': '#3A1900',
+        'dark-error': '#FFB2B9',
+        'dark-on-error': '#67001F',
+        'dark-error-container': '#891933',
+        'dark-on-error-container': '#FFDADC',
+        'dark-background': '#131027',
+        'dark-on-background': '#E5DEFF',
+        'dark-surface': '#131027',
+        'dark-surface-dim': '#0E0B22',
+        'dark-surface-bright': '#39364F',
+        'dark-surface-container-lowest': '#0E0B22',
+        'dark-surface-container-low': '#1B1930',
+        'dark-surface-container': '#1F1D34',
+        'dark-surface-container-high': '#2A273F',
+        'dark-surface-container-highest': '#35324B',
+        'dark-on-surface': '#E5DEFF',
+        'dark-surface-variant': '#4C4452',
+        'dark-on-surface-variant': '#CEC3D3',
+        'dark-outline': '#978D9D',
+        'dark-outline-variant': '#4C4452',
+        'dark-inverse-surface': '#E5DEFF',
+        'dark-inverse-on-surface': '#302D46',
+        'dark-inverse-primary': '#7B41B4',
       },
       borderRadius: {
         'sm': '6px',
@@ -155,105 +156,165 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
     }
     [hidden] { display: none !important; }
+    .dark-glass {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 44px -16px rgba(0, 0, 0, 0.65);
+    }
+    .aero-cta-glow {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px -8px rgba(192, 132, 252, 0.45);
+    }
   </style>
 </head>
-<body class="bg-light-background text-light-on-background font-body antialiased">
-  <div class="min-h-screen w-full bg-gradient-to-br from-light-surface via-light-surface-container-low to-light-secondary-container/40 flex items-center justify-center p-gutter-xl">
-    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+  <div class="relative min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-dark-background via-dark-surface-container-lowest to-dark-surface-container flex items-center justify-center p-gutter-xl">
+    <!-- Atmospheric Health & Fitness Ambient Mesh -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-aero-mint/20 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/3 right-1/4 w-80 h-80 rounded-full bg-sky-glow/15 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 right-8 w-96 h-96 rounded-full bg-honey-gold/10 blur-3xl"></div>
 
-      <!-- Left: Futuristic Frutiger Aero Brand Showcase -->
-      <section class="lg:col-span-6 flex flex-col gap-gutter-lg p-gutter-xl rounded-xl bg-light-surface-container-lowest/75 backdrop-blur-md border border-light-outline-variant/50 shadow-sm">
-        <div class="flex items-center gap-gutter-sm">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-b from-light-primary-container to-light-primary flex items-center justify-center shadow-sm border border-light-surface-bright/50">
-            <svg class="w-5 h-5 text-light-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="4" y="5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
-              <rect x="3" y="10.25" width="18" height="3.5" rx="1.75" fill="currentColor" opacity="0.7"></rect>
-              <rect x="4" y="15.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
-            </svg>
+    <main class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+      <!-- Left: Nutrition & Fitness Showcase (7 cols) -->
+      <section class="lg:col-span-7 flex flex-col gap-gutter-lg p-gutter-xl rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl border border-dark-outline-variant/80 dark-glass">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-dark-primary to-dark-primary-container flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5 text-dark-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+                <rect x="3" y="10.25" width="18" height="3.5" rx="1.75" fill="currentColor" opacity="0.65"></rect>
+                <rect x="4" y="15.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.95"></rect>
+              </svg>
+            </div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface tracking-tight">Sammich</span>
           </div>
-          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">Sammich</span>
+
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">1.2M+ verified foods</span>
+          </span>
         </div>
 
-        <div class="relative rounded-lg overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant/40">
-          <img src="../layers.jpg" alt="Three translucent Frutiger Aero glass layers stacked in balance" class="w-full h-64 object-cover">
+        <!-- Live-Preview Nutrition & Micros Widget Card -->
+        <div class="rounded-lg p-gutter-lg bg-dark-surface-container/90 border border-dark-outline-variant/80 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Remaining today</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-on-surface tabular-nums">680</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-primary">kcal left</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Eaten</span>
+                <p data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">1,420</p>
+              </div>
+              <div class="text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Burned</span>
+                <p data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-tertiary tabular-nums">340</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Macro & Hydration Pills -->
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="p-gutter-sm rounded-md bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Protein</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">94 / 130g</span>
+              <div class="h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                <div class="h-full w-3/4 rounded-full bg-dark-primary"></div>
+              </div>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Hydration</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">1.75 / 2.5L</span>
+              <div class="h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                <div class="h-full w-2/3 rounded-full bg-dark-secondary"></div>
+              </div>
+            </div>
+            <div class="p-gutter-sm rounded-md bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Vitamin C</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">62% DV</span>
+              <div class="h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                <div class="h-full w-3/5 rounded-full bg-dark-tertiary"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Three Equal Logging Methods Preview -->
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+            <div class="px-gutter-sm py-2 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">qr_code_scanner</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Scan</span>
+            </div>
+            <div class="px-gutter-sm py-2 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">search</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Search</span>
+            </div>
+            <div class="px-gutter-sm py-2 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 flex items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">mic</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Voice</span>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-col gap-gutter-sm">
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
-            Stack your day in clean, balanced layers.
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">
+            Know what comes after the number.
           </h1>
-          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
-            Track your daily nutrition budget, hydration rhythm, and active minutes in one calm, weightless space.
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
+            Lead with calories left, log via scan, search, or voice, and track micronutrients, hydration goals, and weekly weight trends in one dark glass space.
           </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60">
-            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">local_fire_department</span>
-            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">Calories</span>
-          </span>
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60">
-            <span class="material-symbols-outlined text-title-md text-aqua" aria-hidden="true">water_drop</span>
-            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">Hydration</span>
-          </span>
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60">
-            <span class="material-symbols-outlined text-title-md text-aero-mint" aria-hidden="true">directions_run</span>
-            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">Activity</span>
-          </span>
         </div>
       </section>
 
-      <!-- Right: Clean Password-Only Login Card -->
-      <section class="lg:col-span-6 flex justify-center">
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md p-gutter-xl rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 shadow-md flex flex-col gap-gutter-lg">
+      <!-- Right: Password-Only Auth Card (5 cols) -->
+      <section class="lg:col-span-5 flex justify-center">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md p-gutter-xl rounded-xl bg-dark-surface-container-low/85 backdrop-blur-xl border border-dark-outline-variant/80 dark-glass flex flex-col gap-gutter-lg">
           <header class="flex flex-col gap-gutter-xs">
-            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-primary">Member sign in</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">
               Welcome back
             </h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
-              Sign in with your email and password to view today’s balance.
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+              Sign in with your email and password to view today’s nutrition stack.
             </p>
           </header>
 
           <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
-            <!-- Email Input -->
             <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Email address</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Email address</span>
               <div class="relative flex items-center">
-                <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant pointer-events-none flex items-center">
+                <span aria-hidden="true" class="absolute left-3.5 text-dark-on-surface-variant pointer-events-none flex items-center">
                   <span class="material-symbols-outlined text-title-md">mail</span>
                 </span>
-                <input type="email" name="email" value="maya@sammich.app" placeholder="you@sammich.app" inputmode="email" autocomplete="email" required class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
+                <input type="email" name="email" value="maya@sammich.app" placeholder="you@sammich.app" inputmode="email" autocomplete="email" required class="w-full pl-11 pr-gutter-md py-3 rounded-md bg-dark-surface-container border border-dark-outline-variant text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-aero-mint/40 focus:outline-none transition-colors duration-state-change">
               </div>
             </label>
 
-            <!-- Password Input with Reveal -->
             <div class="flex flex-col gap-gutter-xs w-full">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <label for="desktop-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Password</label>
-                <a href="#forgot-password" data-design-text-token="label-md" class="font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow rounded-sm">
+                <label for="desktop-password" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Password</label>
+                <a href="#forgot-password" data-design-text-token="label-md" class="font-label text-label-md text-dark-primary hover:underline">
                   Forgot password?
                 </a>
               </div>
               <div class="relative flex items-center">
-                <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant pointer-events-none flex items-center">
+                <span aria-hidden="true" class="absolute left-3.5 text-dark-on-surface-variant pointer-events-none flex items-center">
                   <span class="material-symbols-outlined text-title-md">lock</span>
                 </span>
-                <input id="desktop-password" type="password" name="password" value="••••••••••••" placeholder="Enter your password" autocomplete="current-password" required class="w-full pl-11 pr-12 py-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-sky-glow/40 focus:outline-none transition-colors duration-state-change">
-                <button type="button" id="toggle-password-desktop" aria-label="Show password" class="absolute right-2.5 w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow transition-colors duration-state-change">
+                <input id="desktop-password" type="password" name="password" value="••••••••••••" placeholder="Enter your password" autocomplete="current-password" required class="w-full pl-11 pr-12 py-3 rounded-md bg-dark-surface-container border border-dark-outline-variant text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-aero-mint/40 focus:outline-none transition-colors duration-state-change">
+                <button type="button" id="toggle-password-desktop" aria-label="Show password" class="absolute right-2.5 w-8 h-8 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high transition-colors duration-state-change">
                   <span id="eye-icon-desktop" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
                 </button>
               </div>
             </div>
 
-            <!-- Remember device -->
             <label class="flex items-center gap-gutter-sm cursor-pointer select-none pt-gutter-xs">
-              <input type="checkbox" checked class="w-4 h-4 rounded-sm border-light-outline-variant text-light-primary focus:ring-sky-glow/40">
-              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Keep me signed in on this device</span>
+              <input type="checkbox" checked class="w-4 h-4 rounded-sm border-dark-outline-variant bg-dark-surface-container text-dark-primary-container focus:ring-aero-mint/40">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Keep me signed in on this device</span>
             </label>
 
-            <!-- Primary CTA -->
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-gradient-to-b from-light-primary-container to-light-primary text-light-on-primary shadow-sm border-t border-light-surface-bright/40 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-glow focus-visible:ring-offset-2 active:scale-95 transition-transform duration-state-change ease-state-change mt-gutter-xs">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-gradient-to-b from-dark-primary to-dark-primary-container text-dark-on-primary aero-cta-glow hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary active:scale-95 transition-transform duration-state-change mt-gutter-xs">
               <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in to Sammich</span>
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
             </button>
@@ -263,9 +324,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </form>
 
-          <footer class="pt-gutter-md border-t border-light-outline-variant/50 flex items-center justify-center gap-gutter-xs">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">New to Sammich?</span>
-            <a href="#create-account" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">Create an account</a>
+          <footer class="pt-gutter-md border-t border-dark-outline-variant/60 flex items-center justify-center gap-gutter-xs">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">New to Sammich?</span>
+            <a href="#create-account" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-primary hover:underline">Create an account</a>
           </footer>
         </article>
       </section>

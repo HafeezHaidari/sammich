@@ -1,12 +1,12 @@
 # Handover
 
-Snapshot of 2026-12-31, after the release of 1.0.0. 030 and 031 are handed over. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
+Snapshot of 2027-01-01, after the release of 1.0.0. 030 and 031 are handed over, 032 is written. Read `OVERSEER.md` first, then this file. On the user's computer, `local/INSTANCE.md` describes the user's installation.
 
 ## State
 
 - **Version 1.0.0** is released, with a public repository and image. All milestones are done, except that nobody has tried the dashboard on Android (milestone 6).
-- **The user has done all checks** on the own devices and installation, as said on 2026-12-31. Android was not mentioned.
-- **Now:** several people per installation, and quick logging without setup. Both were requested by the user. See "Next" in `STATUS.md` and "Several people" in `DECISIONS.md`.
+- **The user has done all checks** on the own devices and installation, as said on 2026-12-31. The dashboard was not tried on Android.
+- **Now:** several people per installation, and quick logging without setup. Both were requested by the user, and so was the second design with its features. See "Next" in `STATUS.md` and "Several people" in `DECISIONS.md`.
 - **Tasks with a worker:** [030](tasks/030-data-per-person.md) and [031](tasks/031-log-in-dashboard.md), as soon as the user has passed them on. They can run at the same time, because one changes `backend/` and the other `dashboard/`. Look at the branches before issuing anything else.
 - **Tags:** `milestone-1` to `milestone-5`, `milestone-7`, `v1.0.0`, `pre-cleanup` before the first cleanup, `pre-cleanup-2` before the second
 
@@ -31,7 +31,9 @@ None, until the workers create `task/030-data-per-person` and `task/031-log-in-d
 
 **Whichever is merged second:** merge `main` into it first and let CI run on the result.
 
-**Plan for 032:** `GET /me`, `PATCH /me` (name), `PUT /me/password` (not for the owner), and only for the owner `GET`, `POST` and `DELETE /people` and `POST /people/{id}/password`. The server makes the first password and shows it once. Login with `{"name", "password"}`; without a name, it is the owner, so `create-token.sh` and older dashboards keep working. Slow hash for the passwords, the same time for unknown names. Removing a person deletes the diary, after a clear question. A changed password ends the other sessions.
+**032** is handed over after the merge of 031. In the review, compare it with the pictures in both modes, and look at the contrast above the glows and at scrolling with many entries.
+
+**Plan for the task about people:** `GET /me`, `PATCH /me` (name), `PUT /me/password` (not for the owner), and only for the owner `GET`, `POST` and `DELETE /people` and `POST /people/{id}/password`. The server makes the first password and shows it once. Login with `{"name", "password"}`; without a name, it is the owner, so `create-token.sh` and older dashboards keep working. Slow hash for the passwords, the same time for unknown names. Removing a person deletes the diary, after a clear question. A changed password ends the other sessions.
 
 ## Release
 

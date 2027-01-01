@@ -86,7 +86,7 @@ Built together with `log_weight`:
 - The widget keeps the last response. Offline, it shows that with its time, never as current.
 - Clear states for missing targets, an invalid token and an unreachable server
 - Do not promise live updates of the widget. iOS decides when it refreshes.
-- The dashboard has the design in `design/aerocal/`, which the user made in Google Stitch. Only its look is adopted, no features that Sammich does not have. The logo is up to the overseer.
+- The dashboard has the design in `design/aerocal/`, which the user made in Google Stitch. Since the second design of 2027-01-01, the user wants its features too. `DECISIONS.md`, "Second design, and its features", says which, and why a few are left out. The logo is up to the overseer.
 
 ## Setup neutrality
 

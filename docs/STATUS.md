@@ -28,13 +28,22 @@ Sammich works as a permanent installation with Claude, tested with a real accoun
 | 029 Prepare version 1.0.0 (milestone 8) | merged |
 | 030 Every diary belongs to a person | **open** |
 | 031 Log repeated meals in the dashboard | **open** |
+| 032 New look | **open**, starts after 031 |
 
 ## Next
 
-1. **[Task 030](tasks/030-data-per-person.md)** (backend) and **[task 031](tasks/031-log-in-dashboard.md)** (dashboard), at the same time
-2. **Release 1.1.0** with logging in the dashboard, as soon as both are merged
-3. **Task 032:** creating people, and logging in with a name. **Task 033:** the dashboard for it. Then release 1.2.0 with several people.
-4. **`local/IDEAS.md`** from the session that looks for improvements, if the user has started it
+One worker for the backend and one for the dashboard can always work at the same time. Numbers are given when a task is written.
+
+| Backend | Dashboard |
+|---|---|
+| **[030](tasks/030-data-per-person.md)** data per person | **[031](tasks/031-log-in-dashboard.md)** quick logging, then release 1.1.0 |
+| people, passwords, login with a name | **[032](tasks/032-new-look.md)** new look |
+| water, weight, burned kcal: REST and MCP | people, menu of the person, greeting |
+| meal types, more nutrients, figures of the week | water, weight, burned kcal, page "Progress" |
+| products and barcodes through REST | filter for meal types, nutrition quality |
+| data sent by the phone, with a ready-made shortcut | scan with the camera and create products, then a test of voice |
+
+Each row ends with a release, if it is useful alone. `local/IDEAS.md` from the session that looks for improvements can change the order.
 
 ## Milestones
 
@@ -126,5 +135,4 @@ See "Pending user actions" in `HANDOVER.md`.
 
 - Android widget: minimal Kotlin app in `clients/android-widget/`, reads `GET /api/v1/summary/today` with a read-only token and opens the PWA
 - Meal templates stored on the server
-- Water and meal types, which the design in `design/aerocal/` shows. Both need the backend and MCP tools first.
 - Translations
